@@ -1,0 +1,36 @@
+---
+title: Next Hat Platform
+description: Choisissez un espace de travail, connectez un hôte Linux et découvrez les services disponibles dans la console Next Hat.
+---
+
+# Next Hat Platform
+
+## Choisir un espace de travail [#workspace]
+
+Ouvrez la [console](https://next-hat.com/console) et sélectionnez le compte personnel ou l’organisation propriétaire de la ressource. Vérifiez le nom de l’espace avant de créer des identifiants ou d’enregistrer une machine. Chaque espace a son propre inventaire. Les services et actions disponibles dépendent de vos accès et de votre rôle.
+
+## Superviser un hôte Linux [#monitoring]
+
+1. Dans **Monitoring**, ouvrez **Machines**. Sélectionnez **Register machine**, nommez l’hôte et confirmez son ajout à l’inventaire.
+2. Ouvrez la fiche de la machine et suivez les instructions d’enrôlement. Utilisez le jeton généré sur cet hôte. Générer un nouveau jeton remplace le précédent s’il est inutilisé.
+3. Vérifiez le dernier signe de vie de l’agent et l’historique du processeur et de la mémoire. Une interruption de la courbe indique une absence de mesure.
+
+[Comparez les agents Linux et Docker](https://next-hat.com/products/machines) avant de choisir une méthode d’installation. Si les alertes sont activées, définissez une condition dans **Alert rules**, consultez les déclenchements dans **Incidents** et vérifiez les paramètres d’envoi dans **Email notifications**.
+
+## Stocker des images de conteneurs [#registry]
+
+Le [registre de conteneurs](https://next-hat.com/products/registry) permet de publier et de récupérer des images dans un espace de noms privé. Vérifiez l’espace de noms et le dépôt avant de choisir une étiquette.
+
+Pour trouver un exemple de déploiement, consultez le [registre Nanocl](https://nr.next-hat.com/). Ses [Statefiles](/fr/references/nanocl/statefile) décrivent les charges de travail à exécuter et peuvent référencer des images de conteneurs.
+
+## Connecter des appareils [#vpn]
+
+Dans le [réseau privé](https://next-hat.com/products/vpn), choisissez une passerelle WireGuard et configurez chaque appareil. Déterminez quels réseaux doivent emprunter le tunnel avant de choisir un routage partiel ou intégral.
+
+## Acheminer le trafic d’un domaine [#edge]
+
+Si Edge est activé, vérifiez la propriété du domaine avec l’enregistrement TXT indiqué dans la console. Choisissez le nom d’hôte et le serveur d’origine avant de modifier les enregistrements de trafic. En mode TLS passthrough, l’origine doit présenter le certificat correspondant au nom d’hôte.
+
+## Gérer des postes Linux [#workstations]
+
+Si votre organisation dispose de [Workstations](https://next-hat.com/products/workstations), enregistrez un appareil et associez les utilisateurs de l’annuaire à leurs comptes Next Hat. Les profils Home gérés se synchronisent à l’ouverture et à la fermeture de session.

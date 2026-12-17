@@ -16,6 +16,7 @@ export default function OpenApi({ version, locale = 'en' }: { version: string; l
   const specUrl = `/specs/nanocld/${version}.yaml`;
   return <div className="api-reference">
     <nav className="api-versions" aria-label={t('Daemon API version')}>
+      <span>{t('Daemon API version')}</span>
       {daemonVersions.map((item) => <a href={localePath(`/references/nanocl/daemon/v${item}`, locale)} aria-current={item === version ? 'page' : undefined} key={item}>v{item}{item === nanoclMajorVersion ? ` · ${t('latest')}` : ''}</a>)}
     </nav>
     <div className="api-reference-toolbar">

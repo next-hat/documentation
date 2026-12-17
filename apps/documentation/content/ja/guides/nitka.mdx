@@ -1,0 +1,31 @@
+---
+title: Nitka
+description: 独立した Linux プロキシ Nitka のアルファ版で HTTP、TCP、UDP トラフィックをルーティングします。
+---
+
+# Nitka
+
+Nitka は HTTP とストリームを扱う Linux プロキシです。Next Hat Platform とは独立して動作し、現在は**アルファ版**です。
+
+## 設定モードの選択 [#configuration]
+
+- **静的モード**では、リスナー、ルート、アップストリームをファイルに定義します。すべての変更をファイルで管理する場合に選択します。
+- **管理モード**では、初期設定ファイルとリソースディレクトリを使用します。ファイルのインポートに加え、管理 API からリソースを更新する場合に選択します。
+
+## 設定の確認 [#verify]
+
+Nitka のインストール後、KCL 初期設定ファイルがあるディレクトリで次のコマンドを実行します。
+
+```sh
+nitka --config config.k --check-config
+```
+
+管理モードでは、読み込むリソースも確認します。
+
+```sh
+nitka --config config.k --check-sources
+```
+
+これらの確認はオフラインで行われます。テスト環境でプロキシを起動し、設定したルートにリクエストを送って応答を確認してください。
+
+Nanocl 0.18 の標準プロキシコントローラーは `ncproxy` です。[Nanocl プロキシガイド](/ja/guides/nanocl/get-started/configure-your-proxy)を参照してください。

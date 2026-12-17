@@ -1,0 +1,31 @@
+---
+title: Nitka
+description: 使用独立的 Linux 代理 Nitka（Alpha 版）路由 HTTP、TCP 和 UDP 流量。
+---
+
+# Nitka
+
+Nitka 是用于处理 HTTP 和流量转发的 Linux 代理。它独立于 Next Hat Platform 运行，项目目前处于 **Alpha 阶段**。
+
+## 选择配置模式 [#configuration]
+
+- **静态模式**在配置文件中定义监听器、路由和上游服务器。所有变更都通过文件管理时，请选择此模式。
+- **托管模式**使用引导文件和资源目录。除了导入文件外，如果还需要通过管理 API 更新资源，请选择此模式。
+
+## 检查配置 [#verify]
+
+安装 Nitka 后，在 KCL 引导文件所在的目录中运行以下命令。
+
+```sh
+nitka --config config.k --check-config
+```
+
+如果使用托管模式，还需要检查引入的资源。
+
+```sh
+nitka --config config.k --check-sources
+```
+
+这些检查离线运行。请在测试环境中启动代理，向已配置的路由发送请求并验证响应。
+
+Nanocl 0.18 内置的代理控制器是 `ncproxy`。请参阅 [Nanocl 代理配置指南](/zh-Hans/guides/nanocl/get-started/configure-your-proxy)。

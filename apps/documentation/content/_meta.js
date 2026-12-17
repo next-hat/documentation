@@ -4,6 +4,7 @@ export default {
   ru: { display: 'hidden' },
   ja: { display: 'hidden' },
   'zh-Hans': { display: 'hidden' },
+  platform: 'Next Hat Platform',
   guides: 'Guides',
   manuals: 'Manuals',
   references: 'References',

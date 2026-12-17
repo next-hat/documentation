@@ -1,86 +1,124 @@
-import { translate } from '@/lib/translate'
-import { localePath, type Locale } from '@/lib/locales'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, BookOpen, FileCode2, Terminal } from 'lucide-react'
-import { Button } from '@next-hat/ui/components/ui/button'
-import { Badge } from '@next-hat/ui/components/ui/badge'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@next-hat/ui/components/ui/card'
+import {
+  ArrowRight, ArrowUpRight, Boxes, Braces, CodeXml, Container,
+  FileCode2, Library, Network, PanelsTopLeft, Terminal,
+} from 'lucide-react'
 import { localizedPosts } from '@/lib/blog'
+import { localePath, type Locale } from '@/lib/locales'
+import { translate } from '@/lib/translate'
 import { nanoclMajorVersion } from '@/lib/vars'
 import { DeploymentVisual } from './deployment-visual'
-import { LandingBackgroundDecorations } from './landing-background-decorations'
+import { SearchField } from './documentation-search'
+import { Handbook } from './handbook'
 
-const sections = [
-  { icon: BookOpen, title: 'Guides', description: 'Build something, one step at a time.', href: '/guides/summary', links: [
-    ['Your first deployment', '/guides/nanocl/get-started/orientation-and-setup'],
-    ['Routing & networking', '/guides/nanocl/get-started/configure-your-proxy'],
-    ['Advanced workloads', '/guides/nanocl/advanced-usage/multi-container-cargoes']
-  ] },
-  { icon: Terminal, title: 'Manuals', description: 'Install, configure, and operate your tools.', href: '/manuals/summary', links: [
-    ['Install Nanocl', '/manuals/nanocl/install/overview'],
-    ['Post-installation setup', '/manuals/nanocl/install/post-installation'],
-    ['Upgrade your installation', '/manuals/nanocl/upgrade']
-  ] },
-  { icon: FileCode2, title: 'References', description: 'The details, when you need them.', href: '/references/summary', links: [
-    ['CLI commands', '/references/nanocl/cli/overview'],
-    ['Statefile specification', '/references/nanocl/statefile'],
-    ['Daemon API', `/references/nanocl/daemon/v${nanoclMajorVersion}`]
-  ] }
+const products = [
+  {
+    name: 'Next Hat Platform', icon: PanelsTopLeft, path: '/platform',
+    summary: 'Use the Console to manage machines, private images and access.',
+    links: [['Workspaces', '/platform#workspace'], ['Monitoring', '/platform#monitoring'], ['Container registry', '/platform#registry']],
+  },
+  {
+    name: 'Nanocl', icon: Boxes, path: '/guides/nanocl/overview',
+    summary: 'Run containers and virtual machines on your own infrastructure.',
+    links: [['Install Nanocl', '/manuals/nanocl/install/overview'], ['Your first deployment', '/guides/nanocl/get-started/orientation-and-setup'], ['Advanced workloads', '/guides/nanocl/advanced-usage/multi-container-cargoes']],
+  },
+  {
+    name: 'Nitka', icon: Network, path: '/guides/nitka',
+    summary: 'Configure an independent Linux proxy for HTTP, TCP and UDP.',
+    links: [['Configuration modes', '/guides/nitka#configuration'], ['Check configuration', '/guides/nitka#verify']],
+  }
+]
+
+const references = [
+  { icon: Terminal, label: 'CLI commands', path: '/references/nanocl/cli/overview' },
+  { icon: FileCode2, label: 'Statefile specification', path: '/references/nanocl/statefile' },
+  { icon: Braces, label: 'Daemon API', path: `/references/nanocl/daemon/v${nanoclMajorVersion}`, version: nanoclMajorVersion },
+  { icon: CodeXml, label: 'From Docker Compose', path: '/references/c2ncl/cli' },
+  { icon: Container, label: 'Statefile registry', path: 'https://nr.next-hat.com/' }
+]
+
+const steps = [
+  ['Install your tools', 'Choose your platform and set up the CLI and daemon.', '/manuals/nanocl/install/overview'],
+  ['Run your first container', 'Get oriented and deploy a workload on your server.', '/guides/nanocl/get-started/orientation-and-setup'],
+  ['Your first Statefile', 'Describe your application in a versioned Statefile.', '/guides/nanocl/get-started/statefile']
 ]
 
 export function DocsHome({ locale = 'en' }: { locale?: Locale }) {
   const t = (text: string) => translate(locale, text)
-  const posts = localizedPosts(locale)
-  return <div className="docs-home" data-pagefind-body>
-    <section className="home-intro relative isolate flex min-h-[calc(100svh-4rem)] items-center overflow-hidden border-b border-border py-16 sm:py-20 lg:py-24">
-      <LandingBackgroundDecorations />
-      <div className="docs-container grid items-center gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-        <div className="flex min-w-0 flex-col items-start gap-7">
-          <Badge variant="outline" className="h-auto max-w-full whitespace-normal">
-            <span className="mr-2 size-1.5 shrink-0 rounded-full bg-orange-400" aria-hidden="true" />{t("Built in the open. Built for builders.")}{' '}</Badge>
-          <h1 className="max-w-full [overflow-wrap:anywhere] text-balance text-[clamp(2.5rem,12vw,3rem)] font-semibold leading-[1.04] tracking-[-0.045em] sm:text-6xl xl:text-[4rem]">{t("Your next idea.")}{' '}<br />
-            <span className="text-gradient">{t("Your infrastructure.")}</span>
-          </h1>
-          <p className="max-w-xl text-pretty text-lg leading-8 text-muted-foreground">{t("From your first container to your own cloud. Nanocl gives you open-source tools to deploy and run applications on infrastructure you control.")}{' '}</p>
-          <div className="flex w-full flex-wrap gap-3">
-            <Button asChild size="lg" className="w-full sm:w-auto">
-              <Link href={localePath("/guides/nanocl/overview", locale)}>{t("Get started with Nanocl")}{' '}<ArrowUpRight data-icon="inline-end" aria-hidden="true" />
+  const [post] = localizedPosts(locale)
+  return <div className="docs-home">
+    <section className="docs-container docs-intro" aria-labelledby="docs-title">
+      <div>
+        <h1 id="docs-title">{t('Documentation')}</h1>
+        <p>{t('Explore Next Hat Platform, deploy with Nanocl and configure Nitka.')}</p>
+        <SearchField locale={locale} />
+      </div>
+      <Handbook />
+    </section>
+
+    <div className="docs-container">
+      <div className="docs-index">
+        <section aria-labelledby="docs-products">
+          <h2 className="eyebrow" id="docs-products">{t('Products')}</h2>
+          {products.map(({ name, path, summary, icon: Icon, links }) =>
+            <div className="docs-product" key={path}>
+              <Icon size={24} strokeWidth={1.6} aria-hidden="true" />
+              <div>
+                <h3>
+                  <Link href={localePath(path, locale)}>{name}<ArrowRight size={16} aria-hidden="true" /></Link>
+                  {name === 'Nitka' && <span className="docs-version">Alpha</span>}
+                </h3>
+                <p>{t(summary)}</p>
+                <ul className="docs-links">{links.map(([label, href]) =>
+                  <li key={href}><Link href={localePath(href, locale)}>{t(label)}</Link></li>
+                )}</ul>
+              </div>
+            </div>
+          )}
+        </section>
+
+        <section aria-labelledby="docs-references">
+          <h2 className="eyebrow" id="docs-references">{t('Nanocl reference')}</h2>
+          <ul className="docs-references">
+            {references.map(({ icon: Icon, label, path, version }) => <li key={path}>
+              <Link href={localePath(path, locale)}>
+                <Icon size={17} aria-hidden="true" />{t(label)}
+                {version && <span className="docs-version">v{version}</span>}
+                {path.startsWith('https:') ? <ArrowUpRight aria-hidden="true" size={16} /> : <ArrowRight aria-hidden="true" size={16} />}
               </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
-              <a href="https://next-hat.com/products/servers">{t("Explore managed servers")}{' '}<ArrowRight data-icon="inline-end" aria-hidden="true" />
-              </a>
-            </Button>
-          </div>
-          <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs leading-6 text-muted-foreground">
-            <span>{t("Open-source core")}</span>
-            <span>{t("Written in Rust")}</span>
-            <span>{t("Self-host on your terms")}</span>
-          </p>
+            </li>)}
+          </ul>
+          <section className="docs-courses" aria-label={t('Guided courses')}>
+            <h3><Library aria-hidden="true" size={18} />Next Hat Learn</h3>
+            <a href="https://learn.next-hat.com/courses/shell-discover-your-computer">{t('Shell basics')}<ArrowUpRight size={15} aria-hidden="true" /></a>
+            <a href="https://learn.next-hat.com/courses/build-http-server">{t('Build an HTTP server')}<ArrowUpRight size={15} aria-hidden="true" /></a>
+          </section>
+        </section>
+      </div>
+
+      <section className="start-path" aria-labelledby="path-title">
+        <div>
+          <span className="eyebrow">{t('Guides')}</span>
+          <h2 id="path-title">{t('Get started with Nanocl')}</h2>
+          <ol>{steps.map(([title, description, route], index) =>
+            <li key={route}><Link href={localePath(route, locale)}>
+              <span className="path-number">0{index + 1}</span>
+              <div><h3>{t(title)}</h3><p>{t(description)}</p></div>
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link></li>)}
+          </ol>
         </div>
         <DeploymentVisual locale={locale} />
-      </div>
-    </section>
-    <div className="docs-container home-sections">
-    <section className="docs-sections" aria-labelledby="explore-title">
-      <div className="section-heading"><span className="eyebrow">{t("Find your way")}</span><h2 id="explore-title">{t("A place for every question.")}</h2><p>{t("Follow a guide, look up a command, or go deeper into how it works.")}</p></div>
-      <div className="section-grid">{sections.map(({ icon: Icon, title, description, href, links }) =>
-        <Card key={title}>
-          <CardHeader><Icon className="section-icon" aria-hidden="true" /><CardTitle><h3>{t(title)}</h3></CardTitle><CardDescription>{t(description)}</CardDescription></CardHeader>
-          <CardContent><ul className="section-links">{links.map(([label, route]) => <li key={route}><Link href={localePath(route, locale)}>{t(label)}<ArrowRight className="size-3.5" aria-hidden="true" /></Link></li>)}</ul></CardContent>
-          <CardFooter><Link className="section-all" href={localePath(href, locale)}>{t('Explore {section}').replace('{section}', locale === 'en' ? title.toLowerCase() : t(title))}<ArrowRight className="size-4" aria-hidden="true" /></Link></CardFooter>
-        </Card>
-      )}</div>
-    </section>
-    <section className="start-path" aria-labelledby="path-title">
-      <div><span className="eyebrow">{t("New to Nanocl?")}</span><h2 id="path-title">{t("Start small.")}<br />{t("Build from there.")}</h2><p>{t("A short path from an empty server to your first application.")}</p></div>
-      <ol>{[
-        ['01', 'Install your tools', 'Choose your platform and set up the CLI and daemon.', '/manuals/nanocl/install/overview'],
-        ['02', 'Run your first container', 'Get oriented and deploy a workload on your server.', '/guides/nanocl/get-started/orientation-and-setup'],
-        ['03', 'Make it your own', 'Describe your application in a versioned Statefile.', '/guides/nanocl/get-started/statefile']
-      ].map(([number, title, description, route]) => <li key={number}><Link href={localePath(route, locale)}><span className="path-number">{number}</span><div><h3>{t(title)}</h3><p>{t(description)}</p></div><ArrowRight className="size-4" aria-hidden="true" /></Link></li>)}</ol>
-    </section>
-    <section className="latest-post"><div><span className="eyebrow">{t("From the project")}</span><h2>{posts[0].title}</h2><p>{posts[0].description}</p><Link href={posts[0].route}>{t("Read the release notes")}{' '}<ArrowRight className="size-4" aria-hidden="true" /></Link></div><Link className="all-updates" href={localePath("/blog", locale)}>{t("All updates ↗")}</Link></section>
+      </section>
+
+      <section className="latest-post">
+        <div>
+          <span className="eyebrow">{t('From the project')}</span>
+          <h2><Link href={post.route}>{post.title}<ArrowRight size={17} aria-hidden="true" /></Link></h2>
+          <p>{post.description}</p>
+        </div>
+        <Link href={localePath('/blog', locale)}>{t('All posts')}<ArrowRight size={16} aria-hidden="true" /></Link>
+      </section>
     </div>
   </div>
 }

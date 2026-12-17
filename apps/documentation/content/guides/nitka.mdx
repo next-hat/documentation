@@ -1,0 +1,31 @@
+---
+title: Nitka
+description: Route HTTP, TCP and UDP traffic with Nitka, a standalone Linux proxy in alpha.
+---
+
+# Nitka
+
+Nitka is a Linux proxy for HTTP and stream traffic. It runs independently of Next Hat Platform. The project is in **alpha**.
+
+## Choose a configuration mode [#configuration]
+
+- **Static** configuration keeps the listeners, routes and upstreams in configuration files. Choose this when you manage all changes as files.
+- **Managed** configuration uses a bootstrap file and a resource directory. Choose this when you need resource updates through the management API as well as file imports.
+
+## Check a configuration [#verify]
+
+With Nitka installed, run the following command in the directory containing your KCL bootstrap file.
+
+```sh
+nitka --config config.k --check-config
+```
+
+For a managed configuration, also check the included resources.
+
+```sh
+nitka --config config.k --check-sources
+```
+
+These checks run offline. Start the proxy in your test environment and send a request to a configured route to verify the response.
+
+Using Nanocl 0.18? Its bundled proxy controller is `ncproxy`. Follow the [Nanocl proxy guide](/guides/nanocl/get-started/configure-your-proxy) for that workflow.

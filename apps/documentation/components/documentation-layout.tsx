@@ -5,7 +5,7 @@ import { Head, Search } from 'nextra/components'
 import { getPageMap } from 'nextra/page-map'
 import { DocumentationHeader } from './documentation-header'
 import { translate } from '@/lib/translate'
-import { localePath, dateLocales, type Locale } from '@/lib/locales'
+import { localePath, dateLocales, translatedLocales, type Locale } from '@/lib/locales'
 import RedocStyleRegistry from '@/components/redoc-style-registry'
 import { pageMetadata, serializeJsonLd, siteSchema, SITE_URL } from '@/lib/seo'
 import { getSeoPage } from '@/lib/seo-content'
@@ -30,21 +30,40 @@ export function documentationMetadata(locale: Locale): Metadata {
 
 export async function DocumentationLayout({ children, locale }: { children: React.ReactNode; locale: Locale }) {
   const t = (text: string) => translate(locale, text)
+  // Hidden language folders still contribute previous/next links in Nextra.
+  // Keep the English navigation in its own language, like each translated tree.
+  const pages = await getPageMap(localePath('/', locale))
+  const pageMap = locale === 'en'
+    ? pages.filter(item => !('name' in item && translatedLocales.some(language => language === item.name)))
+    : pages
   return <html lang={locale} dir="ltr" suppressHydrationWarning>
-    <Head color={{ hue: { light: 17.5, dark: 24.6 }, saturation: { light: 88.3, dark: 95 }, lightness: { light: 40.4, dark: 53.1 } }} backgroundColor={{ light: "rgb(249, 250, 251)", dark: "rgb(0, 0, 0)" }} />
+    <Head color={{ hue: { light: 17.5, dark: 24.6 }, saturation: { light: 88.3, dark: 95 }, lightness: { light: 40.4, dark: 53.1 } }} backgroundColor={{ light: "rgb(253, 253, 252)", dark: "rgb(0, 0, 0)" }} />
     <body>
       <script defer src="https://analytics.next-hat.com/script.js" data-website-id="4573c95a-5bb4-48c8-aff5-a52ef0545de9" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteSchema(locale)) }} />
       <RedocStyleRegistry>
-      <Layout pageMap={await getPageMap(localePath('/', locale))}
-        navbar={<DocumentationHeader locale={locale} labels={{ docs: t('Docs'), sections: t('Sections'), guides: t('Guides'), manuals: t('Manuals'), references: t('References'), blog: t('Blog'), language: t('Change language'), theme: { toggle: t('Toggle theme'), light: t('Light'), dark: t('Dark'), system: t('System') } }} />}
-        footer={<Footer className="docs-container"><div className="site-footer"><div><a href="https://next-hat.com" className="footer-brand">Next Hat</a><p>{t('Open tools. Your infrastructure.')}</p></div><nav aria-label={t('Footer')}><a href="https://next-hat.com">{t('Website ↗')}</a><a href="https://discord.gg/WV4Aac8uZg">{t('Community ↗')}</a><Link href={localePath('/blog', locale)}>{t('Blog')}</Link></nav><span>© {new Date().getFullYear()} {t('Next Hat & contributors')}</span></div></Footer>}
+      <Layout pageMap={pageMap}
+        navbar={<DocumentationHeader locale={locale} labels={{ docs: t('Documentation'), platform: t('Platform'), search: t('Search documentation'), sections: t('Sections'), guides: t('Guides'), manuals: t('Manuals'), references: t('References'), blog: t('Blog'), language: t('Change language'), theme: { toggle: t('Toggle theme'), light: t('Light'), dark: t('Dark'), system: t('System') } }} />}
+        footer={<Footer className="docs-container">
+          <div className="site-footer">
+            <a href="https://next-hat.com" className="footer-brand">Next Hat</a>
+            <nav aria-label={t('Footer')}>
+              <a href="https://next-hat.com/console">Console</a>
+              <a href="https://learn.next-hat.com/">Learn</a>
+              <a href="https://nr.next-hat.com/">{t('Statefile registry')}</a>
+              <Link href={localePath('/blog', locale)}>{t('Blog')}</Link>
+              <a href="https://github.com/next-hat/documentation">GitHub</a>
+              <a href="https://discord.gg/WV4Aac8uZg">{t('Community')}</a>
+            </nav>
+            <span>© {new Date().getFullYear()} {t('Next Hat & contributors')}</span>
+          </div>
+        </Footer>}
         docsRepositoryBase="https://github.com/next-hat/documentation/tree/master/apps/documentation"
         editLink={t('Edit this page on GitHub')}
         feedback={{ content: t('Suggest an improvement'), labels: 'documentation' }}
         sidebar={{ defaultMenuCollapseLevel: 1 }}
         toc={{ title: t('On this page'), backToTop: t('Scroll to top') }}
-        search={<Search placeholder={t('Search documentation…')} emptyResult={t('No results found.')} errorText={t('Search failed.')} loading={t('Searching…')} />}
+        search={<Search aria-label={t('Search documentation')} placeholder={t('Search documentation…')} emptyResult={t('No results found.')} errorText={t('Search failed.')} loading={t('Searching…')} />}
         lastUpdated={<LastUpdated locale={dateLocales[locale]}>{t('Last updated on')}</LastUpdated>}
         darkMode={false}
         nextThemes={{ defaultTheme: 'system', storageKey: 'next-hat-docs-theme' }}>

@@ -1,6 +1,8 @@
 .api-reference { margin-top: 1.5rem; font-size: .875rem; }
-.api-versions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.api-versions a { padding: .375rem .625rem; border: 1px solid hsl(var(--border)); border-radius: .5rem; color: hsl(var(--primary)); text-decoration: none; }
+.api-versions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.api-versions span { color: hsl(var(--foreground)); font-weight: 600; margin-right: .5rem; }
+.api-versions a:hover { border-color: hsl(var(--primary)); }
+.api-versions a { font: 500 .8125rem/1.5 var(--font-mono); padding: .375rem .625rem; border: 1px solid hsl(var(--border)); border-radius: .5rem; color: hsl(var(--primary)); text-decoration: none; }
 .api-versions a[aria-current="page"] { color: hsl(var(--primary-foreground)); background: hsl(var(--primary)); border-color: hsl(var(--primary)); }
 .api-reference-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-block: 1rem 1.5rem; }
 .api-reference-toolbar a { color: hsl(var(--primary)); font-size: .75rem; }

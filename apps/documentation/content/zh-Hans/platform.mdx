@@ -1,0 +1,36 @@
+---
+title: Next Hat Platform
+description: 选择工作区、将 Linux 主机接入监控，并了解 Next Hat 控制台中可用的服务。
+---
+
+# Next Hat Platform
+
+## 选择工作区 [#workspace]
+
+打开[控制台](https://next-hat.com/console)，选择资源所属的个人账户或组织。创建凭据或注册机器前，请确认工作区名称。每个工作区都有独立的资源清单。可用的服务和操作取决于你的权限和角色。
+
+## 监控 Linux 主机 [#monitoring]
+
+1. 在 **Monitoring** 中打开 **Machines**。选择 **Register machine**，输入主机名称并确认，将机器添加到清单。
+2. 打开机器详情，按说明接入主机代理。在该主机上使用生成的令牌。生成新令牌会替换尚未使用的旧令牌。
+3. 检查最近一次心跳以及 CPU 和内存使用历史。图表中的空白表示该时段没有观测数据。
+
+选择安装方式前，请[比较 Linux 和 Docker 代理](https://next-hat.com/products/machines)。如果已启用告警，请在 **Alert rules** 中设置条件，在 **Incidents** 中查看触发记录，并在 **Email notifications** 中检查邮件发送设置。
+
+## 存储容器镜像 [#registry]
+
+使用[容器镜像仓库](https://next-hat.com/products/registry)在私有命名空间中推送和拉取镜像。选择标签前，先确认命名空间和仓库。
+
+如果需要部署示例，请访问 [Nanocl Registry](https://nr.next-hat.com/)。其中可复用的 [Statefile](/zh-Hans/references/nanocl/statefile) 描述要运行的工作负载，可引用容器镜像。
+
+## 连接设备 [#vpn]
+
+在[专用网络](https://next-hat.com/products/vpn)中选择 WireGuard 网关并配置各台设备。选择分流隧道或全隧道之前，先确定哪些网络需要通过隧道访问。
+
+## 按主机名路由 [#edge]
+
+如果已启用 Edge，请使用控制台显示的 TXT 记录验证域名所有权。更改流量记录之前，先选择主机名和源站。使用 TLS 透传时，源站必须提供与主机名对应的证书。
+
+## 管理 Linux 工作站 [#workstations]
+
+在已启用 [Workstations](https://next-hat.com/products/workstations) 的组织中注册设备，并将目录用户关联到 Next Hat 账户。托管的 Home 配置文件会在登录和退出时同步。

@@ -5,7 +5,7 @@ import { translate } from './translate'
 
 export const SITE_URL = 'https://docs.next-hat.com'
 export const SITE_NAME = 'Next Hat Docs'
-export const SITE_DESCRIPTION = 'Practical guides, manuals, and references for deploying containers and virtual machines with Nanocl.'
+export const SITE_DESCRIPTION = 'Explore Next Hat Platform, deploy with Nanocl and configure Nitka.'
 
 export type SeoPage = {
   path: string

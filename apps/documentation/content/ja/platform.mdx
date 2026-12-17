@@ -1,0 +1,36 @@
+---
+title: Next Hat Platform
+description: ワークスペースの選択、Linux ホストの監視、Next Hat コンソールで利用できるサービスについて説明します。
+---
+
+# Next Hat Platform
+
+## ワークスペースの選択 [#workspace]
+
+[コンソール](https://next-hat.com/console)を開き、リソースを所有する個人アカウントまたは組織を選びます。認証情報の作成やマシンの登録前に、ワークスペース名を確認してください。リソース一覧はワークスペースごとに異なります。利用できるサービスと操作は権限やロールによって決まります。
+
+## Linux ホストの監視 [#monitoring]
+
+1. **Monitoring** で **Machines** を開きます。**Register machine** を選択し、ホスト名を入力して登録すると、一覧にマシンが追加されます。
+2. マシンの詳細を開き、登録手順に従います。生成されたトークンを対象ホストで使います。新しいトークンを生成すると、未使用のトークンは無効になります。
+3. 最後のハートビートと CPU、メモリの履歴を確認します。グラフの空白は、その期間に観測値がないことを示します。
+
+インストール方法を選ぶ前に [Linux 版と Docker 版のエージェントを比較](https://next-hat.com/products/machines)してください。アラートが利用できる場合は、**Alert rules** で条件を設定し、**Incidents** で発生状況を、**Email notifications** でメールの配信設定を確認します。
+
+## コンテナイメージの保存 [#registry]
+
+[コンテナレジストリ](https://next-hat.com/products/registry)では、プライベートな名前空間でイメージをプッシュ、プルできます。タグを選択する前に名前空間とリポジトリを確認します。
+
+デプロイ例は [Nanocl Registry](https://nr.next-hat.com/) にあります。再利用可能な [Statefile](/ja/references/nanocl/statefile) に実行するワークロードを定義し、コンテナイメージを参照できます。
+
+## デバイスの接続 [#vpn]
+
+[プライベートネットワーク](https://next-hat.com/products/vpn)で WireGuard ゲートウェイを選択し、各デバイスを設定します。トンネルに通すネットワークを確認してから、スプリットトンネルまたはフルトンネルを選びます。
+
+## ホスト名ごとのルーティング [#edge]
+
+Edge が有効な場合は、コンソールに表示される TXT レコードでドメインの所有権を確認します。トラフィック用のレコードを変更する前に、ホスト名とオリジンを選びます。TLS パススルーでは、オリジンがホスト名に対応する証明書を提示する必要があります。
+
+## Linux ワークステーションの管理 [#workstations]
+
+[Workstations](https://next-hat.com/products/workstations) が利用できる組織では、デバイスを登録してディレクトリのユーザーを Next Hat アカウントに関連付けます。管理対象の Home プロファイルはサインインとサインアウトの際に同期されます。

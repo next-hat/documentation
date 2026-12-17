@@ -1,0 +1,36 @@
+---
+title: Next Hat Platform
+description: Choose a workspace, connect a Linux host to Monitoring and find the services available in the Next Hat Console.
+---
+
+# Next Hat Platform
+
+## Choose a workspace [#workspace]
+
+Open the [Console](https://next-hat.com/console) and select the personal account or organization that owns the resource. Check the workspace name before creating credentials or registering a machine. Each workspace has its own inventory. The services and actions you can see depend on access and your role.
+
+## Monitor a Linux host [#monitoring]
+
+1. Open **Monitoring** and choose **Machines**. Select **Register machine**, give the host a name and confirm. This creates an inventory entry.
+2. Open the machine and follow its enrollment instructions. Use the generated token on that host. Generating another one replaces the unused token.
+3. Check the last heartbeat and the CPU and memory history. A gap means there was no observation for that interval.
+
+[Compare the Linux and Docker agents](https://next-hat.com/products/machines) before selecting an installation method. If alerting is available, use **Alert rules** to define a condition, **Incidents** to inspect what fired and **Email notifications** to review delivery settings.
+
+## Store container images [#registry]
+
+Use the [container registry](https://next-hat.com/products/registry) to push and pull images in a private namespace. Check the namespace and repository before selecting a tag.
+
+Looking for a deployment example? The [Nanocl Registry](https://nr.next-hat.com/) contains reusable [Statefiles](/references/nanocl/statefile). These describe what to run and can refer to container images.
+
+## Connect devices [#vpn]
+
+With [private networking](https://next-hat.com/products/vpn), choose a WireGuard gateway and configure each device. Check which networks should pass through the tunnel before selecting split or full routing.
+
+## Route a hostname [#edge]
+
+If Edge is enabled, verify domain ownership with the TXT record shown in the Console. Choose the hostname and origin before changing traffic records. For TLS passthrough, the origin must present the certificate for that hostname.
+
+## Manage Linux workstations [#workstations]
+
+In an organization with [Workstations](https://next-hat.com/products/workstations), enroll a device and link directory users to Next Hat accounts. Managed Home profiles synchronize at sign-in and sign-out.

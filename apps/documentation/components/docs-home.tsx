@@ -3,7 +3,6 @@ import {
   ArrowRight, ArrowUpRight, Boxes, Braces, CodeXml, Container,
   FileCode2, Library, Network, PanelsTopLeft, Terminal,
 } from 'lucide-react'
-import { localizedPosts } from '@/lib/blog'
 import { localePath, type Locale } from '@/lib/locales'
 import { translate } from '@/lib/translate'
 import { nanoclMajorVersion } from '@/lib/vars'
@@ -45,7 +44,6 @@ const steps = [
 
 export function DocsHome({ locale = 'en' }: { locale?: Locale }) {
   const t = (text: string) => translate(locale, text)
-  const [post] = localizedPosts(locale)
   return <div className="docs-home">
     <section className="docs-container docs-intro" aria-labelledby="docs-title">
       <div>
@@ -114,10 +112,10 @@ export function DocsHome({ locale = 'en' }: { locale?: Locale }) {
       <section className="latest-post">
         <div>
           <span className="eyebrow">{t('From the project')}</span>
-          <h2><Link href={post.route}>{post.title}<ArrowRight size={17} aria-hidden="true" /></Link></h2>
-          <p>{post.description}</p>
+          <h2><a href="https://next-hat.com/blog">{t('Next Hat Blog')}<ArrowUpRight size={17} aria-hidden="true" /></a></h2>
+          <p>{t('Release notes and infrastructure guides from Next Hat.')}</p>
         </div>
-        <Link href={localePath('/blog', locale)}>{t('All posts')}<ArrowRight size={16} aria-hidden="true" /></Link>
+        <a href="https://next-hat.com/blog#releases">{t('Read the release notes')}<ArrowRight size={16} aria-hidden="true" /></a>
       </section>
     </div>
   </div>

@@ -4,5 +4,5 @@ export default {
   guides: 'Guides',
   manuals: 'Manuels',
   references: 'Références',
-  blog: { title: 'Blog', type: 'page', theme: { sidebar: false, pagination: false, breadcrumb: false } }
+  blog: { title: 'Blog', type: 'page', href: 'https://next-hat.com/blog' }
 }

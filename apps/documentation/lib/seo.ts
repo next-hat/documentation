@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import type { posts } from './blog'
 import { locales, routeLocale, localePath, ogLocales, type Locale } from './locales'
 import { translate } from './translate'
 
@@ -7,13 +6,18 @@ export const SITE_URL = 'https://docs.next-hat.com'
 export const SITE_NAME = 'Next Hat Docs'
 export const SITE_DESCRIPTION = 'Explore Next Hat Platform, deploy with Nanocl and configure Nitka.'
 
+export const blogFeeds = {
+  'application/rss+xml': 'https://next-hat.com/blog/rss.xml',
+  'application/atom+xml': 'https://next-hat.com/blog/atom.xml',
+  'application/feed+json': 'https://next-hat.com/blog/feed.json'
+}
+
 export type SeoPage = {
   path: string
   title: string
   description: string
   keywords?: string[]
   modified?: string
-  post?: (typeof posts)[number]
 }
 
 export const absoluteUrl = (path: string) => path === '/' ? SITE_URL : new URL(path, SITE_URL).href
@@ -32,17 +36,12 @@ export function pageMetadata(page: SeoPage): Metadata {
     alternates: {
       canonical: absoluteUrl(page.path),
       languages: Object.fromEntries([...locales.map(language => [language, absoluteUrl(localePath(path, language))]), ['x-default', absoluteUrl(path)]]),
-      types: { 'application/rss+xml': localePath('/blog/rss.xml', locale), 'application/atom+xml': localePath('/blog/atom.xml', locale), 'application/feed+json': localePath('/blog/feed.json', locale) }
+      types: blogFeeds
     },
-    authors: page.post?.authors.map(author => ({ name: author.name, url: author.url })),
     openGraph: {
       title, description: page.description, url: absoluteUrl(page.path),
       siteName: SITE_NAME, locale: ogLocales[locale], alternateLocale: locales.filter(language => language !== locale).map(language => ogLocales[language]), images: [image],
-      ...(page.post ? {
-        type: 'article', publishedTime: new Date(page.post.date).toISOString(),
-        modifiedTime: page.modified, authors: page.post.authors.map(author => author.url),
-        tags: page.post.tags
-      } : { type: 'website' })
+      type: 'website'
     },
     twitter: {
       card: 'summary_large_image', site: '@next_hat', creator: '@next_hat',
@@ -76,8 +75,7 @@ export function pageSchema(page: SeoPage) {
   const sections: Record<string, { name: string, path: string }> = {
     guides: { name: 'Guides', path: '/guides/summary' },
     manuals: { name: 'Manuals', path: '/manuals/summary' },
-    references: { name: 'References', path: '/references/summary' },
-    blog: { name: 'Blog', path: '/blog' }
+    references: { name: 'References', path: '/references/summary' }
   }
   const parent = sections[section]
   const crumbs = [
@@ -89,17 +87,12 @@ export function pageSchema(page: SeoPage) {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': page.post ? 'BlogPosting' : /^(guides|manuals|references)$/.test(section) ? 'TechArticle' : 'WebPage',
+        '@type': /^(guides|manuals|references)$/.test(section) ? 'TechArticle' : 'WebPage',
         '@id': `${url}#page`, url, name: page.title, headline: page.title,
         description: page.description, inLanguage: locale,
         isPartOf: { '@id': absoluteUrl(localePath('/', locale)) + '#website' }, mainEntityOfPage: url,
         image: socialImage(page).url, publisher: { '@id': 'https://next-hat.com/#organization' },
         ...(page.modified ? { dateModified: page.modified } : {}),
-        ...(page.post ? {
-          datePublished: new Date(page.post.date).toISOString(),
-          author: page.post.authors.map(author => ({ '@type': 'Person', name: author.name, url: author.url })),
-          keywords: page.post.tags.join(', ')
-        } : {}),
         ...(path !== '/' ? { breadcrumb: { '@id': `${url}#breadcrumb` } } : {})
       },
       ...(path !== '/' ? [{

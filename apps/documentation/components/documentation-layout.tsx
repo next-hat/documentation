@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { Layout, Footer, LastUpdated } from 'nextra-theme-docs'
 import { Head, Search } from 'nextra/components'
 import { getPageMap } from 'nextra/page-map'
@@ -7,7 +6,7 @@ import { DocumentationHeader } from './documentation-header'
 import { translate } from '@/lib/translate'
 import { localePath, dateLocales, translatedLocales, type Locale } from '@/lib/locales'
 import RedocStyleRegistry from '@/components/redoc-style-registry'
-import { pageMetadata, serializeJsonLd, siteSchema, SITE_URL } from '@/lib/seo'
+import { blogFeeds, pageMetadata, serializeJsonLd, siteSchema, SITE_URL } from '@/lib/seo'
 import { getSeoPage } from '@/lib/seo-content'
 import '@fontsource/ibm-plex-mono/400.css'
 import '@fontsource/ibm-plex-mono/500.css'
@@ -24,7 +23,7 @@ export function documentationMetadata(locale: Locale): Metadata {
   publisher: 'Next Hat', creator: 'Next Hat',
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
   icons: { icon: { url: '/img/logo3.png', type: 'image/png' }, apple: '/img/logo3.png' },
-  alternates: { types: { 'application/rss+xml': localePath('/blog/rss.xml', locale), 'application/atom+xml': localePath('/blog/atom.xml', locale), 'application/feed+json': localePath('/blog/feed.json', locale) } }
+  alternates: { types: blogFeeds }
  }
 }
 
@@ -51,7 +50,7 @@ export async function DocumentationLayout({ children, locale }: { children: Reac
               <a href="https://next-hat.com/console">Console</a>
               <a href="https://learn.next-hat.com/">Learn</a>
               <a href="https://nr.next-hat.com/">{t('Statefile registry')}</a>
-              <Link href={localePath('/blog', locale)}>{t('Blog')}</Link>
+              <a href="https://next-hat.com/blog">{t('Blog')}</a>
               <a href="https://github.com/next-hat/documentation">GitHub</a>
               <a href="https://discord.gg/WV4Aac8uZg">{t('Community')}</a>
             </nav>

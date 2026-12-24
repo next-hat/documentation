@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { blogRedirects } from '../apps/documentation/scripts/blog-redirects.mjs'
 import { locales, localePath, routeLocale, ogLocales } from '../apps/documentation/lib/locales.ts'
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -11,17 +12,8 @@ if (!existsSync(output)) {
   process.exit(1)
 }
 const inventory = JSON.parse(readFileSync(join(repository, 'scripts/migrate-content.inventory.json'), 'utf8'))
+const documents = inventory.pages.filter(page => page.source.startsWith('docs/'))
 const { parse: parseYaml } = createRequire(join(repository, 'apps/documentation/package.json'))('yaml')
-const posts = JSON.parse(readFileSync(join(repository, 'apps/documentation/lib/blog-posts.json'), 'utf8'))
-const translatedLabels = new Map(locales.filter(locale => locale !== 'en').map(locale => [locale, JSON.parse(readFileSync(join(repository, 'apps/documentation/lib/translations', `${locale}.json`), 'utf8'))]))
-const translate = (locale, text) => locale === 'en' ? text : translatedLabels.get(locale)[text] || text
-const postsByLocale = new Map(locales.map(locale => [locale, posts.map(post => {
-  if (locale === 'en') return post
-  const source = readFileSync(join(repository, 'apps/documentation/content', locale, 'blog', `${post.slug}.mdx`), 'utf8')
-  const metadata = parseYaml(source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/)[1])
-  return { ...post, title: metadata.title, route: localePath(post.route, locale) }
-})]))
-const postByRoute = new Map([...postsByLocale.values()].flat().map(post => [post.route, post]))
 const walk = directory => readdirSync(directory).flatMap(name => {
   const path = join(directory, name)
   return statSync(path).isDirectory() ? walk(path) : [path]
@@ -61,10 +53,11 @@ const resolveExport = pathname => {
   const base = join(output, decoded)
   return [base + '.html', join(base, 'index.html'), base].find(path => existsSync(path) && statSync(path).isFile()) || null
 }
-const tagSlug = value => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+for (const source of blogRedirects.keys()) {
+  if (resolveExport(source)) failures.push(`${source}: duplicate blog content in documentation export`)
+}
 const englishRequiredRoutes = [
-  ...inventory.pages.map(page => page.route), '/', '/blog', '/blog/archive', '/blog/tags', '/blog/authors', '/search',
-  ...new Set(posts.flatMap(post => post.tags.map(tag => '/blog/tags/' + tagSlug(tag)))),
+  ...documents.map(page => page.route), '/', '/search',
   ...Array.from({ length: 7 }, (_, index) => `/references/nanocl/daemon/v0.${12 + index}`)
 ]
 const requiredRoutes = [...new Set(locales.flatMap(locale => englishRequiredRoutes.map(route => localePath(route, locale))))]
@@ -230,7 +223,6 @@ for (const { html, route } of records.values()) {
   const links = [...visible.matchAll(/<link\b[^>]*>/g)].map(match => attributes(match[0]))
   const canonicalLinks = links.filter(attrs => attrs.rel?.split(/\s+/).includes('canonical'))
   const canonical = origin + (route === '/' ? '' : route)
-  const post = postByRoute.get(route)
   if (canonicalLinks.length !== 1 || canonicalLinks[0]?.href !== canonical) failures.push(`${route}: expected one canonical URL ${canonical}`)
   const alternates = links.filter(attrs => attrs.rel?.split(/\s+/).includes('alternate') && (attrs.hrefLang || attrs.hreflang))
   const expectedAlternates = new Map([...locales.map(language => [language, origin + localePath(originalRoute, language).replace(/^\/$/, '')]), ['x-default', origin + originalRoute.replace(/^\/$/, '')]])
@@ -241,13 +233,13 @@ for (const { html, route } of records.values()) {
   }
   for (const [type, feed] of [['application/rss+xml', 'rss.xml'], ['application/atom+xml', 'atom.xml'], ['application/feed+json', 'feed.json']]) {
     const found = links.filter(attrs => attrs.rel?.split(/\s+/).includes('alternate') && attrs.type === type)
-    const expected = origin + localePath(`/blog/${feed}`, locale)
+    const expected = `https://next-hat.com/blog/${feed}`
     let reference
     try { reference = new URL(found[0]?.href || '', canonical).href } catch {}
-    if (found.length !== 1 || reference !== expected) failures.push(`${route}: ${type} alternate must use the localized feed ${expected}`)
+    if (found.length !== 1 || reference !== expected) failures.push(`${route}: ${type} alternate must use the Platform feed ${expected}`)
   }
   for (const [key, expected] of [
-    ['og:url', canonical], ['og:title', title], ['og:description', description], ['og:site_name', 'Next Hat Docs'], ['og:locale', ogLocales[locale]], ['og:type', post ? 'article' : 'website'],
+    ['og:url', canonical], ['og:title', title], ['og:description', description], ['og:site_name', 'Next Hat Docs'], ['og:locale', ogLocales[locale]], ['og:type', 'website'],
     ['twitter:card', 'summary_large_image'], ['twitter:site', '@next_hat'], ['twitter:creator', '@next_hat'], ['twitter:title', title], ['twitter:description', description],
     ['og:image:width', '1200'], ['og:image:height', '630'], ['og:image:type', 'image/png']
   ]) if (oneMeta(key) !== expected) failures.push(`${route}: ${key} must match ${expected}`)
@@ -271,7 +263,7 @@ for (const { html, route } of records.values()) {
     if (bytes.length >= 5 * 1024 * 1024) failures.push(`${route}: social card must be smaller than 5 MB ${reference}`)
   }
 
-  const pages = structured.filter(node => schemaTypes(node).some(type => ['WebPage', 'TechArticle', 'BlogPosting'].includes(type)))
+  const pages = structured.filter(node => schemaTypes(node).some(type => ['WebPage', 'TechArticle'].includes(type)))
   if (pages.length !== 1 || pages[0]?.url !== canonical || schemaUrl(pages[0]?.mainEntityOfPage) !== canonical) failures.push(`${route}: expected one page schema with matching absolute url and mainEntityOfPage`)
   const page = pages[0]
   if (page) {
@@ -287,19 +279,6 @@ for (const { html, route } of records.values()) {
       const url = absoluteUrl(schemaUrl(item.item))
       if (item.position !== index + 1 || !item.name || !url || url.origin !== origin || routeLocale(url.pathname).locale !== locale || !resolveExport(url.pathname)) failures.push(`${route}: invalid localized breadcrumb item ${index + 1}`)
     }
-  }
-
-  if (post && page) {
-    if (!schemaTypes(page).includes('BlogPosting')) failures.push(`${route}: blog must use BlogPosting structured data`)
-    if (!validDate(page.datePublished) || page.datePublished.slice(0, 10) !== post.date) failures.push(`${route}: schema publication date must match the original blog date`)
-    if (sourceModified.has(route) && (!validDate(page.dateModified) || new Date(page.dateModified).toISOString() !== sourceModified.get(route))) failures.push(`${route}: schema modification date must match the original source timestamp`)
-    const authors = Array.isArray(page.author) ? page.author : [page.author]
-    if (authors.length !== post.authors.length || post.authors.some(author => !authors.some(value => value?.name === author.name && (!author.url || value.url === author.url)))) failures.push(`${route}: schema authors must match the original blog authors`)
-    if (schemaUrl(page.image) !== image) failures.push(`${route}: blog schema image must match its generated social card`)
-    const published = oneMeta('article:published_time')
-    if (!validDate(published) || published.slice(0, 10) !== post.date) failures.push(`${route}: Open Graph publication date must match the original blog date`)
-    if (sourceModified.has(route) && oneMeta('article:modified_time') !== sourceModified.get(route)) failures.push(`${route}: Open Graph modification date must match the original source timestamp`)
-    if (metaValues('article:author').length !== post.authors.length || post.authors.some(author => !metaValues('article:author').includes(author.url))) failures.push(`${route}: Open Graph authors must match the original blog authors`)
   }
 }
 
@@ -349,20 +328,19 @@ else {
   }
 }
 
-for (const locale of locales) for (const original of inventory.pages) {
+for (const locale of locales) for (const original of documents) {
   const route = localePath(original.route, locale)
   const path = resolveExport(route)
   if (!path || !records.has(path)) continue
   const { html } = records.get(path)
   const headings = [...html.matchAll(/<h1\b[^>]*>(.*?)<\/h1>/gs)]
   // Generated man pages already contain several H1 sections; keep those during migration.
-  // Blog posts gain an article title in addition to any headings in their original body.
   const originalPath = join(repository, original.target)
   const sourcePath = locale === 'en' ? originalPath : join(repository, 'apps/documentation/content', locale, relative(join(repository, 'apps/documentation/content'), originalPath))
   const rawArticleSource = readFileSync(sourcePath, 'utf8')
   const articleSource = rawArticleSource.replace(/^---\n.*?\n---\n/s, '').replace(/^```[^\n]*\n.*?^```[^\n]*$/gms, '')
   const bodyH1s = [...articleSource.matchAll(/^#\s+.+$/gm)].length
-  const allowedH1s = Math.max(1, bodyH1s + (original.source.startsWith('blog/') ? 1 : 0))
+  const allowedH1s = Math.max(1, bodyH1s)
   if (!headings.length || headings.length > allowedH1s) failures.push(`${route}: expected 1–${allowedH1s} original/article H1 headings, found ${headings.length}`)
   const title = stripTags(html.match(/<title>(.*?)<\/title>/s)?.[1] || '')
   if (!title || /^(?:undefined|null|Next Hat Documentation)(?: —|$)/.test(title)) failures.push(`${route}: missing page-specific title`)
@@ -374,80 +352,9 @@ for (const locale of locales) for (const original of inventory.pages) {
   else if (!html.includes(new Date(Number(timestamp)).toISOString())) failures.push(`${route}: original last-modified time missing from export`)
 }
 
-for (const locale of locales) for (const post of postsByLocale.get(locale)) {
-  const record = records.get(resolveExport(post.route))
-  if (!record) continue
-  const visible = stripTags(record.html.replace(/<script\b[^>]*>.*?<\/script>/gs, ''))
-  if (!visible.includes(post.title)) failures.push(`${post.route}: blog title missing from HTML`)
-  if (!record.html.includes(`dateTime="${post.date}"`) && !record.html.includes(`datetime="${post.date}"`)) failures.push(`${post.route}: blog publication date missing from HTML`)
-  for (const author of post.authors) if (!visible.includes(author.name)) failures.push(`${post.route}: blog author ${author.name} missing from HTML`)
-  for (const tag of post.tags) {
-    const href = localePath(`/blog/tags/${tagSlug(tag)}`, locale)
-    if (!record.html.includes(`href="${href}"`)) failures.push(`${post.route}: blog tag link missing ${href}`)
-  }
-}
-
-for (const locale of locales) for (const originalListing of ['/blog', '/blog/archive']) {
-  const listing = localePath(originalListing, locale)
-  const record = records.get(resolveExport(listing))
-  if (!record) continue
-  for (const post of postsByLocale.get(locale)) if (!record.html.includes(`href="${post.route}"`)) failures.push(`${listing}: missing blog navigation link ${post.route}`)
-}
-
-let checkedFeeds = 0
-const xmlText = (xml, name) => decodeEntities(xml.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)<\\/${name}>`))?.[1] || '')
-const sameAuthors = (actual, expected) => Array.isArray(actual) && actual.length === expected.length && expected.every(author => actual.some(value => value?.name === author.name && (!author.url || value.url === author.url)))
-for (const locale of locales) for (const originalFeed of ['/blog/rss.xml', '/blog/atom.xml', '/blog/feed.json']) {
-  const feed = localePath(originalFeed, locale)
-  const path = resolveExport(feed)
-  if (!path) {
-    failures.push(`Missing exported feed: ${feed}`)
-    continue
-  }
-  checkedFeeds++
-  const contents = readFileSync(path, 'utf8')
-  const localizedPosts = postsByLocale.get(locale)
-  const blogUrl = origin + localePath('/blog', locale)
-  for (const post of localizedPosts) if (!contents.includes(origin + post.route)) failures.push(`${feed}: missing blog post ${post.slug}`)
-  if (feed.endsWith('.json')) {
-    try {
-      const parsed = JSON.parse(contents)
-      if (parsed.title !== translate(locale, 'Next Hat blog') || parsed.language !== locale || parsed.home_page_url !== blogUrl || parsed.feed_url !== origin + feed) failures.push(`${feed}: feed title, language, and URLs must match ${locale}`)
-      if (!Array.isArray(parsed.items) || parsed.items.length !== posts.length || new Set(parsed.items.map(item => item.id)).size !== posts.length) failures.push(`${feed}: incomplete or duplicate entries`)
-      for (const post of localizedPosts) {
-        const entry = parsed.items?.find(item => item.id === origin + post.route)
-        if (!entry || entry.url !== origin + post.route || entry.title !== post.title) failures.push(`${feed}: ${post.slug} must use the translated title and localized stable URL`)
-        if (!validDate(entry?.date_published) || entry.date_published !== new Date(post.date).toISOString()) failures.push(`${feed}: ${post.slug} publication date must match the original date`)
-        if (!sameAuthors(entry?.authors || [], post.authors)) failures.push(`${feed}: ${post.slug} authors must match original authors`)
-        if (JSON.stringify(entry?.tags) !== JSON.stringify(post.tags.map(tag => translate(locale, tag)))) failures.push(`${feed}: ${post.slug} tags must use localized labels with original tag identities`)
-      }
-    } catch { failures.push(`${feed}: invalid JSON`) }
-  } else {
-    const isAtom = feed.endsWith('atom.xml')
-    const entries = [...contents.matchAll(isAtom ? /<entry\b[^>]*>(.*?)<\/entry>/gs : /<item\b[^>]*>(.*?)<\/item>/gs)].map(match => match[1])
-    const language = isAtom ? attributes(contents.match(/<feed\b[^>]*>/)?.[0] || '')['xml:lang'] : xmlText(contents, 'language')
-    if (xmlText(contents, 'title') !== translate(locale, 'Next Hat blog') || language !== locale) failures.push(`${feed}: feed title and language must match ${locale}`)
-    const feedLinks = [...contents.matchAll(/<(?:atom:)?link\b[^>]*>/g)].map(match => attributes(match[0]))
-    const selfLinks = feedLinks.filter(link => link.rel === 'self')
-    const home = isAtom ? feedLinks.find(link => !link.rel || link.rel === 'alternate')?.href : xmlText(contents, 'link')
-    if (home !== blogUrl || selfLinks.length !== 1 || selfLinks[0]?.href !== origin + feed || (isAtom && xmlText(contents, 'id') !== blogUrl)) failures.push(`${feed}: feed identity and navigation must use the localized blog URLs`)
-    if (entries.length !== posts.length) failures.push(`${feed}: incomplete or extra entries`)
-    const urls = entries.map(entry => xmlText(entry, isAtom ? 'id' : 'guid'))
-    if (new Set(urls).size !== entries.length) failures.push(`${feed}: duplicate entry identities`)
-    for (const post of localizedPosts) {
-      const entry = entries.find(entry => xmlText(entry, isAtom ? 'id' : 'guid') === origin + post.route)
-      if (!entry) {
-        failures.push(`${feed}: missing entry ${post.slug}`)
-        continue
-      }
-      const link = isAtom ? attributes(entry.match(/<link\b[^>]*>/)?.[0] || '').href : xmlText(entry, 'link')
-      if (xmlText(entry, 'title') !== post.title || link !== origin + post.route) failures.push(`${feed}: ${post.slug} must use the translated title and localized stable URL`)
-      const date = xmlText(entry, isAtom ? 'updated' : 'pubDate')
-      if (!Number.isFinite(Date.parse(date)) || new Date(date).toISOString() !== new Date(post.date).toISOString()) failures.push(`${feed}: ${post.slug} publication date must match the original date`)
-      const authors = isAtom ? [...entry.matchAll(/<author\b[^>]*>(.*?)<\/author>/gs)].map(match => ({ name: xmlText(match[1], 'name'), url: xmlText(match[1], 'uri') })) : [...entry.matchAll(/<dc:creator\b[^>]*>(.*?)<\/dc:creator>/gs)].map(match => decodeEntities(match[1]))
-      if (isAtom ? !sameAuthors(authors, post.authors) : authors.length !== post.authors.length || post.authors.some(author => !authors.includes(author.name))) failures.push(`${feed}: ${post.slug} authors must match original authors`)
-    }
-  }
+for (const locale of locales) {
+  const home = records.get(resolveExport(localePath('/', locale)))
+  if (!home?.html.includes('href="https://next-hat.com/blog"')) failures.push(`${locale}: missing Platform blog link`)
 }
 
 if (failures.length) {
@@ -465,5 +372,5 @@ if (failures.length) {
   }
   process.exitCode = 1
 } else {
-  console.log(`Verified ${htmlFiles.length} exported HTML pages across ${locales.length} languages, ${inventory.pages.length * locales.length} preserved document routes, ${checkedRedocOperations} Redoc operations, ${checkedRedocSchemas} embedded schema references, ${indexableRecords.length} SEO metadata sets with language alternates, ${checkedCards.size} PNG social cards, ${checkedStructuredPages} localized page schemas, ${checkedSitemapUrls} canonical sitemap URLs with language alternates, localized crawl/noindex rules, ${checkedLinks} local links/assets, ${checkedFragments} fragment targets, translated blog metadata/tags, and ${checkedFeeds} feeds.`)
+  console.log(`Verified ${htmlFiles.length} exported HTML pages across ${locales.length} languages, ${documents.length * locales.length} preserved document routes, ${checkedRedocOperations} Redoc operations, ${checkedRedocSchemas} embedded schema references, ${indexableRecords.length} SEO metadata sets with language alternates, ${checkedCards.size} PNG social cards, ${checkedStructuredPages} localized page schemas, ${checkedSitemapUrls} canonical sitemap URLs with language alternates, localized crawl/noindex rules, ${checkedLinks} local links/assets, ${checkedFragments} fragment targets, Platform feeds and ${blogRedirects.size} retired blog URLs.`)
 }

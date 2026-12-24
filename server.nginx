@@ -1,3 +1,9 @@
+map_hash_bucket_size 256;
+map $uri $blog_redirect {
+  default "";
+  include /etc/nginx/blog-redirects.map;
+}
+
 server {
   listen       80;
   listen  [::]:80;
@@ -12,19 +18,13 @@ server {
   root /home/node/app;
   index index.html;
   error_page 404 /404.html;
+  if ($blog_redirect) {
+    return 301 https://next-hat.com$blog_redirect;
+  }
   rewrite ^/(.+)/$ /$1 permanent;
 
   location / {
     try_files $uri $uri.html $uri/index.html =404;
-    add_header Cache-Control "no-cache" always;
-  }
-
-  # Static exports do not preserve the feed route's response headers.
-  location ~ ^/(fr/|ru/|ja/|zh-Hans/)?blog/feed\.json$ {
-    types { application/feed+json json; }
-    charset utf-8;
-    charset_types application/feed+json;
-    try_files $uri =404;
     add_header Cache-Control "no-cache" always;
   }
 

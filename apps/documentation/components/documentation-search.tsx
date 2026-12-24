@@ -18,7 +18,7 @@ export function SearchField({ locale }: { locale: Locale }) {
 
 export function DocumentationSearch({ locale = 'en' }: { locale?: Locale }) {
   const t = (text: string) => translate(locale, text)
-  return <main id="nextra-skip-nav" tabIndex={-1} className="blog-index">
+  return <main id="nextra-skip-nav" tabIndex={-1} className="docs-search">
     <header className="section-heading">
       <span className="eyebrow">{t('Next Hat Docs')}</span>
       <h1>{t('Search documentation')}</h1>

@@ -1,5 +1,6 @@
 import nextra from 'nextra'
 import { createRequire } from 'node:module'
+import { blogRedirects } from './scripts/blog-redirects.mjs'
 
 const require = createRequire(import.meta.url)
 
@@ -11,6 +12,9 @@ const withNextra = nextra({
 export default withNextra({
   // The dev server must also handle paths outside the exported page inventory.
   output: process.env.NODE_ENV === 'development' ? undefined : 'export',
+  ...(process.env.NODE_ENV === 'development' && {
+    redirects: () => Array.from(blogRedirects, ([source, destination]) => ({ source, destination, permanent: true }))
+  }),
   trailingSlash: false,
   images: { unoptimized: true },
   compiler: { styledComponents: true },

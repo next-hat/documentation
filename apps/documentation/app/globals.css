@@ -98,19 +98,9 @@ article:has(> main > .docs-home) > main + div { display: none; }
 .footer-brand { color: hsl(var(--foreground)); font-size: 1rem; font-weight: 600; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: .875rem 1.5rem; font-size: .875rem; }
 
-.blog-index { max-width: 900px; margin: 0 auto; padding: 2rem 0; }
-main#nextra-skip-nav.blog-index, main#nextra-skip-nav > .blog-index { padding-inline: 1.5rem; }
-.blog-index h1 { font-size: 2.5rem; line-height: 1.2; font-weight: 600; letter-spacing: -.04em; margin-top: .8rem; }
-.blog-navigation { display: flex; gap: 1.4rem; margin-top: 1.3rem; font-size: .8rem; }
-.post-list article { display: grid; grid-template-columns: 140px 1fr; gap: 2rem; padding: 2rem 0; border-top: 1px solid hsl(var(--border)); }
-.post-meta { display: flex; flex-direction: column; gap: .4rem; font-size: .75rem; color: hsl(var(--muted-foreground)); }
-.post-list h2 { font-size: 1.3rem; line-height: 1.5; letter-spacing: -.02em; font-weight: 600; margin: 0; }
-.post-list h2 a { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
-.post-list h2 svg { flex-shrink: 0; }
-.post-list p { font-size: .9rem; color: hsl(var(--muted-foreground)); line-height: 1.8; margin-top: .5rem; }
-.post-tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
-.article-header h1 { font-size: 2.4rem; line-height: 1.2; font-weight: 600; letter-spacing: -.04em; margin: 1rem 0; }
-.article-date { color: hsl(var(--muted-foreground)); font-size: .8rem; margin-bottom: 2rem; }
+.docs-search { max-width: 900px; margin: 0 auto; padding: 2rem 0; }
+main#nextra-skip-nav.docs-search { padding-inline: 1.5rem; }
+.docs-search h1 { font-size: 2.5rem; line-height: 1.2; font-weight: 600; letter-spacing: -.04em; margin-top: .8rem; }
 .not-found { max-width: 700px; min-height: 60vh; padding: 5rem 2rem; margin: auto; }
 .not-found h1 { font-size: 2rem; font-weight: 600; margin: 1rem 0; }
 .not-found p { color: hsl(var(--muted-foreground)); line-height: 1.8; }
@@ -172,19 +162,8 @@ a.doc-context:hover { border-color: currentColor; }
   .nextra-breadcrumb { margin-bottom: 1rem; }
   .nextra-breadcrumb:has(> :only-child), .nextra-breadcrumb > :last-child, .nextra-breadcrumb > svg:last-of-type { display: none; }
   .nextra-breadcrumb > :is(a,span) { flex-shrink: 1; }
-  .post-list article { grid-template-columns: 1fr; gap: .7rem; }
-  .post-meta { flex-direction: row; gap: 1rem; }
-  .blog-index h1 { font-size: 2rem; }
+  .docs-search h1 { font-size: 2rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
-.tag-list { list-style: none; padding: 0; }
-.tag-list li { border-top: 1px solid hsl(var(--border)); }
-.tag-list a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0; font-size: .9rem; }
-.tag-list span, .tag-list time { color: hsl(var(--muted-foreground)); font-size: .75rem; }
-.archive-year { margin-top: 2rem; }
-.archive-year h2 { font-size: 1.3rem; font-weight: 600; margin-bottom: 1rem; }
-.article-header .post-tags { margin-bottom: 2rem; font-size: .75rem; color: hsl(var(--muted-foreground)); }
-.article-header .post-tags a:hover { color: hsl(var(--primary)); }
-.blog-navigation { flex-wrap: wrap; }

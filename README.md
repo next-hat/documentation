@@ -25,7 +25,7 @@ The development site runs at `http://localhost:3000`.
 ## Workspace
 
 - `apps/documentation`: Next.js application, Nextra layout, MDX components, and public assets.
-- `apps/documentation/content`: documentation, guides, and blog posts. `_meta.js` files define navigation titles and ordering.
+- `apps/documentation/content`: documentation and guides. `_meta.js` files define navigation titles and ordering.
 - `packages/ui`: shared Next Hat UI repository, pinned as a Git submodule.
 - `scripts`: content migration inventory and validation.
 
@@ -47,7 +47,9 @@ Nextra 4.6.1 uses a scoped Zod 4.1.13 pin to avoid its [upstream layout validati
 
 ## SEO and social previews
 
-Public pages use `https://docs.next-hat.com` for canonical and social URLs. Titles and descriptions come from MDX frontmatter; pages without a description use their opening paragraph or command description. Add a concise `description` when editing content. Original `timestamp` values supply sitemap and structured-data modification dates, and blog publication dates and authors come from the existing blog inventory.
+Public pages use `https://docs.next-hat.com` for canonical and social URLs. Titles and descriptions come from MDX frontmatter; pages without a description use their opening paragraph or command description. Add a concise `description` when editing content. Original `timestamp` values supply sitemap and structured-data modification dates.
+
+The [Next Hat blog](https://next-hat.com/blog) lives in Next Hat Platform. Deploy the English articles, social cards and feeds on Platform before deploying the documentation redirects. The old English and localized URLs remain permanent redirects. The migration inventory records their original paths.
 
 Every public page gets a 1200 × 630 PNG at `/social/<page-path>.png` (the homepage uses `/social/index.png`). The build renders the Next Hat artwork from `apps/documentation/assets` with local fonts, the page title, and its description. Open Graph and Twitter share the same card. All cards, metadata, and JSON-LD are generated during the static build; nginx needs no image-generation service or external requests.
 

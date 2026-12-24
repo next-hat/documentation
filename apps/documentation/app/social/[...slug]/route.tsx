@@ -28,7 +28,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const [background, mark, normalFont, boldFont] = await Promise.all([banner, logo, regular, semibold])
   const { locale, path } = routeLocale(page.path)
   const t = (text: string) => translate(locale, text)
-  const sectionNames: Record<string, string> = { guides: 'Guides', manuals: 'Manuals', references: 'References', blog: 'Blog' }
+  const sectionNames: Record<string, string> = { guides: 'Guides', manuals: 'Manuals', references: 'References' }
   const section = t(sectionNames[path.split('/')[1]] || 'Documentation')
   const isCjk = locale === 'ja' || locale === 'zh-Hans'
   const description = isCjk && page.description.length > 95 ? page.description.slice(0, 94) + '…' : page.description

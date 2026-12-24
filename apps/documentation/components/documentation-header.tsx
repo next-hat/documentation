@@ -47,7 +47,7 @@ export function DocumentationHeader({ locale, labels }: {
     { path: '/guides', href: '/guides/summary', label: labels.guides },
     { path: '/manuals', href: '/manuals/summary', label: labels.manuals },
     { path: '/references', href: '/references/summary', label: labels.references },
-    { path: '/blog', href: '/blog', label: labels.blog }
+    { path: '/blog', href: 'https://next-hat.com/blog', label: labels.blog }
   ]
   const active = (path: string) => pathname === path || pathname.startsWith(path + '/')
 

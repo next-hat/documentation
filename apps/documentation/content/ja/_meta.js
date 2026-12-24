@@ -4,5 +4,5 @@ export default {
   guides: 'ガイド',
   manuals: 'マニュアル',
   references: 'リファレンス',
-  blog: { title: 'ブログ', type: 'page', theme: { sidebar: false, pagination: false, breadcrumb: false } }
+  blog: { title: 'ブログ', type: 'page', href: 'https://next-hat.com/blog' }
 }

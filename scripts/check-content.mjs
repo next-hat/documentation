@@ -3,11 +3,13 @@ import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, extname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { blogRedirects } from '../apps/documentation/scripts/blog-redirects.mjs'
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const app = join(repository, 'apps/documentation')
 const contentDirectory = join(app, 'content')
 const inventory = JSON.parse(readFileSync(join(repository, 'scripts/migrate-content.inventory.json'), 'utf8'))
+const documents = inventory.pages.filter(page => page.source.startsWith('docs/'))
 const migrationAudit = process.argv.includes('--migration')
 const failures = []
 const walk = directory => readdirSync(directory).flatMap(name => {
@@ -20,17 +22,17 @@ const routes = new Set(pages.map(path => {
   return route.replace(/\/index$/, '') || '/'
 }))
 if (routes.size !== pages.length) failures.push('Content files must resolve to unique public routes')
-// These pages are implemented as Next.js routes rather than content files.
+// Search remains local. The original article and feed URLs must be permanently redirected.
+const moved = inventory.pages.filter(page => page.source.startsWith('blog/'))
 for (const locale of ['', '/fr', '/ru', '/ja', '/zh-Hans']) {
-  for (const route of ['/blog/archive', '/blog/tags', '/blog/authors', '/blog/rss.xml', '/blog/atom.xml', '/blog/feed.json', '/search']) routes.add(locale + route)
-}
-const posts = JSON.parse(readFileSync(join(app, 'lib/blog-posts.json'), 'utf8'))
-for (const post of posts) {
-  assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(post.date), `Invalid blog date: ${post.slug}`)
-  assert.ok(post.authors.length > 0, `Missing blog author: ${post.slug}`)
-  assert.ok(post.excerpt.length > 0, `Missing blog excerpt: ${post.slug}`)
-  assert.ok(routes.has(post.route), `Missing blog page: ${post.slug}`)
-  if (post.image) checkUrl(join(contentDirectory, 'blog/index.mdx'), post.image)
+  routes.add(locale + '/search')
+  for (const route of ['/blog', ...moved.map(page => page.route), '/blog/rss.xml', '/blog/atom.xml', '/blog/feed.json']) {
+    assert.ok(!routes.has(locale + route), 'Duplicate blog page: ' + locale + route)
+    assert.equal(blogRedirects.get(locale + route), 'https://next-hat.com' + route)
+  }
+  for (const page of moved) {
+    assert.equal(blogRedirects.get('/social' + locale + page.route + '.png'), 'https://next-hat.com/social' + page.route + '.png')
+  }
 }
 
 const sourceWithoutExamples = source => source
@@ -52,7 +54,7 @@ function checkUrl(path, url) {
   }
 }
 
-for (const original of inventory.pages) {
+for (const original of documents) {
   const target = join(repository, original.target)
   if (!existsSync(target)) {
     failures.push(`Missing migrated page: ${original.source} → ${original.target}`)
@@ -90,14 +92,11 @@ for (const path of pages) {
   }
 }
 
-assert.equal(inventory.pages.filter(page => page.source.startsWith('docs/')).length, inventory.documents)
-assert.equal(inventory.pages.filter(page => page.source.startsWith('blog/')).length, inventory.blogPosts)
-for (const original of inventory.pages.filter(page => page.source.startsWith('blog/'))) {
-  assert.ok(posts.some(post => post.route === original.route), `Missing blog index entry: ${original.route}`)
-}
+assert.equal(documents.length, inventory.documents)
+assert.equal(moved.length, inventory.blogPosts)
 if (failures.length) {
   console.error([...new Set(failures)].join('\n'))
   process.exitCode = 1
 } else {
-  console.log(`Validated ${pages.length} content pages, ${inventory.pages.length} preserved routes, ${posts.length} blog posts, imports, links, and assets${migrationAudit ? ', original headings and code examples' : ''}.`)
+  console.log(`Validated ${pages.length} content pages, ${documents.length} preserved document routes, ${moved.length} migrated articles, imports, links, and assets${migrationAudit ? ', original headings and code examples' : ''}.`)
 }

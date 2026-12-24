@@ -15,11 +15,13 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm install --frozen-lockfile --prod=false
 COPY --chown=node:node . .
 RUN pnpm check && pnpm typecheck && pnpm build && node scripts/verify-export.mjs
+RUN node apps/documentation/scripts/blog-redirects.mjs > /tmp/blog-redirects.map
 
 FROM nginx:1.29-alpine3.22-slim
 
 WORKDIR /etc/nginx/conf.d
 
 COPY --from=builder /home/node/app/apps/documentation/out /home/node/app
+COPY --from=builder /tmp/blog-redirects.map /etc/nginx/blog-redirects.map
 
 COPY ./server.nginx ./default.conf

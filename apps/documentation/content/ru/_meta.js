@@ -4,5 +4,5 @@ export default {
   guides: 'Руководства',
   manuals: 'Инструкции',
   references: 'Справочники',
-  blog: { title: 'Блог', type: 'page', theme: { sidebar: false, pagination: false, breadcrumb: false } }
+  blog: { title: 'Блог', type: 'page', href: 'https://next-hat.com/blog' }
 }

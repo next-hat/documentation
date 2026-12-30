@@ -1,0 +1,19 @@
+---
+title: Postes de travail
+description: Enregistrez un poste Linux, associez un utilisateur de l’annuaire et vérifiez que son profil Home est prêt sur un autre poste.
+keywords: [Workstations, Home, Linux, profils gérés, annuaire]
+---
+
+# Configurer un profil Home géré
+
+Les propriétaires et administrateurs d’une [organisation](/fr/platform#workspace) disposant de [Workstations](https://next-hat.com/products/workstations) peuvent gérer les profils Home. Chaque utilisateur travaille sur une copie locale de son répertoire personnel.
+
+## Enregistrer un poste [#enroll]
+
+1. Installez l’agent Home sur un poste Linux compatible.
+2. Générez un jeton à usage unique dans la console, enregistrez la machine et démarrez l’agent.
+3. Associez l’utilisateur de l’annuaire à son compte Next Hat dans l’organisation. Configurez l’ouverture de session gérée pour utiliser cette association.
+
+## Changer de poste [#verify]
+
+La fermeture de session place l’archive en attente d’envoi. Avant de vous connecter ailleurs, ouvrez le profil Home du membre et attendez l’apparition d’une nouvelle révision. Vérifiez sa taille et sa somme de contrôle. Le nouveau poste doit être associé au même compte pour restaurer cette révision à l’ouverture de session.

@@ -14,11 +14,10 @@ export function generateStaticParams() {
 
 const banner = readFile(join(process.cwd(), 'assets/next-hat-social-v1.png'))
 const logo = readFile(join(process.cwd(), 'public/img/logo3.png'))
-const font = (weight: number, subset = 'latin') => readFile(join(process.cwd(), `node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-${subset}-${weight}-normal.woff`))
-const regular = font(400)
-const semibold = font(600)
-const extended = font(400, 'latin-ext')
-const cyrillic = font(400, 'cyrillic')
+// next/og needs WOFF. IBM's complete files include Latin Extended and Cyrillic.
+const font = (weight: 'Regular' | 'SemiBold') => readFile(join(process.cwd(), `node_modules/@ibm/plex-mono/fonts/complete/woff/IBMPlexMono-${weight}.woff`))
+const regular = font('Regular')
+const semibold = font('SemiBold')
 const cjk = readFile(join(process.cwd(), 'assets/DroidSansFallbackFull.ttf'))
 
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string[] }> }) {
@@ -28,17 +27,15 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const [background, mark, normalFont, boldFont] = await Promise.all([banner, logo, regular, semibold])
   const { locale, path } = routeLocale(page.path)
   const t = (text: string) => translate(locale, text)
-  const sectionNames: Record<string, string> = { guides: 'Guides', manuals: 'Manuals', references: 'References' }
+  const sectionNames: Record<string, string> = { platform: 'Platform', guides: 'Guides', manuals: 'Manuals', references: 'References' }
   const section = t(sectionNames[path.split('/')[1]] || 'Documentation')
   const isCjk = locale === 'ja' || locale === 'zh-Hans'
   const description = isCjk && page.description.length > 95 ? page.description.slice(0, 94) + '…' : page.description
   const extraFonts = [
-    { name: 'Plex Extended', data: await extended, weight: 400 as const, style: 'normal' as const },
-    ...(locale === 'ru' ? [{ name: 'Plex Cyrillic', data: await cyrillic, weight: 400 as const, style: 'normal' as const }] : []),
     ...(isCjk ? [{ name: 'Droid Sans Fallback', data: await cjk, weight: 400 as const, style: 'normal' as const }] : [])
   ]
   return new ImageResponse(
-    <div style={{ display: 'flex', width: '100%', height: '100%', background: '#fff', color: '#0b1534', fontFamily: 'IBM Plex Mono, Plex Extended, Plex Cyrillic, Droid Sans Fallback' }}>
+    <div style={{ display: 'flex', width: '100%', height: '100%', background: '#fff', color: '#0b1534', fontFamily: 'IBM Plex Mono, Droid Sans Fallback' }}>
       <img src={`data:image/png;base64,${background.toString('base64')}`} width={1200} height={630} alt="" style={{ position: 'absolute', left: 0, top: 0 }} />
       <div style={{ position: 'absolute', left: 0, top: 0, width: 710, height: 630, background: 'linear-gradient(90deg, #ffffff 99%, rgba(255,255,255,0))', display: 'flex' }} />
       <div style={{ position: 'absolute', left: 0, bottom: 0, width: 1200, height: 125, background: '#ffffff', display: 'flex' }} />

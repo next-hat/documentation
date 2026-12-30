@@ -1,0 +1,27 @@
+---
+title: 容器镜像仓库
+description: 使用 Docker 登录 cr.next-hat.com，推送带标签的镜像，并在目标服务器上核对清单摘要。
+keywords: [Registry, 容器, 镜像, 仓库, Docker, cr.next-hat.com]
+---
+
+# 推送和拉取私有容器镜像
+
+选择拥有[容器镜像仓库](https://next-hat.com/products/registry)命名空间的[工作区](/zh-Hans/platform#workspace)。组织成员可以拉取镜像，所有者和管理员还可以推送镜像和删除标签。
+
+## 登录容器镜像仓库 [#login]
+
+在控制台中创建 Registry 凭据。运行 `docker login cr.next-hat.com`，按提示输入已验证的电子邮箱和刚刚生成的密钥。
+
+## 从构建机推送 [#publish]
+
+将 `team` 替换为你的命名空间，将 `api:v1` 替换为本地镜像名称。
+
+```sh
+image=cr.next-hat.com/team/api:v1
+docker tag api:v1 "$image"
+docker push "$image"
+```
+
+## 验证版本 [#verify]
+
+在目标主机上登录，使用同一命名空间执行 `docker pull cr.next-hat.com/team/api:v1`。将返回的摘要与控制台中的清单摘要进行比较。标签指向的版本可能会变化。若要再次取得同一份清单，请在仓库名后加上 `@` 和完整摘要。

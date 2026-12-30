@@ -1,0 +1,27 @@
+---
+title: コンテナレジストリ
+description: Docker で cr.next-hat.com にログインし、タグ付きイメージをプッシュして、取得先でマニフェストのダイジェストを確認します。
+keywords: [Registry, Docker, コンテナイメージ, cr.next-hat.com]
+---
+
+# プライベートイメージをプッシュして取得する
+
+[コンテナレジストリ](https://next-hat.com/products/registry)の名前空間を所有する[ワークスペース](/ja/platform#workspace)を選びます。組織のメンバーはイメージをプルできます。所有者と管理者はプッシュとタグの削除もできます。
+
+## コンテナレジストリにログインする [#login]
+
+コンソールで Registry の認証情報を作成します。`docker login cr.next-hat.com` を実行し、プロンプトに従って確認済みのメールアドレスと発行されたシークレットを入力します。
+
+## ビルドマシンからプッシュする [#publish]
+
+`team` を自分の名前空間に、`api:v1` をローカルイメージ名に置き換えます。
+
+```sh
+image=cr.next-hat.com/team/api:v1
+docker tag api:v1 "$image"
+docker push "$image"
+```
+
+## バージョンを確認する [#verify]
+
+取得先のホストでログインし、同じ名前空間を指定して `docker pull cr.next-hat.com/team/api:v1` を実行します。ダイジェストをコンソールのマニフェストと照合してください。タグの参照先は変わることがあります。同じマニフェストを再取得するには、リポジトリ名の後に `@` と完全なダイジェストを指定します。

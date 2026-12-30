@@ -1,17 +1,24 @@
 {
   "name": "next-hat-documentation",
-  "version": "0.18.10",
+  "version": "0.18.11",
   "private": true,
-  "packageManager": "pnpm@12.11.2",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "dev": "pnpm --filter @next-hat/documentation dev",
     "start": "pnpm dev",
     "build": "pnpm --filter @next-hat/documentation build",
     "preview": "pnpm --filter @next-hat/documentation preview",
-    "typecheck": "pnpm --filter @next-hat/documentation typecheck",
-    "check": "node --test --test-isolation=none apps/documentation/lib/openapi.test.mjs apps/documentation/lib/locales.test.mjs && node scripts/check-content.mjs && node scripts/check-translations.mjs"
+    "typecheck": "tsc --noEmit && pnpm --filter @next-hat/documentation typecheck && pnpm typecheck:ui",
+    "typecheck:ui": "pnpm --filter @next-hat/ui exec tsc --noEmit --allowJs false --incremental false --types next,next/image-types/global,node",
+    "check": "node --test --test-isolation=none apps/documentation/lib/openapi.test.ts apps/documentation/lib/locales.test.ts && node scripts/check-content.ts && node scripts/check-translations.ts"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=24.6.0"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "yaml": "^2.9.1"
   }
 }

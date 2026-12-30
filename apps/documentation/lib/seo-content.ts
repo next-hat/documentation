@@ -38,7 +38,7 @@ function readContent(directory: string, prefix = ''): SeoPage[] {
       const command = entry.name.replace(/\.mdx?$/, '').replace(/-/g, ' ')
       description = `${command}: ${plainText(commandDescription || title).replace(/[.!]$/, '')}. ${t('Command syntax, options, and usage reference.')}`
     }
-    description ||= paragraph || `${title}. ${t('Learn how to configure and use Nanocl with the Next Hat documentation.')}`
+    description ||= paragraph || `${title}. ${t('Explore Next Hat cloud services and open-source tools.')}`
     return [{
       path, title, description: excerpt(description), keywords: metadata.keywords,
       ...(metadata.timestamp ? { modified: new Date(Number(metadata.timestamp)).toISOString() } : {})
@@ -51,7 +51,7 @@ export const seoPages: SeoPage[] = [
   ...locales.map(locale => ({
     path: localePath('/search', locale),
     title: translate(locale, 'Search documentation'),
-    description: translate(locale, 'Search guides, commands, examples, and release notes.')
+    description: translate(locale, 'Search service guides, commands and examples.')
   }))
 ]
 export function getSeoPage(path: string): SeoPage {

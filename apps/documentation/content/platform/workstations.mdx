@@ -1,0 +1,19 @@
+---
+title: Workstations
+description: Enroll a Linux workstation, link a directory user and verify that the latest Home revision is ready on another device.
+keywords: [Workstations, Home, Linux, managed profiles, directory users]
+---
+
+# Set up a managed Home
+
+An owner or administrator of an [organization](/platform#workspace) with [Workstations](https://next-hat.com/products/workstations) enabled can manage Home profiles. Users work on a local copy of their home directory.
+
+## Enroll a workstation [#enroll]
+
+1. Install the Home agent on a supported Linux workstation.
+2. Generate a one-time token in the Console, enroll the machine and start the agent.
+3. Link the directory user to their Next Hat account in the organization. Configure managed sign-in to use that binding.
+
+## Switch workstations [#verify]
+
+Sign-out queues an upload. Before signing in elsewhere, open the member’s Home profile and check that a new revision appears. Review its size and checksum. The next workstation must be linked to the same account to restore that revision at sign-in.

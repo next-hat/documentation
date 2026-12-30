@@ -17,11 +17,15 @@ jobs:
       with:
         ref: ${{ github.event.workflow_run.head_sha }}
 
-    - name: Install nanocl cli
+    - name: Install Nanocl CLI
+      env:
+        NANOCL_VERSION: '0.18.1'
+        NANOCL_SHA256: f7da6c7cf1119a5e2d19d8049b73fffe5331f936e315b876568831b574d21462
       run: |
-        wget https://github.com/next-hat/nanocl/releases/download/nanocl-0.16.1-nightly/nanocl_0.16.1_amd64.deb
-        sudo dpkg -i nanocl_0.16.1_amd64.deb
-        rm nanocl_0.16.1_amd64.deb
+        wget -O nanocl.deb "https://github.com/next-hat/nanocl/releases/download/nanocl-${NANOCL_VERSION}/nanocl_${NANOCL_VERSION}_amd64.deb"
+        echo "$NANOCL_SHA256  nanocl.deb" | sha256sum --check
+        sudo dpkg -i nanocl.deb
+        rm nanocl.deb
 
     - name: Deploy to production
       run: |

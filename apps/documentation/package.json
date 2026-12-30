@@ -5,34 +5,41 @@
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build --webpack && pagefind --site out --output-path out/_pagefind",
-    "preview": "node scripts/preview.mjs",
+    "preview": "node scripts/preview.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "^5.2.7",
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "@ibm/plex-mono": "^2.5.0",
     "@next-hat/ui": "workspace:*",
-    "core-js": "^3.50.0",
-    "lucide-react": "^1.45.0",
-    "mobx": "^6.16.1",
-    "next": "16.4.0",
+    "@redocly/config": "^0.98.0",
+    "core-js": "^3.52.0",
+    "lucide-react": "^1.97.0",
+    "next": "16.5.3",
     "next-themes": "^0.4.6",
     "nextra": "4.6.1",
     "nextra-theme-docs": "4.6.1",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "redoc": "2.5.1",
-    "shiki": "^4.5.0",
-    "styled-components": "^6.5.3",
-    "yaml": "^2.8.1"
+    "openapi-sampler": "^1.8.1",
+    "openapi-types": "^13.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "react-router": "^8.5.5",
+    "redoc": "3.5.0",
+    "shiki": "^4.8.3",
+    "styled-components": "^6.7.0",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.3",
-    "@types/node": "^24",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "pagefind": "^1.4.0",
-    "serve-handler": "6.1.7",
-    "tailwindcss": "^4.3.3",
-    "typescript": "^5.9.3"
-  }
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/serve-handler": "^6.1.4",
+    "pagefind": "^1.6.0",
+    "serve-handler": "6.1.8",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2"
+  },
+  "type": "module"
 }

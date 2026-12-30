@@ -7,26 +7,189 @@
 .api-reference-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-block: 1rem 1.5rem; }
 .api-reference-toolbar a { color: hsl(var(--primary)); font-size: .75rem; }
 .api-spec-meta { color: hsl(var(--muted-foreground)); font-size: .75rem; }
-.redoc-documentation { min-width: 0; color: hsl(var(--foreground)); }
-.redoc-documentation .redoc-wrap { border-top: 1px solid hsl(var(--border)); border-bottom: 1px solid hsl(var(--border)); }
-.redoc-documentation .menu-content { border-right: 1px solid hsl(var(--border)); }
-.redoc-documentation code { padding: 0; border: 0; background: transparent; }
-.redoc-documentation table { display: table; margin: 0; text-align: left; }
-.redoc-documentation table th { border: 0; }
-.redoc-documentation table td { border-top: 0; border-right: 0; }
-.redoc-documentation table td:first-child { border-bottom: 0; }
-.redoc-documentation table td:nth-child(2) { border-left: 0; }
-.redoc-documentation table tr { background: hsl(var(--background)); }
-.redoc-documentation table tbody tr { color: hsl(var(--foreground)); }
-.redoc-documentation table tbody tr table { background: hsl(var(--muted)); }
-.redoc-documentation .api-content h5 { color: hsl(var(--muted-foreground)); border-color: hsl(var(--border)); }
-.redoc-documentation .api-content h5 > span { color: hsl(var(--foreground)); }
-.redoc-documentation .react-tabs__tab-list > .react-tabs__tab--selected { background: hsl(var(--background)); }
-.redoc-documentation .operation-type { margin-top: 6px; font-size: 8px; }
+
+/* Fragments and the keyboard search use the same scroll offset. */
+html:root:has(> body > [data-docs-layout] > article > main > .api-reference) { scroll-padding-top: 0; }
+.redoc-documentation {
+  /* Small labels on a tinted surface need more contrast than on the page. */
+  --api-highlight: color-mix(in srgb, hsl(var(--primary)) 85%, hsl(var(--foreground)));
+  width: 100%; min-width: 0; color: hsl(var(--foreground));
+  font: 400 .875rem/1.65 var(--font-sans); overflow-wrap: anywhere;
+}
+.redoc-documentation :is(button, summary) { cursor: pointer; }
+.redoc-documentation :is(button, summary, a):focus-visible {
+  outline: 2px solid hsl(var(--ring)); outline-offset: -2px; border-radius: .25rem;
+}
+.redoc-documentation :is([aria-expanded=true], details[open] > summary) > svg.lucide-chevron-right { transform: rotate(90deg); }
+.redoc-wrap { display: grid; grid-template-columns: 16rem minmax(0, 1fr); border-block: 1px solid hsl(var(--border)); }
+.menu-content {
+  position: sticky; top: var(--nextra-navbar-height); align-self: start;
+  display: flex; flex-direction: column; min-width: 0; height: calc(100dvh - var(--nextra-navbar-height));
+  background: hsl(var(--background)); color: hsl(var(--muted-foreground)); font-size: .8125rem;
+  border-right: 1px solid hsl(var(--border));
+}
+.api-menu { overflow-y: auto; overscroll-behavior: contain; }
+.api-menu :is(button, a) {
+  display: flex; align-items: center; gap: .5rem; width: 100%; padding: .6875rem 1rem; text-align: start;
+}
+.api-menu button { justify-content: space-between; }
+.api-menu a:hover, .api-menu button:hover { color: hsl(var(--foreground)); background: hsl(var(--muted)); }
+.api-menu [aria-current] {
+  box-shadow: inset 2px 0 hsl(var(--primary)); background: hsl(var(--primary)/.08); color: var(--api-highlight); font-weight: 600;
+}
+.api-menu ul a { padding-block: .5rem; font-size: .75rem; }
+.api-menu ul a:has(.operation-type) { font-family: var(--font-mono); }
+.api-credit { text-align: center; font-size: .75rem; padding: .875rem; border-top: 1px solid hsl(var(--border)); margin-top: auto; }
+.api-credit:hover { color: hsl(var(--foreground)); }
+.redoc-documentation :is(.operation-type, .http-verb) {
+  font: 600 .6875rem/1.75 var(--font-mono); border-radius: .25rem; text-transform: uppercase;
+  padding-inline: .375rem; min-width: 3.25rem; text-align: center; flex: none;
+  --method: var(--primary); background: hsl(var(--method) / .1);
+  color: color-mix(in srgb, hsl(var(--method)) 85%, hsl(var(--foreground)));
+}
+.redoc-documentation [data-method="get"] { --method: var(--status-success); }
+.redoc-documentation [data-method="delete"] { --method: var(--status-danger); }
+.redoc-documentation :is([data-method="patch"],[data-method="put"]) { --method: var(--status-pending); }
+.api-search-toggle { display: none; }
+.api-search {
+  display: flex; flex: none; align-items: center; gap: .5rem; margin: 1rem;
+  border: 1px solid hsl(var(--input)); border-radius: .5rem;
+  background: hsl(var(--card)); color: hsl(var(--primary)); padding-inline-start: .625rem;
+}
+.api-search:focus-within { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+.api-search > svg { flex: none; }
+.api-search .search-input {
+  width: 100%; min-width: 0; min-height: 2.5rem; background: transparent; padding-inline-end: .375rem;
+  font: 400 .875rem/1.5 var(--font-sans); color: hsl(var(--foreground)); outline: none; text-overflow: ellipsis;
+}
+.api-search .search-input::placeholder { color: hsl(var(--muted-foreground)); }
+.api-search button { flex: none; display: grid; place-items: center; width: 2rem; height: 2.5rem; color: hsl(var(--muted-foreground)); }
+.api-search button:hover { color: hsl(var(--primary)); }
+.api-search-empty { padding-inline: 1rem; color: hsl(var(--muted-foreground)); }
+.api-search-results { overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 0; list-style: none; }
+.api-search-results li {
+  display: flex; gap: .25rem .5rem; flex-wrap: wrap; align-items: center;
+  font-weight: 500; padding: .75rem 1rem; overflow-wrap: anywhere; cursor: pointer;
+}
+.api-search-results li:hover { background: hsl(var(--muted)); }
+.api-search-results li[aria-selected=true] {
+  color: var(--api-highlight); background: hsl(var(--primary)/.08); box-shadow: inset 2px 0 hsl(var(--primary));
+}
+.api-search-results small { width: 100%; font: .75rem/1.5 var(--font-mono); color: hsl(var(--muted-foreground)); }
+
+.api-section {
+  position: relative; display: grid; grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+  border-top: 1px solid hsl(var(--border)); scroll-margin-top: var(--nextra-navbar-height);
+}
+.api-section:first-child { border-top: 0; }
+.api-section:focus { outline: none; }
+.api-alias { position: absolute; top: 0; scroll-margin-top: var(--nextra-navbar-height); }
+.api-main, .api-panel { min-width: 0; padding: 2rem 1.5rem; }
+.api-panel { background: hsl(var(--card)); border-left: 1px solid hsl(var(--border)); }
+.api-main :is(h1,h2,h3) { font-weight: 600; letter-spacing: -.03em; line-height: 1.3; }
+.api-main :is(h1,h2,h3):not(:last-child) { margin-bottom: 1.125rem; }
+.api-main h1 { font-size: 2rem; }
+.api-main h1 small { font: 500 .875rem var(--font-mono); color: hsl(var(--primary)); }
+.api-main h2 { font-size: 1.5rem; }
+.api-main h3 { font-size: 1.375rem; }
+.api-main :is(h2,h3) svg { opacity: 0; vertical-align: middle; display: inline-block; margin-left: .5rem; }
+.api-main :is(h2,h3) a:is(:hover, :focus) svg { opacity: 1; color: hsl(var(--primary)); }
+.api-description a, .api-info a { color: hsl(var(--primary)); text-decoration: underline; text-underline-offset: .2em; }
+.api-description :is(p, ul, ol, pre) + :is(p, ul, ol, pre) { margin-top: .75em; }
+.api-description ul { list-style: disc; margin-inline-start: 1rem; }
+.api-description ol { list-style: decimal; margin-inline-start: 1rem; }
+.redoc-documentation :not(pre) > code {
+  color: hsl(var(--foreground)); background: hsl(var(--muted)); padding: .1em .3em; border-radius: .25rem;
+  font-size: .92em; margin-inline-end: .25rem; white-space: pre-wrap;
+}
+.api-description pre, .redoc-schema pre { padding: .75rem; background: hsl(var(--muted)); border-radius: .5rem; white-space: pre-wrap; }
+.api-info dt, .api-content-type small { color: hsl(var(--muted-foreground)); display: block; font-size: .75rem; }
+.api-info dd + dt { margin-top: .75rem; }
+.api-field-heading {
+  display: flex; align-items: center; gap: .75rem; margin-block: 1.75rem .5rem;
+  font: 500 .75rem/1.5 var(--font-mono); color: hsl(var(--muted-foreground)); text-transform: uppercase; letter-spacing: .04em;
+}
+.api-media-type { display: inline-block; margin-block: .25rem .75rem; }
+.api-responses-heading { font-size: 1.125rem; font-weight: 500; margin: 2rem 0 1rem; }
+.api-response { --response: var(--primary); }
+.api-response[data-status="2"] { --response: var(--status-success); }
+.api-response:is([data-status="4"], [data-status="5"]) { --response: var(--status-danger); }
+.api-response + .api-response { margin-top: .375rem; }
+.api-response > :is(button,p) {
+  display: flex; align-items: center; gap: .5rem; width: 100%; padding: .625rem .75rem;
+  text-align: start; color: hsl(var(--response)); background: hsl(var(--response)/.075); border-radius: .375rem;
+}
+.api-response > div { margin-block: .875rem; }
 .redoc-schema { margin-block: 1.5rem; }
-.redoc-schema > div:last-child { min-height: 0; }
-.redoc-schema-no-example > div > div > div:first-child { width: 100%; }
-@media (max-width: 49.999rem) {
-  /* The fixed Redoc drawer spans the viewport outside the page gutters. */
-  .redoc-documentation .menu-content { left: 0; }
+.api-fields { table-layout: fixed; width: 100%; margin-top: .625rem; text-align: start; border-collapse: collapse; }
+.api-fields :is(th,td) { padding: .75rem 0; border-top: 1px solid hsl(var(--border)); vertical-align: top; }
+.api-fields th { width: 27%; text-align: start; font: 500 .8125rem/1.6 var(--font-mono); padding-right: .875rem; }
+.api-fields th button { text-align: start; overflow-wrap: anywhere; max-width: 100%; }
+.api-fields th svg { display: inline; vertical-align: middle; margin-left: .25rem; color: hsl(var(--primary)); }
+.api-fields td[colspan] { padding-block: 0 .75rem; border-top: 0; }
+.api-required { display: block; color: hsl(var(--status-danger)); font: 500 .75rem/1.6 var(--font-sans); text-transform: none; }
+.api-type { color: hsl(var(--primary)); font: 400 .8125rem/1.6 var(--font-mono); }
+.api-nested { background: hsl(var(--card)); border-left: 2px solid hsl(var(--border)); padding: 1rem; }
+.api-nested .api-nested { background: hsl(var(--muted)/.6); }
+.api-nested .api-fields tr:last-child > * { padding-bottom: 0; }
+.api-variants { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-block-end: .75rem; }
+.api-variants button, .api-sample-tabs button {
+  font: 500 .75rem/1.6 var(--font-mono); padding: .25rem .625rem; border-radius: .375rem;
+  color: hsl(var(--muted-foreground)); border: 1px solid hsl(var(--border)); max-width: 100%; overflow-wrap: anywhere;
+}
+.api-variants [aria-pressed=true], .api-sample-tabs [aria-pressed=true] {
+  color: var(--api-highlight); border-color: currentColor; background: hsl(var(--primary)/.08);
+}
+.api-endpoint { background: hsl(var(--muted)); padding: .75rem; border-radius: .5rem; }
+.api-endpoint > summary {
+  display: flex; align-items: center; gap: .5rem; font: 400 .8125rem/1.6 var(--font-mono); overflow-wrap: anywhere;
+}
+.api-endpoint > summary::-webkit-details-marker { display: none; }
+.api-endpoint > summary svg { flex: none; margin-left: auto; }
+.api-endpoint > code { display: block; margin-top: .75rem; }
+.api-panel > * + * { margin-top: 1.5rem; }
+.api-panel h4 { font-size: .875rem; font-weight: 600; }
+.api-sample-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: .625rem 0; }
+.api-sample-body { background: hsl(var(--muted)/.65); border-radius: .5rem; padding: .875rem; }
+.api-content-type { font: 400 .75rem/1.5 var(--font-mono); }
+.api-content-type small { font-family: var(--font-sans); }
+.api-sample-tools {
+  display: flex; flex-wrap: wrap; justify-content: end; gap: .375rem .75rem; margin: 1rem 0 .5rem;
+  color: hsl(var(--muted-foreground)); font-size: .75rem;
+}
+.api-sample-tools button { display: flex; align-items: center; gap: .25rem; }
+.api-sample-tools button:hover { color: hsl(var(--primary)); }
+.redoc-json { overflow-x: auto; font: 400 .8125rem/1.65 var(--font-mono); }
+.redoc-json .api-json-children { display: block; padding-left: 1.125rem; }
+.redoc-json .api-json-row { display: block; }
+.redoc-json .api-fold { vertical-align: middle; margin-inline-end: .125rem; color: hsl(var(--muted-foreground)); }
+.redoc-json .token { color: hsl(var(--primary)); }
+.redoc-json .token.string { color: hsl(var(--status-success)); }
+@media (max-width: 74rem) {
+  .api-section { grid-template-columns: minmax(0,1fr); }
+  .api-panel { border: 0; }
+  .api-panel:empty { display: none; }
+  .api-main, .api-panel { padding: 1.5rem; }
+}
+@media (max-width: 50rem) {
+  .redoc-wrap { grid-template-columns: minmax(0, 1fr); }
+  .redoc-documentation .menu-content {
+    display: none; position: fixed; z-index: 20; inset-inline: 0; border: 0;
+  }
+  .redoc-documentation .menu-content[data-open=true] { display: flex; }
+  .api-search-toggle {
+    display: grid; place-items: center; position: fixed; z-index: 30;
+    right: var(--docs-gutter); bottom: max(2.5rem, env(safe-area-inset-bottom));
+    width: 3rem; height: 3rem; border-radius: 50%;
+    background: hsl(var(--primary)); color: hsl(var(--primary-foreground));
+    box-shadow: 0 2px 12px rgb(0 0 0 / .2);
+  }
+  .api-search-results, .api-menu { padding-bottom: 5rem; }
+  .api-search .search-input { font-size: 1rem; }
+  .api-main { padding-inline: 0; }
+  .api-panel { padding: 1rem; }
+  .api-nested { padding: .5rem; }
+  .api-fields :is(tbody, tr, th, td) { display: block; width: 100%; }
+  .api-fields th { padding-block: .75rem .125rem; }
+  .api-fields td { padding-top: 0; border-top: 0; }
 }

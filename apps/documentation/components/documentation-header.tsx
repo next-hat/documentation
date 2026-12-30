@@ -53,7 +53,7 @@ export function DocumentationHeader({ locale, labels }: {
 
   return <PublicHeader brand={<PublicHeaderBrand homeHref={localePath('/', locale)} section={labels.docs} />}>
     {!inlineSearch && <>
-      <div className="hidden md:block">{search}</div>
+      <div className="hidden min-w-0 md:block">{search}</div>
       <Link href={localePath('/search', locale)} aria-label={labels.search} className="flex size-8 items-center justify-center md:hidden">
         <SearchIcon size={18} aria-hidden="true" />
       </Link>
@@ -66,6 +66,9 @@ export function DocumentationHeader({ locale, labels }: {
     </PublicHeaderNavigation>
     <LanguageSwitcher locale={locale} label={labels.language} />
     <ThemeSwitcher labels={labels.theme} />
+    {pathname === '/' && <Button asChild className="hidden md:inline-flex">
+      <a href="https://next-hat.com/console">Console</a>
+    </Button>}
     <div className="hidden md:block xl:hidden">
       <DropdownMenu>
         <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={labels.sections}><Menu aria-hidden="true" /></Button></DropdownMenuTrigger>

@@ -1,0 +1,23 @@
+---
+title: Private networking
+description: Choose routes for a private subnet, enroll a Linux gateway and verify a WireGuard connection.
+keywords: [VPN, WireGuard, private subnet, gateway, AllowedIPs]
+---
+
+# Connect a device with WireGuard
+
+Enable [private networking](https://next-hat.com/products/vpn) in your [workspace](/platform#workspace). Use a Linux gateway that can already reach the destination.
+
+## Choose the routes [#routes]
+
+To reach a build server at `10.20.8.12`, create a network with the subnet `10.20.0.0/16`. With this split tunnel, other IPv4 traffic keeps using the normal connection. Use a full tunnel (`AllowedIPs = 0.0.0.0/0`) only if all IPv4 traffic should use the gateway.
+
+## Connect the device [#enroll]
+
+1. Register the gateway and enroll its agent with the one-time token. Wait until the Console shows it is ready.
+2. Add the device. Save its profile privately and import it into the [WireGuard client](https://www.wireguard.com/install/).
+3. Activate the tunnel and open the private service.
+
+## Verify the route [#verify]
+
+Check for a recent handshake and increasing transfer counters. If the handshake succeeds but the service is unreachable, check that the destination belongs to the selected subnet and that the gateway can reach it.

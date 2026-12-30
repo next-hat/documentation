@@ -2,17 +2,16 @@ import { translate, translateSpec } from '@/lib/translate';
 import { localePath, type Locale } from '@/lib/locales';
 import { daemonVersions, readDaemonSpec } from '../lib/openapi';
 import { nanoclMajorVersion } from '../lib/vars';
-import type { RedocSpec } from '../lib/redoc-options';
+import { apiModel } from '../lib/redoc-model';
 import { prepareRedocSpec } from '../lib/redoc-spec';
 import RedocViewer from './redoc-viewer';
 import './open_api.css';
 
-const methods = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace'] as const;
-
-export default function OpenApi({ version, locale = 'en' }: { version: string; locale?: Locale }) {
+export default async function OpenApi({ version, locale = 'en' }: { version: string; locale?: Locale }) {
   const t = (text: string) => translate(locale, text);
-  const spec: RedocSpec = translateSpec(readDaemonSpec(version), locale);
-  const operationCount = Object.values(spec.paths).reduce((count, path) => count + methods.filter((method) => path[method]).length, 0);
+  const spec = translateSpec(readDaemonSpec(version), locale);
+  const model = await apiModel(prepareRedocSpec(spec, '', t('Discriminator field:')), locale);
+  const operationCount = model.entries.filter(item => item.type === 'operation').length;
   const specUrl = `/specs/nanocld/${version}.yaml`;
   return <div className="api-reference">
     <nav className="api-versions" aria-label={t('Daemon API version')}>
@@ -23,6 +22,6 @@ export default function OpenApi({ version, locale = 'en' }: { version: string; l
       <p className="api-spec-meta">{operationCount} {t('operations')} · {Object.keys(spec.components?.schemas || {}).length} {t('schemas')} · {t('specification')} {spec.info.version}</p>
       <a href={specUrl} download>{t('Download OpenAPI YAML ↗')}</a>
     </div>
-    <RedocViewer spec={prepareRedocSpec(spec, '', t('Discriminator field:'))} specUrl={specUrl} version={version} locale={locale} />
+    <RedocViewer model={model} version={version} locale={locale} />
   </div>;
 }

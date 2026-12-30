@@ -1,0 +1,25 @@
+---
+title: Infrastructure monitoring
+description: Choose a native or Docker agent, enroll a Linux host and distinguish a missing sample from a missed heartbeat.
+keywords: [Monitoring, Linux, host metrics, machine agent, CPU, Docker]
+---
+
+# Monitor a Linux host
+
+With Monitoring enabled in your [workspace](/platform#workspace), you can track machines across providers. The agent reports over outbound HTTPS.
+
+## Choose an agent [#agents]
+
+Both [installation methods](https://next-hat.com/products/machines) report CPU and memory usage. Choose the native agent for filesystem usage or cached APT update information on supported Ubuntu hosts. The Docker agent needs the optional network mount to report host traffic.
+
+## Register the host [#enroll]
+
+1. Open **Monitoring** and choose **Machines**. Select **Register machine**, give the host a name and confirm. This creates an inventory entry.
+2. Open the machine and follow its enrollment instructions. Use the generated token on that host. Generating another one replaces the unused token.
+3. Check the last heartbeat and the CPU and memory history. A gap means there was no observation for that interval.
+
+If alerting is available, use **Alert rules** to define a condition, **Incidents** to inspect what fired and **Email notifications** to review delivery settings.
+
+## Interpret a gap [#verify]
+
+Compare the last heartbeat with the last sample. A recent heartbeat means the agent checked in. If only one chart has gaps, check whether the agent collects that metric. A missing sample does not mean zero usage.

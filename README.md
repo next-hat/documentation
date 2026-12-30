@@ -2,19 +2,23 @@
 
 The documentation site uses Nextra 4, Next.js 16, and the shared [Next Hat UI](https://github.com/next-hat/next-hat-ui) theme in a pnpm workspace. Production is a static export served by nginx.
 
+The [Platform overview](https://docs.next-hat.com/platform) introduces workspaces and links to the monitoring, private networking, container registry and workstation guides. Nanocl and Nitka have their own guides under `/guides`.
+
 ## Development
 
-Use Node.js 24 and the pinned pnpm version from `package.json`.
+Use Node.js 26 and the pnpm version pinned in `package.json`. Node runs the TypeScript scripts and tests directly. Use explicit `.ts` extensions for imports in those scripts and keep their syntax compatible with Node's type stripping.
 
 ```sh
 git clone --recurse-submodules https://github.com/next-hat/documentation.git
 cd documentation
-npm install --global pnpm@12.9.1
+npm install --global pnpm@12.31.0
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-For an existing checkout, initialize the UI submodule before installing dependencies:
+If Corepack is installed, you can use `corepack pnpm` in place of `pnpm` in these commands and skip the global installation. Check that `corepack pnpm --version` prints `12.31.0`. Older pnpm releases cannot parse the dependency overrides in this workspace.
+
+For an existing checkout, initialize the UI submodule before installing dependencies.
 
 ```sh
 git submodule update --init --recursive
@@ -24,30 +28,44 @@ The development site runs at `http://localhost:3000`.
 
 ## Workspace
 
-- `apps/documentation`: Next.js application, Nextra layout, MDX components, and public assets.
-- `apps/documentation/content`: documentation and guides. `_meta.js` files define navigation titles and ordering.
-- `packages/ui`: shared Next Hat UI repository, pinned as a Git submodule.
-- `scripts`: content migration inventory and validation.
+- `apps/documentation` contains the Next.js application, Nextra layout, MDX components, and public assets.
+- `apps/documentation/content` contains the documentation and guides. Each `_meta.ts` file defines navigation titles and ordering, checked against the Nextra navigation types.
+- `packages/ui` is the shared Next Hat UI repository, pinned as a Git submodule.
+- `scripts` contains the migration inventory and TypeScript validation scripts.
 
-Edit content in the application directory. Use the shared components and theme tokens from `packages/ui` for presentation; app-specific styling belongs in the documentation application.
+Edit content in the application directory. Use the shared components and theme tokens from `packages/ui` for presentation. Keep documentation-specific styling in the application.
+
+Keep the English service pages in `content/platform/` and their counterparts in `content/{fr,ja,ru,zh-Hans}/platform/`. Keep the overview in `platform.mdx` and preserve its section IDs for links from next-hat.com. The homepage uses `components/docs-home.tsx` and the interface dictionaries in `lib/translations`.
 
 ## Validation and preview
 
 ```sh
 pnpm check
 pnpm typecheck
+pnpm peers check
 pnpm build
-node scripts/verify-export.mjs
+node scripts/verify-export.ts
 pnpm preview
 ```
 
-`pnpm build` exports the site to `apps/documentation/out`. The content check validates the migration inventory and local content links. Next.js checks the generated routes and compiles MDX during the production build. Pagefind indexes the exported pages for local full-text search. Run `node scripts/check-content.mjs --migration` to verify original headings and fenced examples, and `node scripts/verify-export.mjs` to check links and assets in the export.
+`pnpm typecheck` checks the scripts, tests, application, navigation and shared UI with TypeScript in strict mode. The standalone `pnpm typecheck:ui` command supplies the Next.js asset declarations normally provided by the application's `next-env.d.ts`.
 
-Nextra 4.6.1 uses a scoped Zod 4.1.13 pin to avoid its [upstream layout validation bug](https://github.com/shuding/nextra/issues/5008). The shared UI source remains unchanged.
+`pnpm build` exports the site to `apps/documentation/out`. The content check validates the migration inventory and local content links. Next.js checks the generated routes and compiles MDX during the production build. Pagefind indexes the exported pages for local full-text search. Run `node scripts/check-content.ts --migration` to verify original headings and fenced examples, and `node scripts/verify-export.ts` to check links and assets in the export.
+
+The API sidebar searches the current Redoc version locally. Try an operation ID like `list_cargo`, a method and path like `POST /cargoes`, or a schema like `CargoSpec`. Use the arrow keys to select a result, Enter to open it and Escape to clear the query. The header shortcut Ctrl+K or Cmd+K still searches the full documentation.
+
+### Dependency compatibility
+
+- TypeScript 7 checks the workspace. Nextra's Twoslash integration needs the synchronous TypeScript 6 compiler API. The workspace supplies it separately.
+- Nextra 4.6.1 extracts `children` before validating the remaining layout props. The [theme patch](patches/nextra-theme-docs@4.6.1.patch) makes this field optional during validation with Zod 4.6. Recheck [Nextra #5008](https://github.com/shuding/nextra/issues/5008) when updating the theme.
+- Redoc 3 prepares the API model on the server. The TypeScript components render every operation and schema into the static export so search, deep links, and indexing use the same targets. Keep the public YAML files unchanged when adapting their presentation.
+- Fontsource 6 supplies WOFF2 for browsers. The social card renderer reads IBM's complete WOFF files for Latin and Cyrillic text and uses the bundled CJK fallback.
+- The UI uses ESLint 10. Its Next.js config gets a separate ESLint 9 dependency for the React, import, and accessibility plugins. Check the peer ranges before removing that override.
+- Run `pnpm outdated -r` and `pnpm peers check` after updating workspace dependencies. Keep the submodule and its workspace overrides in sync.
 
 ## SEO and social previews
 
-Public pages use `https://docs.next-hat.com` for canonical and social URLs. Titles and descriptions come from MDX frontmatter; pages without a description use their opening paragraph or command description. Add a concise `description` when editing content. Original `timestamp` values supply sitemap and structured-data modification dates.
+Public pages use `https://docs.next-hat.com` for canonical and social URLs. Titles and descriptions come from MDX frontmatter. Pages without a description use their opening paragraph or command description. Add a concise `description` when editing content. Original `timestamp` values supply sitemap and structured-data modification dates.
 
 The [Next Hat blog](https://next-hat.com/blog) lives in Next Hat Platform. Deploy the English articles, social cards and feeds on Platform before deploying the documentation redirects. The old English and localized URLs remain permanent redirects. The migration inventory records their original paths.
 

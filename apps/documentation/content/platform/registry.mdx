@@ -1,0 +1,27 @@
+---
+title: Container registry
+description: Sign in to cr.next-hat.com with Docker, push a tagged image and check the manifest digest on the target server.
+keywords: [Registry, Docker, container images, cr.next-hat.com]
+---
+
+# Publish and pull a private image
+
+Select the [workspace](/platform#workspace) that owns the [container registry](https://next-hat.com/products/registry) namespace. In an organization, members can pull images. Owners and administrators can also push and delete tags.
+
+## Sign in to the container registry [#login]
+
+Create a Registry credential in the Console. Run `docker login cr.next-hat.com` and enter your verified email and the issued secret when prompted.
+
+## Publish from the build machine [#publish]
+
+Replace `team` with your namespace and `api:v1` with a local image.
+
+```sh
+image=cr.next-hat.com/team/api:v1
+docker tag api:v1 "$image"
+docker push "$image"
+```
+
+## Verify the release [#verify]
+
+On the target host, sign in and run `docker pull cr.next-hat.com/team/api:v1` with the same namespace. Compare the digest with the manifest in the Console. Tags can move. To retrieve the exact manifest again, use the repository name followed by `@` and the complete digest.

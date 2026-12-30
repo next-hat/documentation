@@ -1,0 +1,19 @@
+---
+title: 工作站
+description: 注册 Linux 工作站，关联目录用户，并确认另一台设备可以恢复最新的 Home 版本。
+keywords: [Workstations, Home, Linux, 托管配置文件, 目录用户]
+---
+
+# 设置托管的 Home 配置文件
+
+启用了 [Workstations](https://next-hat.com/products/workstations) 的[组织](/zh-Hans/platform#workspace)的所有者和管理员可以管理 Home 配置文件。用户在本地主目录副本中工作。
+
+## 注册工作站 [#enroll]
+
+1. 在受支持的 Linux 工作站上安装 Home 代理。
+2. 在控制台生成一次性令牌，注册机器并启动代理。
+3. 将目录用户关联到组织中的 Next Hat 账户，并配置托管登录以使用此关联。
+
+## 切换工作站 [#verify]
+
+退出登录后，归档文件会进入上传队列。在另一台设备上登录前，请打开该成员的 Home 配置文件，等待新版本出现并核对归档大小和校验和。另一台工作站必须关联到同一账户，才能在登录时恢复该版本。

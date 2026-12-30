@@ -18,6 +18,8 @@ server {
   root /home/node/app;
   index index.html;
   error_page 404 /404.html;
+  # Keep the browser's scheme and port when a proxy terminates TLS.
+  absolute_redirect off;
   if ($blog_redirect) {
     return 301 https://next-hat.com$blog_redirect;
   }

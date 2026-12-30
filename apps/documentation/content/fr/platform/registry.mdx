@@ -1,0 +1,27 @@
+---
+title: Registre de conteneurs
+description: Connectez Docker au registre de conteneurs de Next Hat, publiez une image et vérifiez le condensat du manifeste sur le serveur cible.
+keywords: [Registry, Docker, images de conteneurs, cr.next-hat.com]
+---
+
+# Publier et récupérer une image privée
+
+Sélectionnez l’[espace de travail](/fr/platform#workspace) qui possède l’espace de noms du [registre de conteneurs](https://next-hat.com/products/registry). Dans une organisation, les membres peuvent récupérer des images. Les propriétaires et administrateurs peuvent aussi en publier et supprimer des étiquettes.
+
+## Se connecter au registre de conteneurs [#login]
+
+Dans la console, créez des identifiants pour le registre. Exécutez `docker login cr.next-hat.com`, puis saisissez votre adresse e-mail vérifiée et le secret fourni lorsque Docker vous les demande.
+
+## Publier depuis la machine de compilation [#publish]
+
+Remplacez `team` par votre espace de noms et `api:v1` par une image locale.
+
+```sh
+image=cr.next-hat.com/team/api:v1
+docker tag api:v1 "$image"
+docker push "$image"
+```
+
+## Vérifier la version [#verify]
+
+Sur le serveur cible, connectez-vous et lancez `docker pull cr.next-hat.com/team/api:v1` avec le même espace de noms. Comparez le condensat obtenu à celui du manifeste dans la console. Une étiquette peut changer de cible. Pour récupérer exactement le même manifeste, utilisez le nom du dépôt suivi de `@` et du condensat complet.

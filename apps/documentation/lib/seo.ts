@@ -4,7 +4,7 @@ import { translate } from './translate'
 
 export const SITE_URL = 'https://docs.next-hat.com'
 export const SITE_NAME = 'Next Hat Docs'
-export const SITE_DESCRIPTION = 'Explore Next Hat Platform, deploy with Nanocl and configure Nitka.'
+export const SITE_DESCRIPTION = 'Explore Next Hat cloud services and open-source tools.'
 
 export const blogFeeds = {
   'application/rss+xml': 'https://next-hat.com/blog/rss.xml',
@@ -73,6 +73,7 @@ export function pageSchema(page: SeoPage) {
   const t = (text: string) => translate(locale, text)
   const section = path.split('/')[1]
   const sections: Record<string, { name: string, path: string }> = {
+    platform: { name: 'Platform', path: '/platform' },
     guides: { name: 'Guides', path: '/guides/summary' },
     manuals: { name: 'Manuals', path: '/manuals/summary' },
     references: { name: 'References', path: '/references/summary' }
@@ -87,7 +88,7 @@ export function pageSchema(page: SeoPage) {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': /^(guides|manuals|references)$/.test(section) ? 'TechArticle' : 'WebPage',
+        '@type': /^(guides|manuals|references)$/.test(section) || path.startsWith('/platform/') ? 'TechArticle' : 'WebPage',
         '@id': `${url}#page`, url, name: page.title, headline: page.title,
         description: page.description, inLanguage: locale,
         isPartOf: { '@id': absoluteUrl(localePath('/', locale)) + '#website' }, mainEntityOfPage: url,

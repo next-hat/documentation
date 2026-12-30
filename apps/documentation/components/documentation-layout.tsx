@@ -5,7 +5,6 @@ import { getPageMap } from 'nextra/page-map'
 import { DocumentationHeader } from './documentation-header'
 import { translate } from '@/lib/translate'
 import { localePath, dateLocales, translatedLocales, type Locale } from '@/lib/locales'
-import RedocStyleRegistry from '@/components/redoc-style-registry'
 import { blogFeeds, pageMetadata, serializeJsonLd, siteSchema, SITE_URL } from '@/lib/seo'
 import { getSeoPage } from '@/lib/seo-content'
 import '@fontsource/ibm-plex-mono/400.css'
@@ -40,16 +39,15 @@ export async function DocumentationLayout({ children, locale }: { children: Reac
     <body>
       <script defer src="https://analytics.next-hat.com/script.js" data-website-id="4573c95a-5bb4-48c8-aff5-a52ef0545de9" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteSchema(locale)) }} />
-      <RedocStyleRegistry>
       <Layout pageMap={pageMap}
-        navbar={<DocumentationHeader locale={locale} labels={{ docs: t('Documentation'), platform: t('Platform'), search: t('Search documentation'), sections: t('Sections'), guides: t('Guides'), manuals: t('Manuals'), references: t('References'), blog: t('Blog'), language: t('Change language'), theme: { toggle: t('Toggle theme'), light: t('Light'), dark: t('Dark'), system: t('System') } }} />}
+        navbar={<DocumentationHeader locale={locale} labels={{ docs: t('Documentation'), platform: t('Cloud services'), search: t('Search documentation'), sections: t('Sections'), guides: t('Guides'), manuals: t('Manuals'), references: t('References'), blog: t('Blog'), language: t('Change language'), theme: { toggle: t('Toggle theme'), light: t('Light'), dark: t('Dark'), system: t('System') } }} />}
         footer={<Footer className="docs-container">
           <div className="site-footer">
             <a href="https://next-hat.com" className="footer-brand">Next Hat</a>
             <nav aria-label={t('Footer')}>
               <a href="https://next-hat.com/console">Console</a>
-              <a href="https://learn.next-hat.com/">Learn</a>
-              <a href="https://nr.next-hat.com/">{t('Statefile registry')}</a>
+              <a href="https://next-hat.com/oss">{t('Open-source tools')}</a>
+              <a href="https://status.next-hat.com/">{t('Service status')}</a>
               <a href="https://next-hat.com/blog">{t('Blog')}</a>
               <a href="https://github.com/next-hat/documentation">GitHub</a>
               <a href="https://discord.gg/WV4Aac8uZg">{t('Community')}</a>
@@ -68,7 +66,6 @@ export async function DocumentationLayout({ children, locale }: { children: Reac
         nextThemes={{ defaultTheme: 'system', storageKey: 'next-hat-docs-theme' }}>
         {children}
       </Layout>
-      </RedocStyleRegistry>
     </body>
   </html>
 }

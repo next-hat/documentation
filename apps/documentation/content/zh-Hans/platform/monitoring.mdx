@@ -1,0 +1,25 @@
+---
+title: 基础设施监控
+description: 选择 Linux 或 Docker 代理，注册主机，区分采样缺失和代理失联。
+keywords: [Monitoring, 基础设施, 监控, 主机, CPU, Linux, Docker]
+---
+
+# 监控 Linux 主机
+
+在[工作区](/zh-Hans/platform#workspace)中启用基础设施监控后，你可以集中查看不同服务商的机器。代理通过出站 HTTPS 连接上报数据。
+
+## 选择基础设施监控代理 [#agents]
+
+[两种安装方式](https://next-hat.com/products/machines)都能上报 CPU 和内存使用情况。如需查看各文件系统的空间占用，或在受支持的 Ubuntu 主机上查看 APT 缓存中的更新信息，请选择原生代理。Docker 代理需要启用可选的网络挂载才能上报主机流量。
+
+## 注册主机 [#enroll]
+
+1. 在 **Monitoring** 中打开 **Machines**。选择 **Register machine**，输入主机名称并确认，将机器添加到清单。
+2. 打开机器详情，按说明接入主机代理。在该主机上使用生成的令牌。生成新令牌会替换尚未使用的旧令牌。
+3. 检查最近一次心跳以及 CPU 和内存使用历史。图表中的空白表示该时段没有观测数据。
+
+如果已启用告警，请在 **Alert rules** 中设置条件，在 **Incidents** 中查看触发记录，并在 **Email notifications** 中检查邮件发送设置。
+
+## 解读数据空白 [#verify]
+
+对比最近一次心跳和最后一次采样的时间。如果最近仍有心跳，但只有一张图表出现空白，请检查代理是否采集该指标。采样缺失并不意味着使用量为零。

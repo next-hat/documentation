@@ -1,4 +1,4 @@
-import type { RedocSpec } from './redoc-options'
+import type { RedocSpec, Schema } from './openapi.ts'
 
 /** Adapt generated Rustdoc links without changing the published OpenAPI source. */
 export function prepareRedocSpec(spec: RedocSpec, schemaBase = '', discriminatorLabel = 'Discriminator field:'): RedocSpec {
@@ -10,20 +10,15 @@ export function prepareRedocSpec(spec: RedocSpec, schemaBase = '', discriminator
   // the same version path renders in exported HTML and during hydration.
   for (const server of prepared.servers || []) {
     if (!server.url.startsWith('/') || server.url.startsWith('//')) continue
-    server.url = server.url.replace(/\{([\w.-]+)\}/g, (variable, name: string) => server.variables?.[name]?.default ?? variable)
+    server.url = server.url.replace(/\{([\w.-]+)\}/g, (variable, name: string) => String(server.variables?.[name]?.default ?? variable))
   }
 
-  function discriminatorValue(branch: unknown, field: string): string | undefined {
-    if (!branch || typeof branch !== 'object') return
-    const schema = branch as Record<string, unknown>
-    const properties = schema.properties as Record<string, { enum?: unknown[] }> | undefined
-    const values = properties?.[field]?.enum
+  function discriminatorValue(branch: Schema, field: string): string | undefined {
+    const values = branch.properties?.[field]?.enum
     if (values?.length === 1 && typeof values[0] === 'string') return values[0]
-    if (Array.isArray(schema.allOf)) {
-      for (const part of schema.allOf) {
-        const value = discriminatorValue(part, field)
-        if (value !== undefined) return value
-      }
+    for (const part of branch.allOf ?? []) {
+      const value = discriminatorValue(part, field)
+      if (value !== undefined) return value
     }
   }
 

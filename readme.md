@@ -7,7 +7,7 @@
  <strong>Tags</strong>
  </br>
  <span id="nxtmdoc-meta-keywords">
-  Docusaurus, Documentation
+  Next Hat, Next.js, Nextra, TypeScript, Documentation
  </span>
 </blockquote>
 
@@ -16,23 +16,20 @@
 
 <p id="nxtmdoc-meta-description">
 Official Next Hat Documentation repository for <a href="https://docs.next-hat.com">docs.next-hat.com</a>
-<p>
+</p>
 
 ## Developing
 
-Start by install dependencies:
+Use Node.js 26 and pnpm 12.31.0. Initialize the UI submodule before installing dependencies.
 
 ```sh
-npm install
+git submodule update --init --recursive
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-Then you can start using:
+See the [development guide](./README.md) for Corepack, type checking, tests, and the production build.
 
-```sh
-npm start
-```
+## Contributing
 
-
-## Contribution
-
-Any contribution are welcome it will be online as soon as it merged.
+Run `pnpm check` and `pnpm typecheck` before opening a pull request.

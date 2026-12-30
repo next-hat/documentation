@@ -1,0 +1,23 @@
+---
+title: Réseau privé
+description: Choisissez les routes d’un sous-réseau privé, enregistrez une passerelle Linux et vérifiez la connexion WireGuard.
+keywords: [VPN, WireGuard, sous-réseau privé, passerelle, AllowedIPs]
+---
+
+# Connecter un appareil avec WireGuard
+
+Activez le [réseau privé](https://next-hat.com/products/vpn) dans votre [espace de travail](/fr/platform#workspace). Choisissez une passerelle Linux qui peut déjà joindre la destination.
+
+## Choisir les routes [#routes]
+
+Pour accéder au serveur de compilation `10.20.8.12`, créez un réseau avec le sous-réseau `10.20.0.0/16`. Ce tunnel partiel laisse le reste du trafic IPv4 sur la connexion habituelle. Choisissez un tunnel intégral (`AllowedIPs = 0.0.0.0/0`) uniquement si tout le trafic IPv4 doit passer par la passerelle.
+
+## Connecter l’appareil [#enroll]
+
+1. Enregistrez la passerelle et associez son agent à l’aide du jeton à usage unique. Attendez que la console indique qu’elle est prête.
+2. Ajoutez l’appareil. Conservez son profil en lieu sûr et importez-le dans le [client WireGuard](https://www.wireguard.com/install/).
+3. Activez le tunnel et ouvrez le service privé.
+
+## Vérifier la route [#verify]
+
+Vérifiez que la dernière négociation est récente et que les compteurs de transfert augmentent. Si la négociation réussit mais que le service reste inaccessible, vérifiez que la destination appartient au sous-réseau choisi et que la passerelle peut la joindre.

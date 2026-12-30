@@ -22,7 +22,7 @@ export function DocumentationSearch({ locale = 'en' }: { locale?: Locale }) {
     <header className="section-heading">
       <span className="eyebrow">{t('Next Hat Docs')}</span>
       <h1>{t('Search documentation')}</h1>
-      <p>{t('Search guides, commands, examples, and release notes.')}</p>
+      <p>{t('Search service guides, commands and examples.')}</p>
     </header>
     <SearchField locale={locale} />
   </main>

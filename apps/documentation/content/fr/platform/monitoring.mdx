@@ -1,0 +1,25 @@
+---
+title: Supervision de l’infrastructure
+description: Choisissez un agent Linux ou Docker, enregistrez une machine et distinguez une mesure absente d’une perte de contact avec l’agent.
+keywords: [Monitoring, Linux, supervision, agent, métriques, processeur, Docker]
+---
+
+# Superviser un hôte Linux
+
+Une fois la supervision activée dans votre [espace de travail](/fr/platform#workspace), vous pouvez suivre des machines de plusieurs hébergeurs. L’agent envoie ses données via une connexion HTTPS sortante.
+
+## Choisir un agent [#agents]
+
+Les [deux modes d’installation](https://next-hat.com/products/machines) permettent de suivre le processeur et la mémoire. L’agent natif mesure aussi l’espace utilisé par système de fichiers et consulte le cache APT sur les versions compatibles d’Ubuntu. Pour suivre le trafic de l’hôte depuis Docker, activez le montage réseau facultatif.
+
+## Enregistrer l’hôte [#enroll]
+
+1. Dans **Monitoring**, ouvrez **Machines**. Sélectionnez **Register machine**, nommez l’hôte et confirmez son ajout à l’inventaire.
+2. Ouvrez la fiche de la machine et suivez les instructions d’enrôlement. Utilisez le jeton généré sur cet hôte. Générer un nouveau jeton remplace le précédent s’il est inutilisé.
+3. Vérifiez le dernier signe de vie de l’agent et l’historique du processeur et de la mémoire. Une interruption de la courbe indique une absence de mesure.
+
+Si les alertes sont activées, définissez une condition dans **Alert rules**, consultez les déclenchements dans **Incidents** et vérifiez les paramètres d’envoi dans **Email notifications**.
+
+## Interpréter une interruption [#verify]
+
+Comparez l’heure du dernier signe de vie à celle de la dernière mesure. Si l’agent a répondu récemment mais qu’une seule courbe présente des interruptions, vérifiez qu’il collecte cette mesure. Une mesure absente ne signifie pas que l’utilisation était nulle.

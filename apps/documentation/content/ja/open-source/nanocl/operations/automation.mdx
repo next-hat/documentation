@@ -1,0 +1,30 @@
+---
+title: "CI でデプロイを検証する"
+description: "JSON の計画を確認し、処理結果と Nanocl の終了コードの両方を検証します。"
+timestamp: 1798739492000
+---
+
+# CI でデプロイを検証する
+
+## 適用前の確認 [#review]
+
+```sh
+nanocl context list
+nanocl state diff -s Statefile.yml --json
+```
+
+`diff` は単一の JSON 文書を出力します。次の手順の前に対象と操作を確認します。`--yes` は確認を省略します。確認済みのファイルと引数を使い、CI ログへのアクセスを制限します。
+
+## Bash と jq で結果を確認する [#verify]
+
+```bash
+set -eo pipefail
+nanocl state apply -s Statefile.yml --yes --json |
+  jq -en 'reduce inputs as $event (null;
+    if $event.type == "result" then $event else . end)
+    | .schema_version == 1 and .success == true'
+```
+
+`apply` は 1 行に 1 レコードを出力します。最後の `result` だけを保持し、不正な JSON、結果の欠落や失敗、いずれかのコマンドの異常終了を検知します。`--follow` や `--wide` と併用できません。
+
+`summary` は定義の一覧で、`success` のない `item` は進捗です。`cargo_receipt` は取得できない場合もあるスナップショットです。中断したら再試行前に[デプロイを確認](/ja/open-source/nanocl/operations/statefiles)します。アプリの応答と [Job の結果](/ja/open-source/nanocl/operations/jobs)は別に確認します。

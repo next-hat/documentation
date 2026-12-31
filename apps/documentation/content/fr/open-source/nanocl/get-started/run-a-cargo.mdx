@@ -1,0 +1,50 @@
+---
+title: "Lancer son premier Cargo"
+description: "Démarrez Nginx sur un hôte de test, identifiez son Cargo et examinez le processus en cours."
+timestamp: 1798744990000
+---
+
+# Lancer son premier Cargo
+
+## Vérifier la cible [#target]
+
+Utilisez un hôte de test où [Nanocl est installé](/fr/open-source/nanocl/installation). Vérifiez le contexte sélectionné et les deux versions avant toute création.
+
+```sh
+nanocl --version
+nanocl context list
+nanocl version
+nanocl cargo list
+nanocl metric list --wide --limit 5
+```
+
+Sur une installation neuve, attendez une mesure récente de type `nanocl.io/metrs` pour le nœud cible. Si la liste reste vide, [vérifiez la capacité du nœud](/fr/open-source/nanocl/troubleshooting/cargo#placement).
+
+`--version` vérifie la CLI locale. `nanocl version` interroge aussi le démon. En cas d’échec, [vérifiez l’installation et la socket](/fr/open-source/nanocl/installation/daemon). Utilisez la version 0.19 des deux côtés. Si `global.docs-web` existe déjà, choisissez un autre nom pour tout le tutoriel.
+
+## Démarrer Nginx [#start]
+
+```sh
+nanocl cargo run docs-web nginx:alpine
+nanocl cargo inspect global.docs-web
+nanocl ps --namespace global --kind cargo
+```
+
+Un **Cargo** décrit une application. Sa clé associe l’espace de noms (`global` par défaut) et le nom (`docs-web`). Ici, une réplique exécute un conteneur applicatif. Dans `nanocl ps`, repérez la ligne `nginx:alpine` dont le `STATUS` est `running`. Copiez la valeur complète de `NAME`.
+
+## Tester depuis le conteneur [#test]
+
+Remplacez `PROCESS` par cette valeur. Nginx doit renvoyer sa page d’accueil. La requête reste dans la réplique, sans port publié ni adresse IP fixe.
+
+```sh
+nanocl exec PROCESS -- wget -qO- http://127.0.0.1/
+```
+
+Pour poursuivre le tutoriel, [mettez ce Cargo à jour](/fr/open-source/nanocl/get-started/update-a-cargo). Si vous terminez ici, arrêtez et supprimez le Cargo de test.
+
+```sh
+nanocl cargo stop global.docs-web &&
+  nanocl cargo remove global.docs-web
+```
+
+[Un Cargo ne démarre pas](/fr/open-source/nanocl/troubleshooting/cargo)

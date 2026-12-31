@@ -1,0 +1,30 @@
+---
+title: "nanocl kill"
+description: "プロセスにシグナルを送る。"
+timestamp: 1798729204000
+---
+
+# nanocl kill
+
+プロセスにシグナルを送る。
+
+## 書式 [#usage]
+
+```text
+nanocl kill [OPTIONS] <PROCESS>
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `<PROCESS>` | 正確なプロセス名または完全な Docker ID |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `-s, --signal <SIGNAL>` | 送るシグナル。既定は `SIGKILL` |
+| `-h, --help` | ヘルプを表示 |
+
+[プロセスの操作](/ja/open-source/nanocl/configuration/process-operations) · [`nanocl`](/ja/open-source/nanocl/references/cli/nanocl) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

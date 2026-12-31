@@ -1,0 +1,17 @@
+---
+title: "Statefile · Nightly"
+description: "查阅 nightly 快照的 Statefile 架构和 Cargo 网络字段。"
+timestamp: 1798743696000
+---
+
+import ApiSchema from '@/components/api_schema'
+
+# Statefile · Nightly
+
+此快照使用 `ApiVersion: v0.19`。在 Cargo 上设置 `NetworkMode` 和 `PortBindings`，在容器的 `HostConfig` 中设置挂载和限制。将文件用于新 nightly 构建前请核对守护进程修订号。
+
+[ca26df87](https://github.com/next-hat/nanocl/tree/ca26df87a22e6c9ffa2b060f73c7b872d83655b0) · [首次部署](/zh-Hans/open-source/nanocl/nightly/get-started/statefile)
+
+## Statefile 字段 [#schema]
+
+<ApiSchema locale="zh-Hans" version="0.19" pointer="#/components/schemas/Statefile" />

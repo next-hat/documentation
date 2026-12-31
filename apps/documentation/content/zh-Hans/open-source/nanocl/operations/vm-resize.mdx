@@ -1,0 +1,36 @@
+---
+title: "在线扩容虚拟机"
+description: "在启动时预留 CPU 和内存上限，核对 QEMU、持久配置和客户机中的容量。"
+timestamp: 1798739492000
+---
+
+# 在线扩容虚拟机
+
+## 检查上限 [#limits]
+
+[desktop 虚拟机](/zh-Hans/open-source/nanocl/configuration/virtual-machine) 启动时使用 2 个 vCPU 和 1024 MiB。`MaxCpu: 4` 与 `MaxMemory: 4096` 为扩容预留空间。未指定的上限等于初始分配值，事后提高上限需要停机替换运行时。
+
+```sh
+nanocl vm status global.desktop
+nanocl vm resources global.desktop
+```
+
+若 `vm resources` 失败，请检查运行时镜像。自定义的 `HostConfig.Runtime` 需要 `io.nanocl.vm-runtime-api=0.19`、`io.nanocl.vm-qmp=1` 和 `io.nanocl.vm-resize=1` 标签。拉取镜像不会更改正在运行的虚拟机。替换旧运行时需要安排停机。
+
+## 指定新的总量 [#targets]
+
+先检查宿主机容量。仅将 `vm.yml` 中的 `HostConfig.Cpu` 改为 `4`、`HostConfig.Memory` 改为 `2048`，保持上限不变。内存增量必须为 128 MiB 的倍数。
+
+```sh
+nanocl state diff -s vm.yml --summary
+nanocl state apply -s vm.yml
+nanocl vm resources global.desktop
+```
+
+等效的直接命令为 `nanocl vm resize global.desktop --cpu 4 --memory 2048`。参数均表示总量。`vm patch` 和 `--reload` 会替换运行时，切勿盲目重试。
+
+## 确认持久化 [#persist]
+
+核对 `Cpu: 4`、`Memory: 2048` 和 `Persistent: true`。失败后重新查询 `vm resources`。若 QEMU 已达到目标但未持久化，重启前用相同总量重试。在 Linux 中查看 `lscpu` 和 `free -m`，必要时将新设备上线。
+
+磁盘需单独扩容。`--disk-size` 表示以字节为单位的新总大小，须按 512 字节对齐。请先备份。仅支持未加密且无后备文件或内部快照的 raw 和 qcow2 磁盘。客户机分区和文件系统需另行扩展。

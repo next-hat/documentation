@@ -1,0 +1,57 @@
+name: Check Nanocl CLI and deployment recipes
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/recipes.yml'
+      - 'scripts/*cli*'
+      - 'scripts/*recipes*'
+      - 'apps/documentation/content/**/open-source/nanocl/**'
+      - 'apps/documentation/content/open-source/nanocl/**'
+      - 'apps/documentation/examples/get-started/**'
+      - 'apps/documentation/examples/recipes/**'
+      - 'apps/documentation/lib/statefiles.ts'
+      - 'apps/documentation/lib/vars.ts'
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [nanocl-release]
+
+permissions:
+  contents: read
+
+jobs:
+  recipes:
+    name: Nanocl 0.19 on a clean Linux VM
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - name: Fetch and verify the stable CLI and the matching installer
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/next-hat/nanocl/releases/download/nanocl-0.19.0/nanocl_0.19.0_linux_amd64.tar.gz -o nanocl.tar.gz
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/next-hat/nanocl/9c4ecedb05317ff3801fbcb51554658a9d120d86/installer.yml -o installer.yml
+          echo "db219cd90fb530106a15e3a8d6c99c7624d861a26f8b0c373a4f4124a8da2d68  nanocl.tar.gz" | sha256sum --check
+          echo "45a16e324fa0265dce5ce4604fceaadbb3421682f6bc421601abb2ed0cf4e917  installer.yml" | sha256sum --check
+          tar -xzf nanocl.tar.gz ./bin/nanocl
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Compare all localized command pages with the CLI
+        run: node scripts/nanocl-cli.ts --check
+      - name: Set up a clean Docker Engine supporting API 1.53
+        id: engine
+        uses: docker/setup-docker-action@v5
+        with:
+          version: type=archive,version=29.10.2
+      - name: Install an isolated daemon and exercise the published Statefiles
+        env:
+          RECIPE_DOCKER_SOCKET: ${{ steps.engine.outputs.sock }}
+        run: node scripts/test-recipes.ts

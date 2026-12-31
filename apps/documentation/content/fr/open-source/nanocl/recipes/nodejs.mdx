@@ -1,0 +1,55 @@
+---
+title: "Déployer un service HTTP Node.js"
+description: "Lancez une petite API Node.js sans Dockerfile, publiez-la sur localhost et vérifiez sa sonde de santé."
+timestamp: 1798744990000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# Déployer un service HTTP Node.js
+
+Le service renvoie du JSON sur `/api` et répond à la sonde sur `/health`. Le port publié est accessible depuis l’hôte Linux.
+
+## Choisir les adresses d’écoute [#service]
+
+Utilisez un [hôte Linux de test](/fr/open-source/nanocl/recipes#before) où le port `18081` est libre. Enregistrez `nodejs.yml`. [Node.js](https://nodejs.org/docs/latest-v24.x/api/http.html) écoute sur `0.0.0.0:3000` dans le conteneur pour recevoir les requêtes transmises par Docker. Le Cargo publie ce port sur `127.0.0.1:18081` côté hôte.
+
+<StatefileBlock example="recipes/nodejs" locale="fr" />
+
+## Prévisualiser et appliquer [#deploy]
+
+```sh
+nanocl context list
+nanocl state diff -s nodejs.yml --summary
+```
+
+Le plan doit créer un seul Cargo. Si le contexte ou le résultat diffère, [vérifiez la cible](/fr/open-source/nanocl/configuration/contexts) avant de poursuivre.
+
+```sh
+nanocl state apply -s nodejs.yml
+nanocl state status -s nodejs.yml
+```
+
+## Vérifier le résultat [#verify]
+
+Avant d’envoyer des requêtes, attendez que `nanocl state status` indique une réplique saine. Si la sonde échoue, [consultez les journaux du conteneur](/fr/open-source/nanocl/troubleshooting/cargo#first).
+
+```sh
+curl -fsS http://127.0.0.1:18081/health
+curl -fsS http://127.0.0.1:18081/api
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:18081/missing
+```
+
+Les résultats attendus sont `ok`, `{"version":"v1"}` et `404`. Remplacez `v1` par `v2` dans `nodejs.yml`. Relancez la prévisualisation puis l’application. Le plan annonce cette fois une mise à jour. Quand la réplique est saine, vérifiez que `/api` renvoie `v2`.
+
+Si la sonde réussit mais que curl échoue, lancez curl sur l’hôte du démon et vérifiez le port publié. Un [port fixe](/fr/open-source/nanocl/configuration/cargo-networking) peut entraîner une brève interruption lors du remplacement.
+
+## Nettoyer [#cleanup]
+
+```sh
+nanocl state remove -s nodejs.yml
+```
+
+Ensuite, [placez Nginx devant l’API](/fr/open-source/nanocl/recipes/frontend-backend).
+
+[Un Cargo ne démarre pas](/fr/open-source/nanocl/troubleshooting/cargo)

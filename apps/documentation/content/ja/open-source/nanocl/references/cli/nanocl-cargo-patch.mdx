@@ -1,0 +1,39 @@
+---
+title: "nanocl cargo patch"
+description: "完全なキーで Cargo を更新する。"
+timestamp: 1798729204000
+---
+
+# nanocl cargo patch
+
+完全なキーで Cargo を更新する。
+
+## 書式 [#usage]
+
+```text
+nanocl cargo patch [OPTIONS] <KEY>
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `<KEY>` | 更新対象のキー。例 `global.docs-web` |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `--container <CONTAINER>` | アプリコンテナ名 |
+| `-i, --image <IMAGE>` | 新しいイメージ |
+| `-e, --env <ENV>` | 新しい環境変数 |
+| `-v, --volume <VOLUMES>` | 新しいボリューム |
+| `-h, --help` | ヘルプを表示 |
+
+## 例 [#example]
+
+```sh
+nanocl cargo patch global.docs-web --container docs-web --image httpd:alpine
+```
+
+[Cargo のイメージを更新する](/ja/open-source/nanocl/get-started/update-a-cargo) · [`nanocl cargo`](/ja/open-source/nanocl/references/cli/nanocl-cargo) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

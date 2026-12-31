@@ -1,0 +1,43 @@
+---
+title: "Nanocl 0.19"
+description: "Выберите установку или миграцию, разверните веб-сервер и управляйте Cargo, ВМ и заданиями с помощью Statefile."
+timestamp: 1798745411000
+---
+
+import License from '@/components/license'
+
+# Nanocl 0.19
+
+[Стабильный выпуск 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · [Nightly](/ru/open-source/nanocl/nightly) · [0.18.1](/ru/open-source/nanocl/0.18)
+
+Nanocl запускает контейнеры и виртуальные машины на вашей инфраструктуре. Опишите конфигурацию в YAML-файле **Statefile**, проверьте изменения через `nanocl state diff` и передайте их демону.
+
+> **Уже используете 0.18?** Сначала [подготовьте миграцию](/ru/open-source/nanocl/migrate). В 0.19 кластер нужно создать заново из Statefile.
+
+## Разверните веб-сервер [#start]
+
+1. [Установите CLI и демон](/ru/open-source/nanocl/installation) и [запустите Nginx](/ru/open-source/nanocl/get-started/run-a-cargo) в Cargo.
+2. [Смените образ и восстановите версию](/ru/open-source/nanocl/get-started/update-a-cargo), затем [настройте локальный HTTP-маршрут](/ru/open-source/nanocl/get-started/local-http).
+3. [Разверните тот же сервис с помощью Statefile](/ru/open-source/nanocl/get-started/statefile). Если тестовый хост готов, начинайте с этого шага.
+
+## Рецепты развёртывания [#recipes]
+
+[PostgreSQL](/ru/open-source/nanocl/recipes/postgresql) · [Redis](/ru/open-source/nanocl/recipes/redis) · [Node.js](/ru/open-source/nanocl/recipes/nodejs) · [Фронтенд и бэкенд](/ru/open-source/nanocl/recipes/frontend-backend)
+
+[Выбор рецепта](/ru/open-source/nanocl/recipes) · [Запуск приватного образа](/ru/guides/private-deployment)
+
+## Управляйте развёртыванием [#operations]
+
+| Задача | Руководство |
+| --- | --- |
+| Найти причину сбоя | [Изменения, состояние, журналы и метрики](/ru/open-source/nanocl/operations/statefiles) |
+| Выполнить разовую задачу | [Шаги, запуски и история Job](/ru/open-source/nanocl/operations/jobs) |
+| Изменить лимиты CPU и памяти | [Ресурсы Cargo и Job](/ru/open-source/nanocl/operations/resize) |
+| Управлять гостевой Linux | [Запуск ВМ](/ru/open-source/nanocl/configuration/virtual-machine) · [Увеличение CPU, памяти или диска](/ru/open-source/nanocl/operations/vm-resize) |
+| Развёртывание из CI | [Проверка потока JSON](/ru/open-source/nanocl/operations/automation) |
+
+[Изменения в 0.19](/ru/open-source/nanocl/changelog) · [CLI](/ru/open-source/nanocl/references/cli) · [Statefile](/ru/open-source/nanocl/references/statefile) · [API v0.19](/ru/open-source/nanocl/references/api/v0.19)
+
+[Основные понятия Nanocl](/ru/open-source/nanocl/concepts) · [Решение проблем](/ru/open-source/nanocl/troubleshooting) · [Справочники](/ru/open-source/nanocl/references)
+
+<License locale="ru" />

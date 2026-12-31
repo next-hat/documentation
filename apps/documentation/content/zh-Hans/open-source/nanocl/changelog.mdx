@@ -1,0 +1,29 @@
+---
+title: "Nanocl 0.19 的变化"
+description: "准备从 0.18 迁移，更新常用命令并查看新的运维指南。"
+timestamp: 1798745411000
+---
+
+# Nanocl 0.19 的变化
+
+[稳定版 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · 2026-12-31
+
+> **从 0.18 升级？** 请预留停机时间并[通过 Statefile 重新创建集群](/zh-Hans/open-source/nanocl/migrate)。CLI 和守护进程都应使用 0.19 版。单独备份应用数据和虚拟机磁盘。
+
+第一次使用 Nanocl？请从[首次部署](/zh-Hans/open-source/nanocl#start)开始。
+
+## 选择合适的命令 [#operations]
+
+| 任务 | 命令 |
+| --- | --- |
+| [预览部署计划](/zh-Hans/open-source/nanocl/operations/statefiles) | `nanocl state diff --summary` |
+| [检查健康状态和资源用量](/zh-Hans/open-source/nanocl/operations/statefiles#status) | `nanocl state status` · `nanocl state stats` |
+| [检查 Job 执行结果](/zh-Hans/open-source/nanocl/operations/jobs) | `nanocl job runs` |
+| [调整容器的资源限制](/zh-Hans/open-source/nanocl/operations/resize) | `nanocl cargo resize` · `nanocl job resize` |
+| [扩容虚拟机并检查配置是否持久化](/zh-Hans/open-source/nanocl/operations/vm-resize) | `nanocl vm resize` · `nanocl vm resources` |
+
+## 更新脚本 [#scripts]
+
+- `job history` 现在列出配置修订版本。按执行 ID 查询时请使用 `job runs --id`。
+- 从列表命令和 `ps` 中移除 `--filters`。如需完整的标识符和时间戳，请在 [CLI 参考](/zh-Hans/open-source/nanocl/references/cli)中查看 `--wide` 选项。
+- 在 [CI](/zh-Hans/open-source/nanocl/operations/automation) 中，`state diff --json` 输出单个 JSON 文档，`state apply --yes --json` 每行输出一条记录。

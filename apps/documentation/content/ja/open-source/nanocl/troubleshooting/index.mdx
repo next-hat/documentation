@@ -1,0 +1,35 @@
+---
+title: "Nanocl のトラブルシューティング"
+description: "デーモン接続、Cargo、プロキシ、VM、Job のどの段階で失敗するかを切り分けます。"
+timestamp: 1798747218000
+---
+
+# Nanocl のトラブルシューティング
+
+選択中のコンテキストを確認します。例と異なる対象を使う場合は名前を置き換えます。設定の出力、認証情報、生のログは非公開で扱います。
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+CLI のバージョンが表示されてもデーモンに接続できない場合は、[接続先](/ja/open-source/nanocl/configuration/contexts#current)、ソケットの権限、[デーモンの待ち受け](/ja/open-source/nanocl/references/api/overview)を比較します。調査の前に両方のバージョンを確認します。
+
+| 状況 | 次の確認 |
+| --- | --- |
+| [Cargo が起動しない](/ja/open-source/nanocl/troubleshooting/cargo) | イメージ、初期化、プロセス、プローブ |
+| [HTTP ルートの 502 エラー](/ja/open-source/nanocl/troubleshooting/proxy) | ホスト名、ルール、内部ポート |
+| [VM に接続できない](/ja/open-source/nanocl/troubleshooting/vm) | QEMU、ディスク、DHCP、SSH |
+| [Job が途中で停止する](/ja/open-source/nanocl/troubleshooting/job) | 実行 ID、失敗ステップ、副作用 |
+
+## Docker API のエラーでインストールに失敗する [#docker-api]
+
+`nanocl install` が `client version 1.53 is too new` を返す場合、Docker には接続できています。選択したエンジンが、このビルドの使う API に対応していません。
+
+```sh
+docker context show
+docker version
+```
+
+コンテキストと `Server` 欄を確認します。サーバーが応答しない場合は、ソケットのパス、アクセス権、デーモンの状態を調べます。Docker Engine 29.1 が対応するのは API 1.52 までです。新しいテストホストに [Docker Engine](https://docs.docker.com/engine/install/) 29.2 以降をインストールし、[API を再確認](/ja/open-source/nanocl/installation/daemon#docker-api)してからやり直します。

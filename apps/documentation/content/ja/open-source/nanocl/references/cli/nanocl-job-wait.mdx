@@ -1,0 +1,37 @@
+---
+title: "nanocl job wait"
+description: "1 回の Job 実行を待ち、結果を返す。"
+timestamp: 1798729204000
+---
+
+# nanocl job wait
+
+1 回の Job 実行を待ち、結果を返す。
+
+## 書式 [#usage]
+
+```text
+nanocl job wait [OPTIONS] <NAME>
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `<NAME>` | 待機する Job 名 |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `-c <CONDITION>` | `not-running` を指定または省略。Job では `next-exit` と `removed` は使用不可 |
+| `-h, --help` | ヘルプを表示 |
+
+## 例 [#example]
+
+```sh
+nanocl job wait docs-check
+nanocl job runs docs-check
+```
+
+[Job の実行と履歴の確認](/ja/open-source/nanocl/operations/jobs) · [`nanocl job`](/ja/open-source/nanocl/references/cli/nanocl-job) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

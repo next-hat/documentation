@@ -1,0 +1,29 @@
+---
+title: "Query the Nanocl daemon with curl"
+description: "Check the Unix socket, read the daemon version and find the corresponding HTTP operation in the API reference."
+timestamp: 1798733070000
+---
+
+# Query the Nanocl daemon with curl
+
+Run both requests on the Linux host running [Nanocl 0.19](/open-source/nanocl/installation/daemon), with an account that can access its socket. These commands connect directly to that host even if the CLI has a remote context selected.
+
+## Check the connection [#ping]
+
+```sh
+curl -sSI --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/_ping
+```
+
+`-I` sends a `HEAD` request. Expect `202 Accepted` and the `x-api-version` header. This confirms that the API responds. Check [workload status](/open-source/nanocl/operations/statefiles) separately.
+
+## Read the build information [#version]
+
+```sh
+curl -fsS --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/version
+```
+
+The JSON response identifies the daemon by `Version`, `Arch`, `Channel` and `CommitId`. In the [v0.19 reference](/open-source/nanocl/references/api/v0.19), search for `get_version` to see the response schema. The reference shows `GET /version`. Add the `/v0.19` prefix when composing the request.
+
+If curl cannot open the socket, check the [daemon listener](/open-source/nanocl/references/api/overview) and the account permissions. If the response says that the version is unsupported, check `x-api-version` and select the corresponding reference in the sidebar.
+
+<a href="/specs/nanocld/0.19.yaml" download className="mt-6 inline-block text-primary underline underline-offset-4 hover:no-underline">Download OpenAPI v0.19 (YAML)</a>

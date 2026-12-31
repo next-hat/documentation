@@ -1,0 +1,41 @@
+---
+title: "nanocl state logs"
+description: "Statefile のログを確認する。"
+timestamp: 1798729204000
+---
+
+# nanocl state logs
+
+Statefile のログを確認する。
+
+## 書式 [#usage]
+
+```text
+nanocl state logs [OPTIONS] [-- <ARGS>...]
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `[ARGS]...` | `--` の後に渡す Statefile 引数 |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `-s, --source <SOURCE>` | Statefile のパスまたは URL |
+| `--since <SINCE>` | 開始時刻（Unix 時間） |
+| `-u <UNTIL>` | 終了時刻（Unix 時間） |
+| `-t <TAIL>` | 末尾の行数または `all` |
+| `--timestamps` | 時刻を表示 |
+| `-f` | 新しいログを追跡 |
+| `-h, --help` | ヘルプを表示 |
+
+## 例 [#example]
+
+```sh
+nanocl state logs -s Statefile.yml -t 50 --timestamps
+```
+
+[Statefile によるデプロイを確認する](/ja/open-source/nanocl/operations/statefiles) · [`nanocl state`](/ja/open-source/nanocl/references/cli/nanocl-state) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

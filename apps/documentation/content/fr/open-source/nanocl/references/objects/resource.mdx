@@ -1,0 +1,46 @@
+---
+title: "Resource"
+description: "Choisissez un contrôleur, une adresse d’écoute pour le proxy et un enregistrement DNS avec Nanocl 0.19."
+timestamp: 1798746195000
+---
+
+# Resource
+
+import ApiSchema from '@/components/api_schema'
+
+Le champ `Kind` sélectionne le contrôleur qui interprète `Data`. Vérifiez sa version avant d’appliquer la ressource. Le proxy et le DNS ont chacun leur schéma.
+
+## Règle de proxy [#proxy-rule]
+
+`ncproxy.io/rule/v0.16` achemine les requêtes vers une cible. Dans [l’exemple HTTP local](/fr/open-source/nanocl/get-started/local-http), `global.docs-web.c` désigne le Cargo et `Port: 80` son service HTTP.
+
+La forme courte `Kind: ncproxy.io/rule` utilise la version enregistrée. Le démon stocke le type et la version séparément. En 0.19, le suffixe explicite `/v0.16` peut faire apparaître un `update` dans `nanocl state diff` même après un déploiement réussi. Relancez la comparaison sans `--summary` et vérifiez le champ `Kind` et la version enregistrée avant de réappliquer le fichier.
+
+### Choisir l’adresse d’écoute [#proxy-rule-network]
+
+| `Network` | Adresse d’écoute |
+| --- | --- |
+| `Local` | `127.0.0.1` |
+| `Internal` | Adresse interne du pont |
+| `Public` | Adresse détectée de l’hôte |
+| `All` | Toutes les interfaces |
+| `private-api` | Passerelle du [réseau Docker](/fr/open-source/nanocl/configuration/cargo-networking) nommé |
+
+<ApiSchema locale="fr" example={false} pointer="#/components/schemas/ResourceProxyRule" />
+
+## Règle DNS [#dns-rule]
+
+`ncdns.io/rule/v0.11` définit les enregistrements des clients qui utilisent ce serveur DNS. Pour faire résoudre un nom vers la passerelle interne, ajoutez cette entrée dans `Resources`.
+
+```yaml
+Resources:
+- Name: docs-dns
+  Kind: ncdns.io/rule/v0.11
+  Data:
+    Network: Internal
+    Entries:
+    - Name: docs-web.internal
+      IpAddress: Internal
+```
+
+<ApiSchema locale="fr" example={false} pointer="#/components/schemas/ResourceDnsRule" />

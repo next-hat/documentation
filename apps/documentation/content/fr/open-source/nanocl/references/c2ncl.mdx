@@ -1,0 +1,34 @@
+---
+title: "Convertir un fichier Docker Compose avec c2ncl"
+description: "Convertissez un fichier Compose, contrôlez le Statefile obtenu avec le schéma Nanocl 0.19 et prévisualisez les changements."
+timestamp: 1798739298000
+---
+
+# Convertir un fichier Docker Compose avec c2ncl
+
+Utilisez `c2ncl` pour obtenir une première version du Statefile à partir de `docker-compose.yml`. Vérifiez les options de l’outil installé et choisissez un fichier de sortie neuf. Le format produit dépend de sa version.
+
+```sh
+c2ncl --version
+c2ncl --help
+```
+
+| Option | Chemin |
+| --- | --- |
+| `-i`, `--in-file` | Docker Compose · `docker-compose.yml` |
+| `-o`, `--out-file` | Nanocl · `review.yml` |
+
+```sh
+c2ncl --in-file docker-compose.yml --out-file review.yml
+```
+
+## Vérifier la compatibilité avec Nanocl 0.19 [#review]
+
+Comparez `review.yml` à la [référence Statefile](/fr/open-source/nanocl/references/statefile). Vérifiez `ApiVersion: v0.19` et la liste `Containers` de chaque Cargo, dont chaque entrée doit être nommée. Contrôlez les ports, les réseaux, les montages et les variables d’environnement avant de cibler un démon de test. Pour une ancienne structure, suivez le [guide de migration](/fr/open-source/nanocl/migrate).
+
+```sh
+nanocl context list --wide
+nanocl state diff -s review.yml --summary
+```
+
+[`nanocl state diff`](/fr/open-source/nanocl/references/cli/nanocl-state-diff) · [Recettes de déploiement](/fr/open-source/nanocl/recipes)

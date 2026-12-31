@@ -8,8 +8,7 @@ import { Button } from '@next-hat/ui/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@next-hat/ui/components/ui/dropdown-menu'
 import { locales, languageNames, localePath, type Locale } from '@/lib/locales'
 
-// Nextra focuses search with preventScroll for fixed headers. The index and
-// search pages place it in the document, so a shortcut can focus it offscreen.
+// The keyboard shortcut can focus a search field below the fold.
 export function InlineSearch({ children }: { children: ReactNode }) {
   return <div className="docs-query" role="search" onFocusCapture={event => {
     event.currentTarget.scrollIntoView({ block: 'nearest' })

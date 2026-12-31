@@ -1,0 +1,46 @@
+---
+title: "Установка Nanocl 0.19"
+description: "Выберите CLI для своей ОС, подготовьте хост Docker и проверьте локальный или удалённый демон."
+timestamp: 1798745411000
+---
+
+# Установка Nanocl 0.19
+
+> **Есть действующий кластер?** Сначала [подготовьте переход с 0.18](/ru/open-source/nanocl/migrate). В версии 0.19 требуется создать кластер заново.
+
+> **Стабильный выпуск** · [Nanocl 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · [0.18.1](/ru/open-source/nanocl/0.18/installation) · [Nightly](/ru/open-source/nanocl/nightly/installation)
+
+## 1. Установите CLI [#installation-guides]
+
+Установите `nanocl` там, где запускаете команды. Выберите **один** способ установки. Проверьте версию и архитектуру [файлов выпуска](https://github.com/next-hat/nanocl/releases).
+
+| Система | Архитектура | Способы установки |
+| --- | --- | --- |
+| [Linux](/ru/open-source/nanocl/installation/linux) | amd64 | `.deb` · `.tar.gz` · Cargo |
+| [macOS](/ru/open-source/nanocl/installation/macos) | Apple Silicon (aarch64) | `.tar.gz` · Cargo |
+| [Windows](/ru/open-source/nanocl/installation/windows) | amd64 | PowerShell · WSL |
+
+## 2. Выберите демон [#prerequisites]
+
+Для Nanocl 0.19.0 на узле Linux нужна поддержка [Docker API 1.53](/ru/open-source/nanocl/installation/daemon#docker-api) (Docker Engine 29.2 или новее).
+
+- **Новый хост Linux.** Установите [Docker Engine](https://docs.docker.com/engine/install/) там, где будут работать приложения. Убедитесь, что `docker version` показывает клиент и сервер. [Установите демон и контроллеры](/ru/open-source/nanocl/installation/daemon) на этом хосте.
+- **Действующий демон 0.19.** Запросите у оператора адрес и настройки клиента. [Выберите контекст](/ru/open-source/nanocl/configuration/contexts) на рабочей станции. На ней достаточно CLI.
+
+Для Docker Desktop проверьте активный контекст Docker и [параметры установки](/ru/open-source/nanocl/references/cli/nanocl-install). Инструкции для сокета и группы Unix относятся к Docker Engine в Linux.
+
+## 3. Проверьте обе версии [#verify]
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+Убедитесь, что оба поля `Channel` содержат `stable`, а обе версии равны `0.19.0`. Идентификаторы коммитов CLI и демона различаются.
+
+Убедитесь, что адрес правильный и версии CLI и демона равны 0.19. [Запустите Nginx на тестовом хосте](/ru/open-source/nanocl/get-started/run-a-cargo).
+
+## Каналы выпусков [#release-channels]
+
+Для обычных развёртываний выбирайте **stable**. Проверяйте сборки **nightly** на отдельном тестовом хосте, так как возможны несовместимые изменения.

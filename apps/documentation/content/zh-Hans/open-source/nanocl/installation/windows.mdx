@@ -1,0 +1,77 @@
+---
+title: 在 Windows 上安装 - Nanocl
+description: "通过 amd64 压缩包安装实验性 Windows CLI，并在 PowerShell 中验证。"
+keywords:
+- nanocl
+- 安装
+- windows
+- tar
+image: /img/logo.webp
+timestamp: 1798745411000
+---
+
+import { Callout } from "nextra/components";
+
+import vars from '@/lib/vars';
+import Terminal from '@/components/terminal';
+
+# 在 Windows 上安装
+
+> **稳定版** · [Nanocl 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · [0.18.1](/zh-Hans/open-source/nanocl/0.18/installation) · [Nightly](/zh-Hans/open-source/nanocl/nightly/installation)
+
+通过 PowerShell 下载并解压压缩包，然后将目录加入 PATH。
+
+<Callout type="warning">
+
+Windows 支持仍处于实验阶段，使用时自行评估风险。<br/>
+我们建议使用 Windows Subsystem for Linux（WSL）获得更稳定的体验。
+
+</Callout>
+
+## 手动安装 [#manual-install]
+
+### 下载 CLI 压缩包 [#get-the-cli-tarball]
+
+可以直接从 <a href={vars.nanoclReleaseUrl}>GitHub 发布页面</a>下载 Nanocl 压缩包。<br/>
+也可以用以下命令下载并解压：
+
+<Terminal language="powershell">{`$dst = "$env:USERPROFILE\\nanocl"
+New-Item -ItemType Directory -Force -Path $dst | Out-Null
+Invoke-WebRequest -Uri "${vars.nanoclWindowsTarballUrl}" -OutFile "$dst\\nanocl.tar.gz" -ErrorAction Stop
+if ((Get-FileHash "$dst\\nanocl.tar.gz" -Algorithm SHA256).Hash -ne "${vars.nanoclChecksums.windows}") { throw "SHA-256 mismatch" }`}</Terminal>
+
+解压 `bin\nanocl.exe`，将其目录添加到当前 PowerShell 会话的 `PATH` 开头。继续前确认版本。
+
+```powershell
+tar -xzf "$dst\nanocl.tar.gz" -C $dst
+if ($LASTEXITCODE -ne 0) { throw "tar failed" }
+$bin = Join-Path $dst "bin"
+$env:Path = "$bin;$env:Path"
+nanocl --version
+```
+
+
+## 从源码编译 [#compile-from-source]
+
+如果使用其他架构，或希望从源码构建：
+
+前提条件：
+
+- 安装 Rust 工具链：https://www.rust-lang.org/tools/install
+- Visual Studio Build Tools（C++ 构建工具）或可用的 MSVC 工具链
+- 安装 C 编译器和 OpenSSL 开发文件。
+
+<Terminal language="powershell">
+{`& {
+  $previousChannel = $env:NANOCL_CHANNEL
+  try {
+    $env:NANOCL_CHANNEL = "stable"
+    cargo install nanocl --locked --jobs 2 --git ${vars.nanoclGithubRepository} --rev ${vars.nanoclSourceRevision}
+    if ($LASTEXITCODE -ne 0) { throw "cargo install failed" }
+  } finally {
+    $env:NANOCL_CHANNEL = $previousChannel
+  }
+}`}
+</Terminal>
+
+如需管理 Linux 主机，请[配置上下文](/zh-Hans/open-source/nanocl/configuration/contexts)，用 `nanocl version` 检查连接。

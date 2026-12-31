@@ -1,0 +1,30 @@
+---
+title: "代理和告警状态"
+description: "心跳表示代理已连接，观测记录包含测量值。计算使用率时，缺失的测量值应留空。"
+timestamp: 1798741864000
+---
+
+# 代理和告警状态
+
+心跳表示代理已连接，观测记录包含测量值。计算使用率时，缺失的测量值应留空。
+
+| 控制台 | 含义 |
+| --- | --- |
+| Awaiting enrollment | 机器已添加到清单。请在主机上完成注册。 |
+| Awaiting first heartbeat | 已注册，正在等待首次心跳。 |
+| Connected · Telemetry unavailable | 比较 **Last heartbeat** 和 **Last observation**。计算 CPU 使用率需要两次采样。 |
+| Offline | 检查主机上的代理进程和出站 HTTPS 连接。 |
+| Condition firing | 仍满足告警触发条件。 |
+| Unknown | 当前无法判断。关闭事件前请检查最近的采样。 |
+
+## 代理功能 [#agents]
+
+[Native Linux](/zh-Hans/platform/monitoring-agent#native) · `next-hat-host-agent.service` · `/etc/next-hat-host-agent` · `/var/lib/next-hat-host-agent`
+
+两种代理都报告 CPU 和内存。文件系统、网络速率以及受支持 Ubuntu 主机上的 APT 缓存更新信息需要原生代理。
+
+[Docker](/zh-Hans/platform/monitoring-agent#docker) · `next-hat-host-agent`
+
+命名卷保留代理身份。接口字节计数器需要挂载可选的主机文件。
+
+[Monitoring](/zh-Hans/platform/monitoring#verify) · [事件](/zh-Hans/platform/alerts#incidents) · [诊断](/zh-Hans/platform/troubleshooting#heartbeat)

@@ -1,0 +1,31 @@
+---
+title: "更新 Cargo 镜像"
+description: "更换 Web 服务器，并通过版本历史检查或撤销变更。"
+timestamp: 1798739492000
+---
+
+# 更新 Cargo 镜像
+
+## 记录当前版本 [#revision]
+
+接着使用[第一个 Cargo](/zh-Hans/open-source/nanocl/get-started/run-a-cargo)，记下 `nginx:alpine` 的版本 ID。新镜像也使用 HTTP 端口 80。
+
+```sh
+nanocl cargo history global.docs-web
+nanocl cargo patch global.docs-web --image httpd:alpine
+nanocl cargo inspect global.docs-web
+nanocl ps --namespace global --kind cargo
+```
+
+检查镜像和进程。Cargo 键保持不变，但进程 ID 可能改变。若更新停滞，请查看 `nanocl cargo logs global.docs-web` 和[就绪条件](/zh-Hans/open-source/nanocl/configuration/health-checks)。
+
+## 恢复 Nginx [#restore]
+
+用之前记录的 ID 替换 `REVISION_ID`。回退会恢复配置。挂载卷中的数据需要单独管理。
+
+```sh
+nanocl cargo revert global.docs-web REVISION_ID
+nanocl cargo inspect global.docs-web
+```
+
+[将 HTTP 流量转发至此 Cargo](/zh-Hans/open-source/nanocl/get-started/local-http)

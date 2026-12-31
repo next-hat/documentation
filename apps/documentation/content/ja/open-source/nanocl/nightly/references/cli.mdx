@@ -1,0 +1,26 @@
+---
+title: "Nanocl CLI · Nightly"
+description: "自動化スクリプトを実行する前に手元のヘルプとリンク先を比較します。バージョン番号だけでは nightly ビルドを区別できないため、クライアントの Git リビジョンも記録します。"
+timestamp: 1798743696000
+---
+
+# Nanocl CLI · Nightly
+
+自動化スクリプトを実行する前に手元のヘルプとリンク先を比較します。バージョン番号だけでは nightly ビルドを区別できないため、クライアントの Git リビジョンも記録します。
+
+[ca26df87](https://github.com/next-hat/nanocl/tree/ca26df87a22e6c9ffa2b060f73c7b872d83655b0)
+
+```sh
+nanocl --version
+nanocl state diff --help
+nanocl state apply --help
+nanocl job runs --help
+```
+
+| コマンド | 目的 |
+| --- | --- |
+| [`state diff --json`](/ja/open-source/nanocl/references/cli/nanocl-state-diff) | 単一の JSON 文書 |
+| [`state apply --yes --json`](/ja/open-source/nanocl/references/cli/nanocl-state-apply) | 1 行 1 レコード、自動承認 |
+| [`job runs`](/ja/open-source/nanocl/references/cli/nanocl-job-runs) | Job の実行 |
+
+[初めてのデプロイ](/ja/open-source/nanocl/nightly/get-started/statefile) · [CLI 0.19](/ja/open-source/nanocl/references/cli/commands)

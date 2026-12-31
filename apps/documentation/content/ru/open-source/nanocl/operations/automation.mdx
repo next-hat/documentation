@@ -1,0 +1,30 @@
+---
+title: "Проверка развёртывания в CI"
+description: "Получите план в JSON и проверьте итоговый результат и код выхода Nanocl."
+timestamp: 1798739492000
+---
+
+# Проверка развёртывания в CI
+
+## Проверка перед применением [#review]
+
+```sh
+nanocl context list
+nanocl state diff -s Statefile.yml --json
+```
+
+`diff` выдаёт один документ JSON. Проверьте цель и действия до следующего шага. `--yes` пропускает подтверждение. Используйте проверенные файл и аргументы, ограничьте доступ к журналам CI.
+
+## Проверка с Bash и jq [#verify]
+
+```bash
+set -eo pipefail
+nanocl state apply -s Statefile.yml --yes --json |
+  jq -en 'reduce inputs as $event (null;
+    if $event.type == "result" then $event else . end)
+    | .schema_version == 1 and .success == true'
+```
+
+`apply` пишет по записи на строку. Проверка сохраняет последний `result`. Некорректный JSON, отсутствие результата, ошибка или ненулевой код любой команды приводят к сбою. Режим несовместим с `--follow` и `--wide`.
+
+`summary` перечисляет декларации. `item` без `success` сообщает о ходе операции. Снимок `cargo_receipt` иногда недоступен. При разрыве потока [проверьте развёртывание](/ru/open-source/nanocl/operations/statefiles) до повтора. Отдельно проверьте ответ приложения и [результаты Job](/ru/open-source/nanocl/operations/jobs).

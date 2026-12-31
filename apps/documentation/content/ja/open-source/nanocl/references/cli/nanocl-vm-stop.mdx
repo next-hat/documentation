@@ -1,0 +1,31 @@
+---
+title: "nanocl vm stop"
+description: "VM キーでゲストのシャットダウンを要求する。"
+timestamp: 1798729204000
+---
+
+# nanocl vm stop
+
+VM キーでゲストのシャットダウンを要求する。
+
+## 書式 [#usage]
+
+```text
+nanocl vm stop [OPTIONS] <KEYS>...
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `<KEYS>...` | VM の完全なキー |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `--timeout <TIMEOUT>` | シャットダウン待機秒数。既定は 60。時間切れでも強制停止しません |
+| `-f, --force` | 直ちに電源を切断。未保存のデータが失われる可能性があります |
+| `-h, --help` | ヘルプを表示 |
+
+[Linux VM を起動する](/ja/open-source/nanocl/configuration/virtual-machine) · [`nanocl vm`](/ja/open-source/nanocl/references/cli/nanocl-vm) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

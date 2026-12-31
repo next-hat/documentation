@@ -1,0 +1,45 @@
+---
+title: "nanocl exec"
+description: "Exécuter une commande dans un processus."
+timestamp: 1798729204000
+---
+
+# nanocl exec
+
+Exécuter une commande dans un processus.
+
+## Syntaxe [#usage]
+
+```text
+nanocl exec [OPTIONS] <PROCESS> <COMMAND>...
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<PROCESS>` | Nom exact du processus ou identifiant Docker complet |
+| `<COMMAND>...` | Commande et arguments |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-d, --detach` | Exécuter en arrière-plan |
+| `--detach-keys <DETACH_KEYS>` | Raccourci pour quitter une session interactive sans l’arrêter |
+| `-e, --env <ENV>` | Définir une variable d’environnement |
+| `--env-file <ENV_FILE>` | Lire des variables d’environnement dans un fichier |
+| `-i, --interactive` | Garder l’entrée standard ouverte |
+| `--privileged` | Accorder des privilèges étendus à la commande |
+| `-t, --tty` | Allouer un pseudo-terminal |
+| `-u, --user <USER>` | Utilisateur et groupe facultatif |
+| `-w, --workdir <WORKDIR>` | Répertoire de travail dans le conteneur |
+| `-h, --help` | Afficher l’aide |
+
+## Exemple [#example]
+
+```sh
+nanocl exec PROCESS -- wget -qO- http://127.0.0.1/
+```
+
+[Opérations sur les processus](/fr/open-source/nanocl/configuration/process-operations) · [`nanocl`](/fr/open-source/nanocl/references/cli/nanocl) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands)

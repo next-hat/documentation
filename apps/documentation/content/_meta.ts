@@ -7,8 +7,7 @@ export default {
   ja: { display: 'hidden' },
   'zh-Hans': { display: 'hidden' },
   platform: 'Next Hat Platform',
+  'open-source': 'Open source',
   guides: 'Guides',
-  manuals: 'Manuals',
-  references: 'References',
   blog: { title: 'Blog', type: 'page', href: 'https://next-hat.com/blog' }
 } satisfies Navigation

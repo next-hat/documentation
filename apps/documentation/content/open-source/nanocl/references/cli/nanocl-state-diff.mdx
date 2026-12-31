@@ -1,0 +1,43 @@
+---
+title: "nanocl state diff"
+description: "Preview changes without modifying the daemon."
+timestamp: 1798729204000
+---
+
+# nanocl state diff
+
+Preview changes without modifying the daemon.
+
+## Usage [#usage]
+
+```text
+nanocl state diff [OPTIONS] [-- <ARGS>...]
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `[ARGS]...` | Statefile arguments after `--` |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-s, --source <SOURCE>` | Statefile path or URL |
+| `--json` | Print one JSON document with secret values hidden |
+| `--summary` | Show planned actions and counts |
+| `--pager` | Use a pager, the interactive default for full diffs |
+| `--no-pager` | Print directly to the terminal |
+| `--remove-orphans` | Preview the removals from `apply --remove-orphans` |
+| `-r, --reload` | Preview `apply --reload` |
+| `-h, --help` | Print help |
+
+## Example [#example]
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state diff -s Statefile.yml --no-pager
+```
+
+[Inspect a Statefile deployment](/open-source/nanocl/operations/statefiles) · [`nanocl state`](/open-source/nanocl/references/cli/nanocl-state) · [Command index](/open-source/nanocl/references/cli/commands)

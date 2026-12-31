@@ -1,0 +1,29 @@
+---
+title: "Nouveautés de Nanocl 0.19"
+description: "Préparez la migration depuis la 0.18, adaptez vos commandes et retrouvez les nouveaux guides d’exploitation."
+timestamp: 1798745411000
+---
+
+# Nouveautés de Nanocl 0.19
+
+[Version stable 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · 2026-12-31
+
+> **Vous venez de la 0.18 ?** Prévoyez une interruption et [recréez le cluster depuis les Statefiles](/fr/open-source/nanocl/migrate). Utilisez la CLI et le démon 0.19 ensemble. Sauvegardez séparément les données des applications et les disques des VM.
+
+Vous découvrez Nanocl ? Commencez par [votre premier déploiement](/fr/open-source/nanocl#start).
+
+## Choisir la bonne commande [#operations]
+
+| Objectif | Commande |
+| --- | --- |
+| [Prévisualiser un déploiement](/fr/open-source/nanocl/operations/statefiles) | `nanocl state diff --summary` |
+| [Vérifier la santé et la consommation](/fr/open-source/nanocl/operations/statefiles#status) | `nanocl state status` · `nanocl state stats` |
+| [Examiner une exécution de Job](/fr/open-source/nanocl/operations/jobs) | `nanocl job runs` |
+| [Changer les limites d’un conteneur](/fr/open-source/nanocl/operations/resize) | `nanocl cargo resize` · `nanocl job resize` |
+| [Agrandir une VM et vérifier la persistance](/fr/open-source/nanocl/operations/vm-resize) | `nanocl vm resize` · `nanocl vm resources` |
+
+## Adapter les scripts [#scripts]
+
+- `job history` liste désormais les révisions de configuration. Avec un identifiant d’exécution, utilisez `job runs --id`.
+- Retirez `--filters` des commandes de liste et de `ps`. Pour obtenir les identifiants et les dates en entier, cherchez `--wide` dans les [options de la CLI](/fr/open-source/nanocl/references/cli).
+- En [CI](/fr/open-source/nanocl/operations/automation), lisez un document JSON unique pour `state diff --json` et un enregistrement par ligne pour `state apply --yes --json`.

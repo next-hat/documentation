@@ -1,0 +1,50 @@
+---
+title: "运行 Job 并查看历史"
+description: "依次执行两个步骤，区分运行 ID 和配置版本 ID。"
+timestamp: 1798739492000
+---
+
+# 运行 Job 并查看历史
+
+## 定义两个步骤 [#steps]
+
+保存为 `job.yml`。Job 名称全局唯一。通过 `nanocl job list` 确认 `docs-check` 未被占用。每个步骤都在新容器中执行。若某一步失败，后续步骤不会启动。
+
+```yaml filename="job.yml"
+ApiVersion: v0.19
+Jobs:
+- Name: docs-check
+  Containers:
+  - Image: alpine:3.22
+    Cmd: ["sh", "-ec", "test -r /etc/os-release"]
+  - Image: alpine:3.22
+    Cmd: ["echo", "checks passed"]
+```
+
+```sh
+nanocl state diff -s job.yml --summary
+nanocl state apply -s job.yml
+nanocl job wait docs-check
+nanocl job runs docs-check
+nanocl job logs docs-check
+```
+
+`Accepted` 表示请求已受理。确认两个步骤的退出码均为 `0`。对于运行中或 `Unknown` 的任务，请先检查详情再决定是否停止。两个运行不能重叠。
+
+## 使用哪个 ID？ [#identifiers]
+
+从 `runs` 复制 `RUN_UUID` 查看步骤结果，从 `history` 复制 `SPEC_UUID` 查看已保存的声明。删除后执行记录仍然保留，但 Docker 日志可能随容器一起消失。
+
+```sh
+nanocl job runs docs-check --id RUN_UUID --display json
+nanocl job history docs-check
+nanocl job history docs-check --id SPEC_UUID
+```
+
+## 重新运行或恢复 [#rerun]
+
+- 用 `nanocl job start docs-check` 再次运行。重复应用相同文件不会重跑。修改镜像、命令或使用 `--reload` 会替换并启动 Job。[修改资源限制](/zh-Hans/open-source/nanocl/operations/resize)会保留当前运行。
+- `nanocl job revert docs-check SPEC_UUID` 停止当前工作并重新创建 Job，不会立即执行。恢复的计划可能稍后触发运行。若失败，请先检查 Job 再重试。
+- 用 `nanocl state remove -s job.yml` 删除示例。
+
+[Job 提前终止](/zh-Hans/open-source/nanocl/troubleshooting/job)

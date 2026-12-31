@@ -1,0 +1,55 @@
+---
+title: "Запуск HTTP-сервиса на Node.js"
+description: "Запустите API на Node.js без Dockerfile, привяжите его к localhost и проверьте работоспособность."
+timestamp: 1798744990000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# Запуск HTTP-сервиса на Node.js
+
+Сервис возвращает JSON по пути `/api` и отвечает на проверки по пути `/health`. Опубликованный порт доступен на самом хосте Linux.
+
+## Выбор адресов [#service]
+
+Выберите [тестовый хост Linux](/ru/open-source/nanocl/recipes#before) со свободным портом `18081`. Сохраните `nodejs.yml`. В контейнере [Node.js](https://nodejs.org/docs/latest-v24.x/api/http.html) слушает `0.0.0.0:3000`, чтобы Docker мог передавать запросы. На хосте Cargo публикует порт только на `127.0.0.1:18081`.
+
+<StatefileBlock example="recipes/nodejs" locale="ru" />
+
+## Проверка и применение [#deploy]
+
+```sh
+nanocl context list
+nanocl state diff -s nodejs.yml --summary
+```
+
+План должен создать один Cargo. При других изменениях или неверном контексте сначала [проверьте цель](/ru/open-source/nanocl/configuration/contexts).
+
+```sh
+nanocl state apply -s nodejs.yml
+nanocl state status -s nodejs.yml
+```
+
+## Проверка результата [#verify]
+
+Перед отправкой запросов дождитесь, пока `nanocl state status` покажет исправную реплику. Если проверка не проходит, [посмотрите журналы контейнера](/ru/open-source/nanocl/troubleshooting/cargo#first).
+
+```sh
+curl -fsS http://127.0.0.1:18081/health
+curl -fsS http://127.0.0.1:18081/api
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:18081/missing
+```
+
+Ожидайте `ok`, `{"version":"v1"}` и `404`. Замените `v1` на `v2` в `nodejs.yml`. Снова проверьте и примените план, теперь в нём должно быть одно обновление. Когда реплика будет готова, убедитесь, что `/api` возвращает `v2`.
+
+Если проверка проходит, а curl не работает, выполните curl на хосте демона и проверьте опубликованный порт. [Фиксированный порт](/ru/open-source/nanocl/configuration/cargo-networking) может привести к краткому перерыву во время замены.
+
+## Удаление ресурсов [#cleanup]
+
+```sh
+nanocl state remove -s nodejs.yml
+```
+
+Далее [добавьте Nginx перед API](/ru/open-source/nanocl/recipes/frontend-backend).
+
+[Cargo не запускается](/ru/open-source/nanocl/troubleshooting/cargo)

@@ -1,0 +1,65 @@
+---
+title: "安装 Nanocl Nightly"
+description: "使用已发布的 0.19.0 Nightly CLI，或从同一修订版构建。检查测试守护进程的通道和修订版。"
+timestamp: 1798745411000
+---
+
+# 安装 Nanocl Nightly
+
+使用已发布的 0.19.0 Nightly CLI，或从同一修订版构建。检查测试守护进程的通道和修订版。
+
+[0.19.0 Nightly](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0-nightly) · [ca26df87](https://github.com/next-hat/nanocl/tree/ca26df87a22e6c9ffa2b060f73c7b872d83655b0)
+
+## 选择 CLI 压缩包 [#binary]
+
+在隔离主机上新建目录，下载适合当前平台的压缩包，解压前先核对 SHA-256。若不匹配，请停止。以下校验值对应上面的快照。稳定版文件使用相同的名称。
+
+[Linux · amd64](https://github.com/next-hat/nanocl/releases/download/nanocl-0.19.0-nightly/nanocl_0.19.0_linux_amd64.tar.gz) · [macOS · Apple Silicon](https://github.com/next-hat/nanocl/releases/download/nanocl-0.19.0-nightly/nanocl_0.19.0_mac_aarch64.tar.gz) · [Windows · amd64](https://github.com/next-hat/nanocl/releases/download/nanocl-0.19.0-nightly/nanocl_0.19.0_windows_amd64.tar.gz)
+
+```text
+b671efcfe7af467de80fe1cc72d6a852a488ed740b2cfbd65f30a39f05eb6ce3  nanocl_0.19.0_linux_amd64.tar.gz
+9f7ef4764dfc5db3906b18b4897dcd28171e6bb2f522bfedaac0a4fd4fc506e2  nanocl_0.19.0_mac_aarch64.tar.gz
+3bf6d9e63eb4b2f290a34848e6ac334eee22669fe35a5ac323e3164b0ebc152c  nanocl_0.19.0_windows_amd64.tar.gz
+```
+
+Linux · amd64
+
+```sh
+echo "b671efcfe7af467de80fe1cc72d6a852a488ed740b2cfbd65f30a39f05eb6ce3  nanocl_0.19.0_linux_amd64.tar.gz" | sha256sum -c - &&
+tar -xzf nanocl_0.19.0_linux_amd64.tar.gz &&
+export PATH="$PWD/bin:$PATH" &&
+nanocl --version
+```
+
+## 在 Linux 上从源码构建（可选） [#build]
+
+如需本地构建，请准备 Git、rustup、C 编译器、pkg-config、OpenSSL 开发头文件和 systemd 用户会话。后续步骤在同一终端中完成。
+
+```sh
+git clone --branch nanocl-0.19.0-nightly --depth 1 https://github.com/next-hat/nanocl.git nanocl-nightly
+cd nanocl-nightly
+test "$(git rev-parse HEAD)" = ca26df87a22e6c9ffa2b060f73c7b872d83655b0 &&
+systemd-run --user --scope -p CPUQuota=300% -- env NANOCL_CHANNEL=nightly CARGO_BUILD_JOBS=2 cargo build --locked --bin nanocl &&
+export PATH="$PWD/target/debug:$PATH" &&
+nanocl --version
+```
+
+## 检查守护进程 [#daemon]
+
+在新的 Linux 测试主机上，检查 [Docker API](/zh-Hans/open-source/nanocl/installation/daemon#docker-api) 和[套接字用户组](/zh-Hans/open-source/nanocl/installation/daemon#group)。在 Nightly CLI 所在的目录下载相应的安装模板，核对校验值并检查镜像和挂载后再继续。
+
+```sh
+curl -fL https://raw.githubusercontent.com/next-hat/nanocl/ca26df87a22e6c9ffa2b060f73c7b872d83655b0/installer.yml -o installer.yml &&
+echo "c990076970407275e926575ae637e6d2e33cb544df459b883ce2284fe956c841  installer.yml" | sha256sum -c - &&
+cat installer.yml
+```
+
+此命令会立即启动各组件。镜像标签可能会指向新的构建。请检查两个 `Channel` 字段均为 `nightly`，并分别记录各自的 `Commit ID`。
+
+```sh
+nanocl install --template ./installer.yml
+nanocl context list --wide
+nanocl version
+```
+
+[HTTP API](/zh-Hans/open-source/nanocl/nightly/references/api) · [首次部署](/zh-Hans/open-source/nanocl/nightly/get-started/statefile)

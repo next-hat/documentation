@@ -1,0 +1,77 @@
+---
+title: Windows へのインストール - Nanocl
+description: "amd64 アーカイブから Windows 用の試験的な CLI をインストールし、PowerShell で確認します。"
+keywords:
+- nanocl
+- インストール
+- windows
+- tar
+image: /img/logo.webp
+timestamp: 1798745411000
+---
+
+import { Callout } from "nextra/components";
+
+import vars from '@/lib/vars';
+import Terminal from '@/components/terminal';
+
+# Windows にインストールする
+
+> **安定版** · [Nanocl 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · [0.18.1](/ja/open-source/nanocl/0.18/installation) · [Nightly](/ja/open-source/nanocl/nightly/installation)
+
+PowerShell で tarball をダウンロードして展開し、そのフォルダーを PATH に追加します。
+
+<Callout type="warning">
+
+Windows のサポートは実験的です。ご自身の判断で利用してください。<br/>
+より安定した環境には Windows Subsystem for Linux（WSL）を推奨します。
+
+</Callout>
+
+## 手動インストール [#manual-install]
+
+### CLI の tarball を取得する [#get-the-cli-tarball]
+
+Nanocl の tarball は、<a href={vars.nanoclReleaseUrl}>GitHub のリリースページ</a>から直接取得できます。<br/>
+次のコマンドでダウンロードして展開することもできます。
+
+<Terminal language="powershell">{`$dst = "$env:USERPROFILE\\nanocl"
+New-Item -ItemType Directory -Force -Path $dst | Out-Null
+Invoke-WebRequest -Uri "${vars.nanoclWindowsTarballUrl}" -OutFile "$dst\\nanocl.tar.gz" -ErrorAction Stop
+if ((Get-FileHash "$dst\\nanocl.tar.gz" -Algorithm SHA256).Hash -ne "${vars.nanoclChecksums.windows}") { throw "SHA-256 mismatch" }`}</Terminal>
+
+`bin\nanocl.exe` を展開し、この PowerShell セッションの `PATH` の先頭にディレクトリを追加します。続行前にバージョンを確認します。
+
+```powershell
+tar -xzf "$dst\nanocl.tar.gz" -C $dst
+if ($LASTEXITCODE -ne 0) { throw "tar failed" }
+$bin = Join-Path $dst "bin"
+$env:Path = "$bin;$env:Path"
+nanocl --version
+```
+
+
+## ソースからビルドする [#compile-from-source]
+
+別のアーキテクチャを使っている場合や、ソースからビルドしたい場合の手順です。
+
+前提条件:
+
+- Rust ツールチェーンをインストール: https://www.rust-lang.org/tools/install
+- Visual Studio Build Tools（C++ ビルドツール）または動作する MSVC ツールチェーン
+- C コンパイラーと OpenSSL 開発用ファイルをインストールします。
+
+<Terminal language="powershell">
+{`& {
+  $previousChannel = $env:NANOCL_CHANNEL
+  try {
+    $env:NANOCL_CHANNEL = "stable"
+    cargo install nanocl --locked --jobs 2 --git ${vars.nanoclGithubRepository} --rev ${vars.nanoclSourceRevision}
+    if ($LASTEXITCODE -ne 0) { throw "cargo install failed" }
+  } finally {
+    $env:NANOCL_CHANNEL = $previousChannel
+  }
+}`}
+</Terminal>
+
+Linux ホストを操作する場合は[コンテキストを設定](/ja/open-source/nanocl/configuration/contexts)し、`nanocl version` で接続を確認します。

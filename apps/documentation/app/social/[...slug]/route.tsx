@@ -5,6 +5,7 @@ import { seoPages } from '@/lib/seo-content'
 import { routeLocale } from '@/lib/locales'
 import { translate } from '@/lib/translate'
 import { socialImagePath } from '@/lib/seo'
+import { productName, productRoot } from '@/lib/documentation-routes'
 
 export const dynamic = 'force-static'
 export const dynamicParams = false
@@ -27,8 +28,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const [background, mark, normalFont, boldFont] = await Promise.all([banner, logo, regular, semibold])
   const { locale, path } = routeLocale(page.path)
   const t = (text: string) => translate(locale, text)
-  const sectionNames: Record<string, string> = { platform: 'Platform', guides: 'Guides', manuals: 'Manuals', references: 'References' }
-  const section = t(sectionNames[path.split('/')[1]] || 'Documentation')
+  const sectionNames: Record<string, string> = { platform: 'Platform', guides: 'Guides', 'open-source': 'Open source' }
+  const project = productRoot(path)
+  const section = project?.startsWith('/open-source/') ? productName(project) : t(sectionNames[path.split('/')[1]] || 'Documentation')
   const isCjk = locale === 'ja' || locale === 'zh-Hans'
   const description = isCjk && page.description.length > 95 ? page.description.slice(0, 94) + '…' : page.description
   const extraFonts = [
@@ -43,7 +45,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
         <img src={`data:image/png;base64,${mark.toString('base64')}`} width={42} height={42} alt="" />
         <span style={{ fontWeight: 600 }}>Next Hat</span><span style={{ color: '#69768c' }}>/ {t('Docs')}</span>
       </div>
-      <div style={{ position: 'absolute', left: 64, top: 157, display: 'flex', color: '#c2410c', fontSize: 19, textTransform: 'uppercase' }}>{section}</div>
+      <div style={{ position: 'absolute', left: 64, top: 157, display: 'flex', color: '#c2410c', fontSize: 19 }}>{section}</div>
       <div style={{ position: 'absolute', left: 64, top: 204, width: 626, display: 'flex', fontSize: page.title.length > 75 || (isCjk && page.title.length > 28) ? 34 : page.title.length > 45 ? 42 : 50, fontWeight: 600, lineHeight: 1.16 }}>{page.title}</div>
       <div style={{ position: 'absolute', left: 64, top: 376, width: 626, display: 'flex', color: '#596a86', fontSize: 21, lineHeight: 1.45 }}>{description}</div>
       <div style={{ position: 'absolute', left: 64, right: 64, bottom: 58, borderTop: '1px solid #d6dce7', paddingTop: 24, display: 'flex', justifyContent: 'space-between', fontSize: 18 }}>

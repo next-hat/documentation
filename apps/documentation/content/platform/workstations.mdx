@@ -2,6 +2,7 @@
 title: Workstations
 description: Enroll a Linux workstation, link a directory user and verify that the latest Home revision is ready on another device.
 keywords: [Workstations, Home, Linux, managed profiles, directory users]
+timestamp: 1798728342000
 ---
 
 # Set up a managed Home
@@ -11,8 +12,14 @@ An owner or administrator of an [organization](/platform#workspace) with [Workst
 ## Enroll a workstation [#enroll]
 
 1. Install the Home agent on a supported Linux workstation.
-2. Generate a one-time token in the Console, enroll the machine and start the agent.
-3. Link the directory user to their Next Hat account in the organization. Configure managed sign-in to use that binding.
+2. In **Workstations → Devices**, choose **Enroll workstation → Generate enrollment token**. Use the one-time token on the workstation and start the agent.
+3. Refresh the list. Check for **Active** under **Registration** and a recent **Last seen** timestamp.
+
+![Devices list showing an active Linux workstation and the last time the agent checked in.](/img/platform/workstations.png)
+
+## Link the user account [#directory]
+
+Open **Directory → Link directory account**. Select the **Organization member** and the matching FreeIPA **Directory account**. Verify the pair before configuring managed sign-in on the workstation.
 
 ## Switch workstations [#verify]
 

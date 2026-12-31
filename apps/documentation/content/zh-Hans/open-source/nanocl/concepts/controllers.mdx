@@ -1,0 +1,28 @@
+---
+title: "资源与控制器"
+description: "确定处理 Resource 的控制器，并检查配置的服务是否响应。"
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# 资源与控制器
+
+Resource 包含名称、带版本的 `Kind` 和 `Data` 数据。守护进程保存声明。每个控制器处理它支持的类型并配置自己的服务。
+
+<ConceptFlow kind="controllers" locale="zh-Hans" caption="两套独立的控制器架构" />
+
+## 核对两个版本 [#versions]
+
+`ApiVersion: v0.19` 选择 Statefile 格式。[代理架构](/zh-Hans/open-source/nanocl/references/objects/resource#proxy-rule)使用 `ncproxy.io/rule/v0.16`，[DNS 架构](/zh-Hans/open-source/nanocl/references/objects/resource#dns-rule)使用 `ncdns.io/rule/v0.11`。分别核对已安装的控制器。
+
+## 检查效果 [#verify]
+
+完成[本地 HTTP 练习](/zh-Hans/open-source/nanocl/get-started/local-http)后，检查保存的规则，再从代理主机请求页面。第二项也会检查上游服务。
+
+```sh
+nanocl resource inspect docs-web.test
+curl --noproxy '*' -i --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+```
+
+[部署生命周期](/zh-Hans/open-source/nanocl/concepts/lifecycle)

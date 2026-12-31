@@ -1,0 +1,34 @@
+---
+title: "告警与事件"
+description: "为一台机器创建告警规则，查看事件状态并检查邮件收件人。"
+keywords: [Monitoring, CPU, 告警, 事件, 阈值, 恢复, 邮件通知]
+timestamp: 1798730617000
+---
+
+# 排查 CPU 告警
+
+选择一台上报 CPU 使用率的[受监控主机](/zh-Hans/platform/monitoring)。设定阈值前，先在 **Monitoring** 中确认最近一次采样的时间。
+
+## 设置持续时间和恢复阈值 [#rule]
+
+1. 打开 **Alert rules → Create rule**。将规则命名为 `Database CPU saturation`，选择 **High CPU utilization**。
+2. 选择一台主机，这里是 **Paris host**。本例要求使用率连续五分钟超过 90%。将恢复条件设为 80% 或以下，这样降到 89% 时事件仍保持打开。
+3. 选择严重级别，启用并保存规则。在列表中核对目标和 **State** 列。
+
+![Paris host 的 CPU 规则已启用，尚未设置邮件收件人。](/img/platform/rules.png)
+
+## 查看未关闭的事件 [#incidents]
+
+在 **Incidents → Active** 中选择机器和规则，点击 **Apply filters**。**Condition firing** 表示条件仍然成立，**Unknown** 表示当前状态无法判断。确认恢复前请检查最近的心跳和采样。已关闭的事件可在 **Closed history** 中查找。
+
+![CPU 事件仍处于打开状态但判定未知，磁盘告警条件仍然成立。](/img/platform/incidents.png)
+
+## 验证邮件发送 [#email]
+
+打开 **Email notifications**，依次选择 **Enable email delivery** 和 **Send test email**。测试邮件会发往当前账号已验证的邮箱。启用后只会通知今后的事件。
+
+![工作区邮件发送已关闭，测试按钮不可用。](/img/platform/notifications.png)
+
+返回 **Alert rules**，编辑规则，选择收件人并决定是否发送恢复通知。即使收到测试邮件，标有 **No recipients** 的规则仍需设置收件人。
+
+[代理和告警状态](/zh-Hans/platform/references/monitoring)

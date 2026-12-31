@@ -3,8 +3,9 @@ import { join } from 'node:path'
 import type { OpenAPIV3_1 } from 'openapi-types'
 import { cache } from 'react'
 import { parse } from 'yaml'
+import { daemonVersions } from './vars.ts'
 
-export const daemonVersions = ['0.18', '0.17', '0.16', '0.15', '0.14', '0.13', '0.12']
+export { daemonVersions }
 
 // The daemon publishes OpenAPI 3.0 and 3.1. A field can be nullable in
 // either dialect, and a $ref may have its own description in 3.1.

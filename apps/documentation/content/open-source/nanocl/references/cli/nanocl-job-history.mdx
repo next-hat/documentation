@@ -1,0 +1,42 @@
+---
+title: "nanocl job history"
+description: "List configuration revisions or inspect one by ID."
+timestamp: 1798731173000
+---
+
+# nanocl job history
+
+List configuration revisions or inspect one by ID.
+
+## Usage [#usage]
+
+```text
+nanocl job history [OPTIONS] <KEY>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<KEY>` | Job name |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `--id <UUID>` | Inspect a single entry by ID |
+| `--limit <LIMIT>` | Page size from 1 to 100, default 50 |
+| `--offset <OFFSET>` | Entries to skip, newest first |
+| `--display <DISPLAY>` | `yaml`, `toml` or `json`. Lists use a table by default, details use your configured format |
+| `-h, --help` | Print help |
+
+Choose either `--id` for one record or `--limit` and `--offset` for a page of records. Use `--display toml` only with `--id`.
+
+## Example [#example]
+
+```sh
+nanocl job history docs-check
+nanocl job history docs-check --id SPEC_UUID
+```
+
+[Run a Job and inspect its history](/open-source/nanocl/operations/jobs) · [`nanocl job`](/open-source/nanocl/references/cli/nanocl-job) · [Command index](/open-source/nanocl/references/cli/commands)

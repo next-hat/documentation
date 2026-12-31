@@ -1,0 +1,182 @@
+---
+title: "С локальной машины на VPS"
+description: "Соберите веб-интерфейс и API на Node.js, передайте оба образа Docker по SSH, проверьте версию в Ubuntu и настройте HTTPS с Nginx."
+timestamp: 1798738991000
+---
+
+# С локальной машины на VPS
+
+Страница `/` и JSON API `/api` доступны на одном домене. Локально и на VPS запускаются одни и те же два образа. Nginx на хосте обслуживает HTTPS. Только фронтенд публикует порт на локальном интерфейсе.
+
+## Подготовка обеих машин [#prepare]
+
+Нужны две машины Linux одной архитектуры с Bash, curl, gzip и [Docker Engine 28 или новее](https://docs.docker.com/engine/network/port-publishing/). Откройте пустой каталог на локальной машине. На обеих машинах зарезервируйте имена `docs-api` и `docs-web`, сеть `docs-stack`, оба тега `v1` и порт `18080`.
+
+Возьмите новый VPS с Ubuntu и [доступом по SSH](/ru/guides/server-access#verify). Пользователю для передачи файлов нужен доступ к Docker. Настраивайте Nginx на хосте от имени администратора. Замените `origin.example.net` на адрес VPS, а `app.example.com` на свободное имя в своём домене.
+
+## Локальная сборка образов [#build]
+
+API сообщает версию. Любой путь кроме `/api` вернёт `404`, поэтому легко заметить случайное изменение пути.
+
+```sh
+mkdir api web
+cat > api/server.js <<'JS'
+const http = require('node:http')
+http.createServer((request, response) => {
+  if (request.url !== '/api') {
+    response.writeHead(404)
+    return response.end()
+  }
+  response.setHeader('Content-Type', 'application/json')
+  response.end(JSON.stringify({ release: 'v1' }) + '\n')
+}).listen(3000, '0.0.0.0')
+JS
+cat > api/Dockerfile <<'DOCKER'
+FROM node:24-alpine
+COPY server.js /app/server.js
+USER node
+CMD ["node", "/app/server.js"]
+DOCKER
+```
+
+Браузер запрашивает относительный URL. Во фронтенде [Nginx сохраняет исходный путь](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass) при передаче в `docs-api`. [Пользовательская сеть Docker](https://docs.docker.com/engine/network/drivers/bridge/) разрешает имя, даже если на VPS адрес другой.
+
+```sh
+cat > web/index.html <<'HTML'
+<!doctype html>
+<meta charset="utf-8">
+<title>docs-web</title>
+<h1>docs-web · <span id="release">…</span></h1>
+<script>
+  const output = document.querySelector('#release')
+  fetch('/api').then(res => res.json())
+    .then(data => { output.textContent = data.release })
+    .catch(() => { output.textContent = 'API error' })
+</script>
+HTML
+cat > web/default.conf <<'NGINX'
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    location = /api {
+        proxy_pass http://docs-api:3000;
+    }
+}
+NGINX
+cat > web/Dockerfile <<'DOCKER'
+FROM nginx:alpine
+COPY default.conf /etc/nginx/conf.d/default.conf
+COPY index.html /usr/share/nginx/html/index.html
+DOCKER
+docker build -t docs-api:v1 api && docker build -t docs-web:v1 web
+```
+
+## Проверка API через фронтенд [#test]
+
+Сохраните скрипт как `start-docs.sh`. Он запускает API перед веб-сервером и останавливается при конфликте имён или портов.
+
+```sh
+#!/bin/sh
+set -eu
+docker network create docs-stack
+docker run -d --name docs-api --network docs-stack docs-api:v1
+docker run -d --name docs-web --network docs-stack \
+  -p 127.0.0.1:18080:80 docs-web:v1
+docker network inspect docs-stack
+curl --retry 5 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18080/api
+```
+
+```sh
+sh start-docs.sh
+```
+
+Убедитесь, что в сети есть оба контейнера, а в последней строке выведено `{"release":"v1"}`. На [локальной странице](http://127.0.0.1:18080/) должно быть **docs-web · v1**.
+
+## Передача проверенных образов по SSH [#transfer]
+
+На своём компьютере [сохраните оба образа с тегами](https://docs.docker.com/reference/cli/docker/image/save/) в один архив. Создайте на VPS новый каталог для версии. Если он существует, сначала проверьте содержимое.
+
+```bash
+(
+  set -eo pipefail
+  docker image save docs-api:v1 docs-web:v1 | gzip > docs-stack-v1.tar.gz
+  sha256sum docs-stack-v1.tar.gz start-docs.sh > SHA256SUMS
+  ssh -i "$HOME/.ssh/docs_vps" deploy@origin.example.net 'mkdir docs-stack-v1'
+  scp -i "$HOME/.ssh/docs_vps" docs-stack-v1.tar.gz start-docs.sh SHA256SUMS \
+    deploy@origin.example.net:docs-stack-v1/
+)
+```
+
+```sh
+ssh -i "$HOME/.ssh/docs_vps" deploy@origin.example.net
+```
+
+На VPS проверьте оба файла, [загрузите архив](https://docs.docker.com/reference/cli/docker/image/load/) и запустите тот же скрипт. Перед продолжением убедитесь, что ответ JSON совпадает.
+
+```sh
+cd "$HOME/docs-stack-v1" && sha256sum -c SHA256SUMS &&
+  docker image load -i docs-stack-v1.tar.gz && sh start-docs.sh
+```
+
+## Настройка публичного имени [#domain]
+
+С учётной записи администратора VPS убедитесь, что порты `80` и `443` доступны для Nginx. Разрешите входящий веб-трафик на эти порты и сохраните доступ по SSH. Установите Nginx и создайте новый файл сайта.
+
+```sh
+sudo apt update && sudo apt install nginx
+sudoedit /etc/nginx/sites-available/docs-stack
+```
+
+```nginx
+server {
+    listen 80;
+    listen [::]:80;
+    server_name app.example.com;
+
+    location / {
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass http://127.0.0.1:18080;
+    }
+}
+```
+
+Включите сайт один раз. Проверьте конфигурацию перед перезагрузкой. Запрос с заголовком Host проверяет этот блок до публикации DNS.
+
+```sh
+sudo ln -s /etc/nginx/sites-available/docs-stack /etc/nginx/sites-enabled/docs-stack
+sudo nginx -t && sudo systemctl reload nginx
+curl -fsS -H 'Host: app.example.com' http://127.0.0.1/api
+```
+
+## Включение HTTPS и проверка продления [#https]
+
+Укажите адрес IPv4 VPS в записи `A` для `app.example.com`. Добавляйте `AAAA` только при рабочем IPv6. Из другой сети проверьте `curl -fsS http://app.example.com/api`. Получив версию, сохраните копию настроек Nginx и [установите Certbot с модулем Nginx](https://certbot.eff.org/instructions?ws=nginx&os=snap). Выполните команды на VPS.
+
+```sh
+sudo certbot --nginx -d app.example.com
+sudo certbot renew --dry-run
+```
+
+Со своего компьютера выполните `curl -fsS https://app.example.com/api` и откройте `https://app.example.com/`. В обоих случаях должна появиться версия `v1`. Для новой сборки задайте новые теги и сохраните предыдущий архив до успешной проверки.
+
+## Поиск причины ошибки [#errors]
+
+| Симптом | Проверка |
+| --- | --- |
+| `exec format error` | Сравните `uname -m` на обеих машинах. |
+| `18080/api` · `502` | Проверьте `docker logs docs-api` и `docker network inspect docs-stack`. После замены `docs-api` перезапустите `docs-web` для обновления адреса в Nginx. |
+| `404` · `/api` | В обеих конфигурациях уберите завершающий слеш из адреса `proxy_pass`. |
+| Certbot | Проверьте DNS и порт `80` извне. |
+
+## Удаление ресурсов [#cleanup]
+
+Для завершения удалите тестовые записи DNS и дождитесь истечения срока кэша. На VPS отключите только этот сайт, выполните `sudo nginx -t && sudo systemctl reload nginx` и удалите его отдельный сертификат через [Certbot](https://eff-certbot.readthedocs.io/en/stable/using.html#deleting-certificates). На каждой машине выполните команды только для тестовых контейнеров и их сети.
+
+```sh
+docker stop docs-web docs-api
+docker rm docs-web docs-api
+docker network rm docs-stack
+```
+
+[Фронтенд и бэкенд](/ru/open-source/nanocl/recipes/frontend-backend) · [Запуск приватного образа](/ru/guides/private-deployment)

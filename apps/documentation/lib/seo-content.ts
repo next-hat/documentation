@@ -26,9 +26,9 @@ function readContent(directory: string, prefix = ''): SeoPage[] {
     const { locale, path: originalPath } = routeLocale(path)
     const t = (text: string) => translate(locale, text)
     const body = source.slice(frontmatter?.[0].length || 0)
-    const title = originalPath === '/' ? t('Next Hat Documentation') : originalPath.endsWith('/introduction') ? `${metadata.title}: ${t('Introduction')}` : metadata.title
+    const title = originalPath === '/' ? t('Next Hat Documentation') : metadata.title
     if (!title) throw new Error(`Missing SEO title: ${path}`)
-    const isCommand = routeLocale(prefix).path === '/references/nanocl/cli' && entry.name !== 'readme.mdx'
+    const isCommand = routeLocale(prefix).path === '/open-source/nanocl/references/cli' && entry.name.startsWith('nanocl')
     const commandDescription = body.match(/^## (?:DESCRIPTION|DESCRIPTION DE LA COMMANDE|ОПИСАНИЕ|説明|描述|说明)(?:[ \t]+\[#[^\]]+\])?[ \t]*\r?\n([\s\S]*)/m)?.[1]
       .split(/\r?\n#{1,6}\s/)[0].trim()
     const paragraph = body.replace(/^```[^\n]*\n[\s\S]*?^```[^\n]*$/gm, '')
@@ -54,6 +54,8 @@ export const seoPages: SeoPage[] = [
     description: translate(locale, 'Search service guides, commands and examples.')
   }))
 ]
+export const documentRoutes = new Set(seoPages.map(page => page.path))
+
 export function getSeoPage(path: string): SeoPage {
   const page = seoPages.find(page => page.path === path)
   if (!page) throw new Error(`Unknown SEO page: ${path}`)

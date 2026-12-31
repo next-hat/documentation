@@ -2,6 +2,7 @@
 title: 容器镜像仓库
 description: 使用 Docker 登录 cr.next-hat.com，推送带标签的镜像，并在目标服务器上核对清单摘要。
 keywords: [Registry, 容器, 镜像, 仓库, Docker, cr.next-hat.com]
+timestamp: 1798738541000
 ---
 
 # 推送和拉取私有容器镜像
@@ -10,7 +11,16 @@ keywords: [Registry, 容器, 镜像, 仓库, Docker, cr.next-hat.com]
 
 ## 登录容器镜像仓库 [#login]
 
-在控制台中创建 Registry 凭据。运行 `docker login cr.next-hat.com`，按提示输入已验证的电子邮箱和刚刚生成的密钥。
+1. 打开 **Registry → Credentials**，可选填名称（如 `build-server`），然后选择 **Create credential**。
+2. 立即保存仅显示一次的密钥。该凭据属于所选工作区中的当前账号。
+
+![在组织镜像仓库创建名为 build-server 的凭据。](/img/platform/credentials.png)
+
+运行以下命令，按提示输入已验证的邮箱和生成的密钥。
+
+```sh
+docker login cr.next-hat.com
+```
 
 ## 从构建机推送 [#publish]
 
@@ -24,4 +34,19 @@ docker push "$image"
 
 ## 验证版本 [#verify]
 
+在 **Registry → Repositories** 中打开仓库并展开标签。复制顶部的 **Manifest digest**。截图中的摘要仅为示例。
+
+![展开标签后可见清单摘要、平台、压缩大小和创建时间。](/img/platform/manifest.png)
+
 在目标主机上登录，使用同一命名空间执行 `docker pull cr.next-hat.com/team/api:v1`。将返回的摘要与控制台中的清单摘要进行比较。标签指向的版本可能会变化。若要再次取得同一份清单，请在仓库名后加上 `@` 和完整摘要。
+
+将 `team/api` 和完整摘要替换为 **Repositories** 中的实际值。
+
+```sh
+read -r digest
+docker pull "cr.next-hat.com/team/api@$digest"
+```
+
+[部署私有镜像](/zh-Hans/guides/private-deployment) · [故障排查](/zh-Hans/platform/troubleshooting)
+
+[Edge、VPN 和 Registry](/zh-Hans/platform/references/network#registry)

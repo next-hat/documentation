@@ -1,0 +1,50 @@
+---
+title: "Cargo が起動しない"
+description: "イメージ、初期化コンテナ、アプリのヘルスチェックから Cargo の失敗原因を調べます。"
+timestamp: 1798744990000
+---
+
+# Cargo が起動しない
+
+[Web デプロイ](/ja/open-source/nanocl/get-started/statefile)の `Statefile.yml` を使います。名前空間と停止中のプロセスも確認します。Cargo 作成前の失敗なら元のエラーと計画から確認します。
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state status -s Statefile.yml --wide
+nanocl cargo inspect global.docs-web
+nanocl ps --namespace global --kind cargo --all --wide
+```
+
+## レプリカがノードに割り当てられない [#placement]
+
+新しいホストでは、Cargo の配置に必要な情報がそろう前にデーモンが `nanocl version` に応答することがあります。操作が失敗し、プロセスが表示されない場合は、利用可能なノードと最新のリソース情報を確認します。
+
+```sh
+nanocl node list --wide
+nanocl metric list --wide --limit 20
+```
+
+対象ノードの過去 5 分以内の `nanocl.io/metrs` を探します。見つからない場合は、Docker ホストで `system.nmetrics.c` が動作しているか確認します。メトリクスが届いている場合は、Cargo の配置ルールとリソース要件を調べます。再試行の前に現在の状態と差分を再確認してください。
+
+## 最初に失敗したプロセスを探す [#first]
+
+停止後も `nanocl ps` に `STATUS` が `exited` のプロセスが残ることがあります。一覧が空になるのを待たずに、名前と状態を確認してください。
+
+| 状況 | 次の確認 |
+| --- | --- |
+| イメージ取得に失敗 | リポジトリ、タグ、[取得用シークレット](/ja/guides/private-deployment)を確認します。 |
+| 初期化が終了 | 終了コード 0 なら正常な場合があります。失敗時はアプリより先にコマンド、ボリューム、権限を確認します。 |
+| `running` · `unhealthy` | プローブのコマンド、コンテナポート、起動猶予を確認します。 |
+| `PROC` | 完了した初期化プロセスによって数が下がる場合があります。期待状態と `HEALTH` を比較します。 |
+
+## ログを照合する [#logs]
+
+`read` の後に `ps` で得た正確なプロセス名か完全な ID を貼り付けます。最後のデプロイと時刻を比較します。復旧後も過去の失敗が表示される場合があります。
+
+```sh
+read -r process
+nanocl logs -t 50 --timestamps "$process"
+nanocl state logs -s Statefile.yml -t 50 --timestamps
+```
+
+[ヘルスチェック](/ja/open-source/nanocl/configuration/health-checks) · [プロセス](/ja/open-source/nanocl/configuration/process-operations) · [ドメインが 502 を返す](/ja/open-source/nanocl/troubleshooting/proxy)

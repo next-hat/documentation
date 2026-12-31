@@ -1,0 +1,26 @@
+---
+title: "Nanocl CLI · Nightly"
+description: "Compare the installed help with the linked commands before running an automation script. Record the Git revision used to build the client. A version number alone cannot distinguish nightly builds."
+timestamp: 1798743696000
+---
+
+# Nanocl CLI · Nightly
+
+Compare the installed help with the linked commands before running an automation script. Record the Git revision used to build the client. A version number alone cannot distinguish nightly builds.
+
+[ca26df87](https://github.com/next-hat/nanocl/tree/ca26df87a22e6c9ffa2b060f73c7b872d83655b0)
+
+```sh
+nanocl --version
+nanocl state diff --help
+nanocl state apply --help
+nanocl job runs --help
+```
+
+| Command | Purpose |
+| --- | --- |
+| [`state diff --json`](/open-source/nanocl/references/cli/nanocl-state-diff) | One JSON document |
+| [`state apply --yes --json`](/open-source/nanocl/references/cli/nanocl-state-apply) | One record per line, automatic confirmation |
+| [`job runs`](/open-source/nanocl/references/cli/nanocl-job-runs) | Job executions |
+
+[First deployment](/open-source/nanocl/nightly/get-started/statefile) · [CLI 0.19](/open-source/nanocl/references/cli/commands)

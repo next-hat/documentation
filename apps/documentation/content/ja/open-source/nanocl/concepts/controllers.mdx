@@ -1,0 +1,28 @@
+---
+title: "リソースとコントローラー"
+description: "Resource の担当コントローラーを特定し、設定されたサービスの応答を確認します。"
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# リソースとコントローラー
+
+Resource は名前、バージョン付きの `Kind`、内容を示す `Data` を持ちます。デーモンが宣言を保存し、各コントローラーが対応する種類を解釈してサービスを設定します。
+
+<ConceptFlow kind="controllers" locale="ja" caption="独立した 2 つのスキーマ" />
+
+## 両方のバージョンを確認する [#versions]
+
+`ApiVersion: v0.19` は Statefile の形式です。[プロキシ](/ja/open-source/nanocl/references/objects/resource#proxy-rule)は `ncproxy.io/rule/v0.16`、[DNS](/ja/open-source/nanocl/references/objects/resource#dns-rule) は `ncdns.io/rule/v0.11` を使います。それぞれ導入済みのコントローラーと照合します。
+
+## 適用結果を確認する [#verify]
+
+[ローカル HTTP の例](/ja/open-source/nanocl/get-started/local-http)の後で、保存したルールを確認し、プロキシホストからページを取得します。後者ではバックエンドの応答も確認できます。
+
+```sh
+nanocl resource inspect docs-web.test
+curl --noproxy '*' -i --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+```
+
+[デプロイのライフサイクル](/ja/open-source/nanocl/concepts/lifecycle)

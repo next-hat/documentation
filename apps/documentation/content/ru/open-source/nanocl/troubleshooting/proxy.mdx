@@ -1,0 +1,53 @@
+---
+title: "Ошибка 502 на HTTP-маршруте"
+description: "Определите, когда возникла ошибка, и проверьте контроллер, правило прокси и порт приложения."
+timestamp: 1798747653000
+---
+
+# Ошибка 502 на HTTP-маршруте
+
+## Ошибка при применении правила [#controller]
+
+Если при выполнении `nanocl state apply` выводятся `502 Bad Gateway` и `ncproxy.io/rule: Connector has been disconnected`, проверьте связь демона с контроллером прокси. После перезагрузки узла демон уже может отвечать CLI, пока контроллер ещё перезапускается. Для стандартной установки выполните проверки на хосте Docker.
+
+```sh
+docker inspect --type container --format '{{.State.Status}} {{.RestartCount}}' system.ncproxy.c
+docker logs --timestamps --tail 50 system.ncproxy.c
+```
+
+Убедитесь, что состояние остаётся `running`, а счётчик перезапусков не растёт. Если он растёт, найдите первую ошибку контроллера в журнале. На предыдущем шаге уже мог быть создан Cargo. Перед повторной попыткой выполните `nanocl resource list` и ещё раз проверьте тот же файл с помощью `nanocl state diff`.
+
+### Незавершённая операция Nginx [#nginx-recovery]
+
+```text
+nginx fence: Incomplete nginx operation requires operator intervention
+```
+
+Эта запись означает, что `ncproxy` не может подтвердить завершение предыдущей операции и блокирует запуск для защиты конфигурации. Приостановите повторные попытки развёртывания. Не удаляйте файлы блокировок и маркеры незавершённых операций.
+
+В окно обслуживания выполните [процедуру восстановления ncproxy](https://github.com/next-hat/nanocl/blob/9c4ecedb05317ff3801fbcb51554658a9d120d86/bin/ncproxy/readme.md#startup-fencing-and-upgrading). Прежде чем подтвердить остановку, убедитесь, что `ncproxy`, все процессы Nginx и средства их запуска, использующие тот же каталог состояния или PID-файл, остановлены и не могут перезапуститься автоматически. Повторно проверьте состояние контроллера перед применением правила.
+
+## Ошибка при запросе к сайту [#request]
+
+Ответ HTTP 502 пришёл от шлюза. Определите его перед изменением DNS. Для [локального примера](/ru/open-source/nanocl/get-started/local-http) выполните запрос на хосте прокси. `--resolve` сохраняет имя хоста и использует локальный адрес только для этого запроса.
+
+```sh
+curl --noproxy '*' -i --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+```
+
+| Наблюдение | Следующая проверка |
+| --- | --- |
+| `200` | Если обычный запрос не проходит, проверьте ответ DNS и параметры прокси клиента. |
+| `Connection refused` | Проверьте `ncproxy`, порт и `Network: Local` на этом хосте. |
+| `404` | Сравните `Domain`, путь запроса и маршруты приложения. |
+| `502` | Проверьте сохранённую цель, реплику и её порт ниже. |
+
+## Проверьте целевой сервис [#backend]
+
+```sh
+nanocl resource inspect docs-web.test
+nanocl cargo inspect global.docs-web
+nanocl ps --kind cargo --namespace global --wide
+```
+
+Правило ведёт на `global.docs-web.c`, внутренний порт `80`. Проверьте его и повторите запрос. Для двух контейнеров [проверьте Node.js из Nginx](/ru/open-source/nanocl/recipes/frontend-backend#debug). Для Edge отдельно проверьте [источник в Platform](/ru/platform/troubleshooting#edge).

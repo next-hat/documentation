@@ -1,0 +1,183 @@
+---
+title: "コマンド索引"
+description: "コマンドを選んで書式、オプション、例を確認します。グループごとにサブコマンドを表示します。"
+timestamp: 1798729204000
+---
+
+# コマンド索引
+
+コマンドを選んで書式、オプション、例を確認します。グループごとにサブコマンドを表示します。
+
+## nanocl state [#state]
+
+[`nanocl state`](/ja/open-source/nanocl/references/cli/nanocl-state) · Statefile のプレビュー、適用、監視、削除を行う
+
+| コマンド | 説明 |
+| --- | --- |
+| [`nanocl state man`](/ja/open-source/nanocl/references/cli/nanocl-state-man) | Statefile の説明を表示する |
+| [`nanocl state apply`](/ja/open-source/nanocl/references/cli/nanocl-state-apply) | Statefile のオブジェクトを作成または更新する |
+| [`nanocl state diff`](/ja/open-source/nanocl/references/cli/nanocl-state-diff) | デーモンの状態を変更せず差分を確認する |
+| [`nanocl state status`](/ja/open-source/nanocl/references/cli/nanocl-state-status) | Statefile の実行中のプロセス、健全性、最近の失敗を表示する |
+| [`nanocl state stats`](/ja/open-source/nanocl/references/cli/nanocl-state-stats) | Statefile のワークロードの使用量を表示する |
+| [`nanocl state start`](/ja/open-source/nanocl/references/cli/nanocl-state-start) | Statefile 内の Cargo、VM、Job を起動する |
+| [`nanocl state stop`](/ja/open-source/nanocl/references/cli/nanocl-state-stop) | Statefile 内の Cargo、VM、Job を停止する |
+| [`nanocl state render`](/ja/open-source/nanocl/references/cli/nanocl-state-render) | 引数を展開した Statefile を標準出力またはファイルに書き出す |
+| [`nanocl state logs`](/ja/open-source/nanocl/references/cli/nanocl-state-logs) | Statefile のログを確認する |
+| [`nanocl state remove`](/ja/open-source/nanocl/references/cli/nanocl-state-remove) | Statefile のオブジェクトを削除する |
+
+## nanocl cargo [#cargo]
+
+[`nanocl cargo`](/ja/open-source/nanocl/references/cli/nanocl-cargo) · Cargo を管理する
+
+| コマンド | 説明 |
+| --- | --- |
+| [`nanocl cargo resize`](/ja/open-source/nanocl/references/cli/nanocl-cargo-resize) | Cargo を置き換えずに全レプリカのコンテナ制限を変更する |
+| [`nanocl cargo list`](/ja/open-source/nanocl/references/cli/nanocl-cargo-list) | Cargo 一覧を表示する |
+| [`nanocl cargo create`](/ja/open-source/nanocl/references/cli/nanocl-cargo-create) | Cargo を作成する |
+| [`nanocl cargo start`](/ja/open-source/nanocl/references/cli/nanocl-cargo-start) | 完全なキーで Cargo を起動する |
+| [`nanocl cargo stop`](/ja/open-source/nanocl/references/cli/nanocl-cargo-stop) | 完全なキーで Cargo を停止する |
+| [`nanocl cargo restart`](/ja/open-source/nanocl/references/cli/nanocl-cargo-restart) | 完全なキーで Cargo を再起動する |
+| [`nanocl cargo remove`](/ja/open-source/nanocl/references/cli/nanocl-cargo-remove) | 完全なキーで Cargo を削除する |
+| [`nanocl cargo inspect`](/ja/open-source/nanocl/references/cli/nanocl-cargo-inspect) | 完全なキーで Cargo の詳細を確認する |
+| [`nanocl cargo patch`](/ja/open-source/nanocl/references/cli/nanocl-cargo-patch) | 完全なキーで Cargo を更新する |
+| [`nanocl cargo history`](/ja/open-source/nanocl/references/cli/nanocl-cargo-history) | Cargo の履歴または特定の設定を確認する |
+| [`nanocl cargo revert`](/ja/open-source/nanocl/references/cli/nanocl-cargo-revert) | 保存した Cargo 設定を復元する |
+| [`nanocl cargo logs`](/ja/open-source/nanocl/references/cli/nanocl-cargo-logs) | Cargo ログを表示する |
+| [`nanocl cargo run`](/ja/open-source/nanocl/references/cli/nanocl-cargo-run) | Cargo を作成して起動する |
+| [`nanocl cargo stats`](/ja/open-source/nanocl/references/cli/nanocl-cargo-stats) | Cargo のリソース使用量を表示する |
+
+## nanocl job [#job]
+
+[`nanocl job`](/ja/open-source/nanocl/references/cli/nanocl-job) · Job と実行を管理する
+
+| コマンド | 説明 |
+| --- | --- |
+| [`nanocl job resize`](/ja/open-source/nanocl/references/cli/nanocl-job-resize) | Job を置き換えずにステップの制限を変更する |
+| [`nanocl job list`](/ja/open-source/nanocl/references/cli/nanocl-job-list) | Job 一覧を表示する |
+| [`nanocl job remove`](/ja/open-source/nanocl/references/cli/nanocl-job-remove) | 名前で Job を削除する |
+| [`nanocl job inspect`](/ja/open-source/nanocl/references/cli/nanocl-job-inspect) | 名前で Job の詳細を確認する |
+| [`nanocl job history`](/ja/open-source/nanocl/references/cli/nanocl-job-history) | 設定の履歴を表示するか ID でリビジョンを確認する |
+| [`nanocl job revert`](/ja/open-source/nanocl/references/cli/nanocl-job-revert) | Job の定義とスケジュールを復元し、すぐには実行しない |
+| [`nanocl job runs`](/ja/open-source/nanocl/references/cli/nanocl-job-runs) | 実行履歴または個々のステップを表示する。Docker ログは保存されません |
+| [`nanocl job logs`](/ja/open-source/nanocl/references/cli/nanocl-job-logs) | Job ログを表示する |
+| [`nanocl job wait`](/ja/open-source/nanocl/references/cli/nanocl-job-wait) | 1 回の Job 実行を待ち、結果を返す |
+| [`nanocl job start`](/ja/open-source/nanocl/references/cli/nanocl-job-start) | Job を新規実行する |
+| [`nanocl job stop`](/ja/open-source/nanocl/references/cli/nanocl-job-stop) | 実行中の Job を停止する |
+
+## nanocl vm [#vm]
+
+[`nanocl vm`](/ja/open-source/nanocl/references/cli/nanocl-vm) · 仮想マシンを管理する
+
+| コマンド | 説明 |
+| --- | --- |
+| [`nanocl vm run`](/ja/open-source/nanocl/references/cli/nanocl-vm-run) | VM を作成して起動する |
+| [`nanocl vm create`](/ja/open-source/nanocl/references/cli/nanocl-vm-create) | VM を作成する |
+| [`nanocl vm list`](/ja/open-source/nanocl/references/cli/nanocl-vm-list) | VM 一覧を表示する |
+| [`nanocl vm remove`](/ja/open-source/nanocl/references/cli/nanocl-vm-remove) | 完全なキーで VM を削除する |
+| [`nanocl vm inspect`](/ja/open-source/nanocl/references/cli/nanocl-vm-inspect) | 完全なキーで VM の詳細を確認する |
+| [`nanocl vm history`](/ja/open-source/nanocl/references/cli/nanocl-vm-history) | VM の履歴または設定を確認する |
+| [`nanocl vm revert`](/ja/open-source/nanocl/references/cli/nanocl-vm-revert) | 保存した VM 設定を復元する。ディスクの内容は変わりません |
+| [`nanocl vm start`](/ja/open-source/nanocl/references/cli/nanocl-vm-start) | 完全なキーで VM を起動する |
+| [`nanocl vm stop`](/ja/open-source/nanocl/references/cli/nanocl-vm-stop) | VM キーでゲストのシャットダウンを要求する |
+| [`nanocl vm restart`](/ja/open-source/nanocl/references/cli/nanocl-vm-restart) | キーを指定して VM を停止し再起動する |
+| [`nanocl vm status`](/ja/open-source/nanocl/references/cli/nanocl-vm-status) | QEMU の実行状態を確認する |
+| [`nanocl vm resize`](/ja/open-source/nanocl/references/cli/nanocl-vm-resize) | VM を再起動せず CPU、メモリ、起動ディスクを拡張する |
+| [`nanocl vm resources`](/ja/open-source/nanocl/references/cli/nanocl-vm-resources) | QEMU の割り当てと再起動後の CPU・メモリの永続性を確認する |
+| [`nanocl vm attach`](/ja/open-source/nanocl/references/cli/nanocl-vm-attach) | VM に接続する |
+| [`nanocl vm patch`](/ja/open-source/nanocl/references/cli/nanocl-vm-patch) | ランタイムを置き換えて VM を更新する |
+
+## nanocl resource [#resource]
+
+[`nanocl resource`](/ja/open-source/nanocl/references/cli/nanocl-resource) · コントローラーのリソースを管理する
+
+| コマンド | 説明 |
+| --- | --- |
+| [`nanocl resource remove`](/ja/open-source/nanocl/references/cli/nanocl-resource-remove) | リソースを削除する |
+| [`nanocl resource list`](/ja/open-source/nanocl/references/cli/nanocl-resource-list) | リソース一覧を表示する |
+| [`nanocl resource inspect`](/ja/open-source/nanocl/references/cli/nanocl-resource-inspect) | リソースの詳細を確認する |
+| [`nanocl resource history`](/ja/open-source/nanocl/references/cli/nanocl-resource-history) | リソースの履歴または設定を確認する |
+| [`nanocl resource revert`](/ja/open-source/nanocl/references/cli/nanocl-resource-revert) | 保存したリソース設定を復元する |
+
+## nanocl secret [#secret]
+
+[`nanocl secret`](/ja/open-source/nanocl/references/cli/nanocl-secret) · シークレットを管理する
+
+| コマンド | 説明 |
+| --- | --- |
+| [`nanocl secret remove`](/ja/open-source/nanocl/references/cli/nanocl-secret-remove) | シークレットを削除する |
+| [`nanocl secret list`](/ja/open-source/nanocl/references/cli/nanocl-secret-list) | シークレットの一覧を表示する |
+| [`nanocl secret inspect`](/ja/open-source/nanocl/references/cli/nanocl-secret-inspect) | シークレットの詳細を確認する |
+| [`nanocl secret create`](/ja/open-source/nanocl/references/cli/nanocl-secret-create) | 種類を指定してシークレットを作成する |
+| [`nanocl secret create env`](/ja/open-source/nanocl/references/cli/nanocl-secret-create-env) | 環境変数のシークレット（`nanocl.io/env`）を作成する |
+| [`nanocl secret create tls`](/ja/open-source/nanocl/references/cli/nanocl-secret-create-tls) | TLS シークレット（`nanocl.io/tls`）を作成する |
+| [`nanocl secret create container-registry`](/ja/open-source/nanocl/references/cli/nanocl-secret-create-container-registry) | コンテナレジストリのシークレットを作成する |
+| [`nanocl secret patch`](/ja/open-source/nanocl/references/cli/nanocl-secret-patch) | シークレットのデータを更新する |
+| [`nanocl secret patch env`](/ja/open-source/nanocl/references/cli/nanocl-secret-patch-env) | 環境変数を更新する |
+| [`nanocl secret patch tls`](/ja/open-source/nanocl/references/cli/nanocl-secret-patch-tls) | TLS 設定を更新する |
+| [`nanocl secret patch container-registry`](/ja/open-source/nanocl/references/cli/nanocl-secret-patch-container-registry) | レジストリの認証情報を更新する |
+
+## nanocl namespace [#namespace]
+
+[`nanocl namespace`](/ja/open-source/nanocl/references/cli/nanocl-namespace) · 名前空間を管理する
+
+| コマンド | 説明 |
+| --- | --- |
+| [`nanocl namespace create`](/ja/open-source/nanocl/references/cli/nanocl-namespace-create) | 名前空間を作成する |
+| [`nanocl namespace inspect`](/ja/open-source/nanocl/references/cli/nanocl-namespace-inspect) | 名前空間の詳細を確認する |
+| [`nanocl namespace remove`](/ja/open-source/nanocl/references/cli/nanocl-namespace-remove) | 名前空間を削除する |
+| [`nanocl namespace list`](/ja/open-source/nanocl/references/cli/nanocl-namespace-list) | 名前空間の一覧を表示する |
+
+## nanocl context [#context]
+
+[`nanocl context`](/ja/open-source/nanocl/references/cli/nanocl-context) · デーモンのコンテキストを管理する
+
+| コマンド | 説明 |
+| --- | --- |
+| [`nanocl context list`](/ja/open-source/nanocl/references/cli/nanocl-context-list) | コンテキスト一覧と選択状態を表示する |
+| [`nanocl context use`](/ja/open-source/nanocl/references/cli/nanocl-context-use) | コンテキストを切り替える |
+| [`nanocl context from`](/ja/open-source/nanocl/references/cli/nanocl-context-from) | ファイルからコンテキストを読み込む |
+
+## nanocl event [#event]
+
+[`nanocl event`](/ja/open-source/nanocl/references/cli/nanocl-event) · イベントを表示または追跡する
+
+| コマンド | 説明 |
+| --- | --- |
+| [`nanocl event list`](/ja/open-source/nanocl/references/cli/nanocl-event-list) | イベント一覧を表示する |
+| [`nanocl event watch`](/ja/open-source/nanocl/references/cli/nanocl-event-watch) | イベントをリアルタイムで追跡する |
+| [`nanocl event inspect`](/ja/open-source/nanocl/references/cli/nanocl-event-inspect) | イベントの詳細を確認する |
+
+## nanocl metric [#metric]
+
+[`nanocl metric`](/ja/open-source/nanocl/references/cli/nanocl-metric) · メトリクスを確認する
+
+| コマンド | 説明 |
+| --- | --- |
+| [`nanocl metric list`](/ja/open-source/nanocl/references/cli/nanocl-metric-list) | メトリクス一覧を表示する |
+| [`nanocl metric inspect`](/ja/open-source/nanocl/references/cli/nanocl-metric-inspect) | メトリクスの詳細を確認する |
+
+## nanocl node [#node]
+
+[`nanocl node`](/ja/open-source/nanocl/references/cli/nanocl-node) · ノードを管理する（試験的機能）
+
+| コマンド | 説明 |
+| --- | --- |
+| [`nanocl node list`](/ja/open-source/nanocl/references/cli/nanocl-node-list) | ノード一覧を表示する |
+
+## プロセスとシステム [#other]
+
+| コマンド | 説明 |
+| --- | --- |
+| [`nanocl ps`](/ja/open-source/nanocl/references/cli/nanocl-ps) | プロセス一覧を表示する |
+| [`nanocl inspect`](/ja/open-source/nanocl/references/cli/nanocl-inspect) | プロセスの詳細を確認する |
+| [`nanocl logs`](/ja/open-source/nanocl/references/cli/nanocl-logs) | プロセスログを確認する |
+| [`nanocl stats`](/ja/open-source/nanocl/references/cli/nanocl-stats) | プロセスの使用量を表示する |
+| [`nanocl exec`](/ja/open-source/nanocl/references/cli/nanocl-exec) | プロセス内でコマンドを実行する |
+| [`nanocl kill`](/ja/open-source/nanocl/references/cli/nanocl-kill) | プロセスにシグナルを送る |
+| [`nanocl info`](/ja/open-source/nanocl/references/cli/nanocl-info) | Nanocl ホスト情報を表示する |
+| [`nanocl version`](/ja/open-source/nanocl/references/cli/nanocl-version) | CLI とデーモンのバージョンを表示する |
+| [`nanocl backup`](/ja/open-source/nanocl/references/cli/nanocl-backup) | 現在の構成を Statefile に書き出す |
+| [`nanocl install`](/ja/open-source/nanocl/references/cli/nanocl-install) | Nanocl のローカルコンポーネントを導入する |
+| [`nanocl uninstall`](/ja/open-source/nanocl/references/cli/nanocl-uninstall) | Nanocl コンポーネントをアンインストールする |
+
+[nanocld](/ja/open-source/nanocl/references/cli/nanocld) · [ncproxy](/ja/open-source/nanocl/references/cli/ncproxy)

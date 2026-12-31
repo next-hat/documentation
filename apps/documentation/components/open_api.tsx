@@ -2,6 +2,7 @@ import { translate, translateSpec } from '@/lib/translate';
 import { localePath, type Locale } from '@/lib/locales';
 import { daemonVersions, readDaemonSpec } from '../lib/openapi';
 import { nanoclMajorVersion } from '../lib/vars';
+import { apiRoute } from '../lib/documentation-routes';
 import { apiModel } from '../lib/redoc-model';
 import { prepareRedocSpec } from '../lib/redoc-spec';
 import RedocViewer from './redoc-viewer';
@@ -16,7 +17,7 @@ export default async function OpenApi({ version, locale = 'en' }: { version: str
   return <div className="api-reference">
     <nav className="api-versions" aria-label={t('Daemon API version')}>
       <span>{t('Daemon API version')}</span>
-      {daemonVersions.map((item) => <a href={localePath(`/references/nanocl/daemon/v${item}`, locale)} aria-current={item === version ? 'page' : undefined} key={item}>v{item}{item === nanoclMajorVersion ? ` · ${t('latest')}` : ''}</a>)}
+      {daemonVersions.map((item) => <a href={localePath(apiRoute(item), locale)} aria-current={item === version ? 'page' : undefined} key={item}>v{item}{item === nanoclMajorVersion ? ` · ${t('Stable')}` : ''}</a>)}
     </nav>
     <div className="api-reference-toolbar">
       <p className="api-spec-meta">{operationCount} {t('operations')} · {Object.keys(spec.components?.schemas || {}).length} {t('schemas')} · {t('specification')} {spec.info.version}</p>

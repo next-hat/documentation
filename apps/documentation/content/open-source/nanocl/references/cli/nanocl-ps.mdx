@@ -1,0 +1,40 @@
+---
+title: "nanocl ps"
+description: "List runtime processes."
+timestamp: 1798745556000
+---
+
+# nanocl ps
+
+List runtime processes.
+
+## Usage [#usage]
+
+```text
+nanocl ps [OPTIONS]
+```
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-q, --quiet` | Show only keys |
+| `--wide` | Show all columns and exact timestamps |
+| `-l, --limit <LIMIT>` | Maximum results, 100 by default |
+| `-o, --offset <OFFSET>` | Number of results to skip |
+| `--filters <FILTERS>` | Rejected in 0.19. Use the command’s specific filters |
+| `-n, --namespace <NAMESPACE>` | Filter by namespace |
+| `-k, --kind <KIND>` | Filter by object kind |
+| `-a, --all` | Include stopped processes |
+| `-h, --help` | Print help |
+
+## Example [#example]
+
+```sh
+nanocl ps --namespace global --kind cargo --wide
+nanocl ps --namespace global --kind cargo --quiet
+```
+
+Use the `NAME` column to target one container. Add `--quiet` to list full process IDs. Check `STATUS` before using a name from an earlier deployment.
+
+[Process operations](/open-source/nanocl/configuration/process-operations) · [`nanocl`](/open-source/nanocl/references/cli/nanocl) · [Command index](/open-source/nanocl/references/cli/commands)

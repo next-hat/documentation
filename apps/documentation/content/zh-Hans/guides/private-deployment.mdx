@@ -1,0 +1,128 @@
+---
+title: "部署私有镜像"
+description: "将镜像推送到 Next Hat Registry，用 Nanocl 0.19 部署，通过 Edge 绑定主机名并监控 Linux 源站。"
+timestamp: 1798738802000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# 部署私有镜像
+
+部署一个返回版本标识的小站点。分别在源站和 Edge 验证该标识，然后在控制台查看主机指标。
+
+## 准备测试源站 [#prepare]
+
+选择已启用 Registry、Edge 和 Monitoring 的工作区。在组织中，由[所有者或管理员](/zh-Hans/platform/organizations#permissions)推送镜像并创建路由。准备一个未占用的主机名，以及已安装 [Nanocl 0.19](/zh-Hans/open-source/nanocl/installation)、Bash 和 curl 的 Linux 测试服务器。
+
+> **公开 HTTP 测试。** 私有镜像也能提供公开站点。此示例在所有 IPv4 接口上发布 `18083` 端口。请在上游防火墙限制来源，只提供测试字符串。处理实际数据前，请[在源站配置 TLS](/zh-Hans/platform/domains#route)。
+
+## 推送版本 [#push]
+
+在构建机上打开空目录，使用 Docker 为与服务器相同的 Linux 架构构建镜像。创建专用的 [Registry 凭据](/zh-Hans/platform/registry#login)。在 [Docker](https://docs.docker.com/reference/cli/docker/login/) 提示时输入已验证的邮箱和该凭据。将 `team` 换成工作区的命名空间。每次构建都使用新标签。
+
+```sh
+docker login cr.next-hat.com
+export DOCS_IMAGE=cr.next-hat.com/team/docs-site:v1
+printf 'docs-v1\n' > index.html
+printf 'FROM nginx:alpine\nCOPY index.html /usr/share/nginx/html/index.html\n' > Dockerfile
+docker build -t "$DOCS_IMAGE" . && docker push "$DOCS_IMAGE"
+```
+
+在 **Registry → Repositories** 中打开 `docs-site` 并展开 `v1`。将 **Manifest digest** 与 `docker push` 输出的摘要进行比较。不一致时请停止部署。截图中的标签仅作示例。
+
+![展开标签后可见清单摘要和目标架构。](/img/platform/manifest.png)
+
+## 让 Nanocl 拉取镜像 [#pull-secret]
+
+在源站确认上下文指向测试服务器，`docs.registry`、`docs-release` 和端口 `18083` 均未被占用。
+
+```sh
+nanocl version
+nanocl context list --wide
+nanocl secret list
+nanocl cargo list --namespace global
+ss -ltn "sport = :18083"
+```
+
+在源站保存 `registry-secret.yml`。在同一工作区单独创建拉取镜像用的凭据。组织成员只需 Member 角色。工作站上的 Docker 登录只对该客户端有效。
+
+<StatefileBlock example="recipes/registry-secret" locale="zh-Hans" />
+
+在私密终端执行以下 Bash 命令，按提示输入拉取账号的邮箱和凭据。仅确认新建 Secret `docs.registry`。变量在子 shell 结束后失效。请勿将渲染后的 Statefile 写入日志。
+
+```bash
+(
+  set +x
+  set -e
+  read -r -p 'Registry email: ' DOCS_REGISTRY_USER
+  read -r -s -p 'Registry credential: ' DOCS_REGISTRY_TOKEN
+  printf '\n'
+  test -n "$DOCS_REGISTRY_USER" && test -n "$DOCS_REGISTRY_TOKEN" || exit 1
+  export DOCS_REGISTRY_USER DOCS_REGISTRY_TOKEN
+  nanocl state diff -s registry-secret.yml --summary
+  nanocl state apply -s registry-secret.yml
+)
+```
+
+## 在源站启动站点 [#deploy]
+
+保存 `site.yml`。`site` 容器通过 `ImagePullSecret` 引用 `docs.registry`。`Always` 让 Nanocl 在启动时拉取镜像。请勿将已推送的标签指向其他镜像。
+
+<StatefileBlock example="recipes/private-deployment" locale="zh-Hans" />
+
+在源站再次设置已推送的完整镜像名。读取 `site.yml` 的所有命令都需要该变量，包括清理操作。
+
+```sh
+export DOCS_IMAGE=cr.next-hat.com/team/docs-site:v1
+nanocl state diff -s site.yml --summary
+```
+
+计划仅新建 `docs-release` 时再继续。等副本健康后，确认返回 `docs-v1` 再更改 DNS。
+
+```sh
+nanocl state apply -s site.yml
+nanocl state status -s site.yml
+curl -fsS http://127.0.0.1:18083/
+```
+
+## 通过 Edge 发布测试主机名 [#edge]
+
+在 **Domains** 中用 TXT 记录[验证父域名](/zh-Hans/platform/domains#ownership)。请替换下面两个示例主机名。源站地址须直接解析到可访问的服务器，避免 Edge 转发到自身。
+
+| 字段 | 测试路由 |
+| --- | --- |
+| Hostname | `app.example.com` |
+| Origin host or IP | `origin.example.net` |
+| HTTP behavior | Forward to origin |
+| HTTP origin port | `18083` |
+| Enable TLS passthrough | 本次 HTTP 测试关闭此项 |
+
+选择 **Create route and continue**。记下原有 DNS 值，发布 **Traffic DNS** 中的记录，待生效后选择 **Check readiness**。从另一台机器访问时也应返回 `docs-v1`。
+
+```sh
+curl -fsS http://app.example.com/
+```
+
+## 分别验证主机与发布版本 [#monitor]
+
+在 **Monitoring → Machines** 打开或[注册源站](/zh-Hans/platform/monitoring#enroll)。如有需要，在源站主机[安装代理](/zh-Hans/platform/monitoring-agent)。确认心跳持续更新，CPU 和内存采样时间较新。即使站点停机，代理仍可能上报主机指标。
+
+| 现象 | 先检查 |
+| --- | --- |
+| `denied` | [拉取账号、命名空间和 Secret](/zh-Hans/platform/troubleshooting#access) |
+| `127.0.0.1:18083` · `curl` ✗ | [副本状态和进程日志](/zh-Hans/open-source/nanocl/operations/statefiles) |
+| `docs-v1` → Edge `502` | [源站公网地址、防火墙和端口](/zh-Hans/platform/domains#route) |
+| **Connected** · **Telemetry unavailable** | [最近观测和支持的指标](/zh-Hans/platform/troubleshooting#telemetry) |
+
+[设置主机告警](/zh-Hans/platform/alerts)
+
+## 清理 [#cleanup]
+
+移除测试 DNS 记录或恢复原值。等原 TTL 到期后再删除测试路由并关闭 `18083` 端口。在源站只移除测试 Cargo 和专用 Secret。
+
+```sh
+nanocl state remove -s site.yml && nanocl secret remove docs.registry
+unset DOCS_IMAGE
+```
+
+若本次登录为临时操作，在构建机运行 `docker logout cr.next-hat.com`。在 **Registry → Credentials** 撤销两份测试凭据。删除标签前，镜像仍保留在 Registry 中。

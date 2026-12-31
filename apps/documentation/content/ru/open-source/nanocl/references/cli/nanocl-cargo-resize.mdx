@@ -1,0 +1,44 @@
+---
+title: "nanocl cargo resize"
+description: "Изменить лимиты контейнера на всех репликах без пересоздания Cargo."
+timestamp: 1798729204000
+---
+
+# nanocl cargo resize
+
+Изменить лимиты контейнера на всех репликах без пересоздания Cargo.
+
+## Синтаксис [#usage]
+
+```text
+nanocl cargo resize [OPTIONS] <--cpu <CPU>|--memory <MEMORY>|--cpu-shares <CPU_SHARES>|--cpuset-cpus <CPUSET_CPUS>|--pids-limit <PIDS_LIMIT>|--memory-swap <MEMORY_SWAP>> <KEY>
+```
+
+## Аргументы [#arguments]
+
+| Аргумент | Описание |
+| --- | --- |
+| `<KEY>` | Ключ изменяемого Cargo, например `global.docs-web` |
+
+## Параметры [#options]
+
+| Параметр | Описание |
+| --- | --- |
+| `--cpu <CPU>` | Квота в ядрах, минимум `0.01` |
+| `--memory <MEMORY>` | ОЗУ в МиБ, минимум 6. Снижение может завершить процессы |
+| `--cpu-shares <CPU_SHARES>` | Относительный вес CPU, 2–262144 |
+| `--cpuset-cpus <CPUSET_CPUS>` | Доступные CPU, например `0,2-3` |
+| `--pids-limit <PIDS_LIMIT>` | Максимум задач, `-1` без ограничения |
+| `--memory-swap <MEMORY_SWAP>` | ОЗУ и подкачка в МиБ. Снять ограничение (`-1`) можно до запуска |
+| `--container <CONTAINER>` | Имя приложения или init-контейнера. По умолчанию единственный контейнер приложения |
+| `-h, --help` | Показать справку |
+
+> Все реплики должны быть локальными. После ошибки проверьте сохранённую конфигурацию и фактические лимиты перед повтором.
+
+## Пример [#example]
+
+```sh
+nanocl cargo resize global.docs-web --container docs-web --cpu 0.5 --memory 256 --memory-swap 512
+```
+
+[Изменение лимитов без замены контейнеров](/ru/open-source/nanocl/operations/resize) · [`nanocl cargo`](/ru/open-source/nanocl/references/cli/nanocl-cargo) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands)

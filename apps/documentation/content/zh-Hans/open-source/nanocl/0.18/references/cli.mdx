@@ -1,0 +1,28 @@
+---
+title: "Nanocl CLI 0.18.1"
+description: "使用已发布的 0.18.1 命令集检查上下文、Cargo、Job 和 Statefile。"
+timestamp: 1798742296000
+---
+
+# Nanocl CLI 0.18.1
+
+使用 0.18.1 的 `--help` 核对选项。避免将 0.19 示例中的 `--wide` 或 `--json` 加入旧版命令。
+
+```sh
+nanocl --version
+nanocl context list
+nanocl state --help
+nanocl job --help
+```
+
+| 命令 | 用途 |
+| --- | --- |
+| `nanocl context use NAME` | 选择已保存的端点。 |
+| `nanocl cargo list --namespace global` | 列出 `global` 中的 Cargo。 |
+| `nanocl cargo inspect global.docs-018` | 按键查看 Cargo。 |
+| `nanocl job inspect NAME` | 查看 Job 详情。 |
+| `nanocl state apply -s FILE` | 创建或更新声明的对象。 |
+| `nanocl state logs -s FILE -t 20` | 读取最后 20 行日志。 |
+| `nanocl state remove -s FILE` | 确认后移除声明的对象。 |
+
+[首次部署](/zh-Hans/open-source/nanocl/0.18/get-started/statefile) · [Nanocl 0.18](/zh-Hans/open-source/nanocl/0.18/references)

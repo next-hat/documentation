@@ -1,0 +1,37 @@
+---
+title: "nanocl job wait"
+description: "Дождаться завершения запуска и получить результат."
+timestamp: 1798729204000
+---
+
+# nanocl job wait
+
+Дождаться завершения запуска и получить результат.
+
+## Синтаксис [#usage]
+
+```text
+nanocl job wait [OPTIONS] <NAME>
+```
+
+## Аргументы [#arguments]
+
+| Аргумент | Описание |
+| --- | --- |
+| `<NAME>` | Имя ожидаемого задания |
+
+## Параметры [#options]
+
+| Параметр | Описание |
+| --- | --- |
+| `-c <CONDITION>` | Укажите `not-running` или опустите параметр. Job отклоняет `next-exit` и `removed` |
+| `-h, --help` | Показать справку |
+
+## Пример [#example]
+
+```sh
+nanocl job wait docs-check
+nanocl job runs docs-check
+```
+
+[Запуск Job и просмотр истории](/ru/open-source/nanocl/operations/jobs) · [`nanocl job`](/ru/open-source/nanocl/references/cli/nanocl-job) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands)

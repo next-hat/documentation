@@ -1,0 +1,67 @@
+---
+title: "コンテナーを置き換えずに制限を変更する"
+description: "Cargo や Job の CPU、メモリ、スワップを変更し、保存された構成と実行中のコンテナーを確認します。"
+timestamp: 1798745556000
+---
+
+# コンテナーを置き換えずに制限を変更する
+
+## 使用量を確認する [#usage]
+
+[Nginx の例](/ja/open-source/nanocl/get-started/statefile)でプロセス ID とメモリ使用量を控えます。**制限を下げるとプロセスが強制終了することがあります。** 稼働中に変更するには Cargo の全レプリカまたは実行中の Job がデーモンと同じノードに必要です。
+
+```sh
+nanocl ps --wide
+nanocl ps --namespace global --kind cargo --quiet
+nanocl state stats -s Statefile.yml --wide --no-stream
+```
+
+## 変更方法を選ぶ [#methods]
+
+宣言的に管理する場合は `Containers` 内の対象に `HostConfig` を追加し、他の部分を保持します。この例では 0.5 コア、RAM 256 MiB、RAM とスワップの合計 512 MiB を指定します。
+
+```yaml
+Containers:
+- Name: docs-web
+  Image: nginx:alpine
+  HostConfig:
+    NanoCpus: 500000000
+    Memory: 268435456
+    MemorySwap: 536870912
+```
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state apply -s Statefile.yml
+```
+
+直接変更する場合は以下から必要なコマンドを選び、元ファイルにも反映します。[Job の例](/ja/open-source/nanocl/operations/jobs)のステップ番号は 0 から始まります。終了済みのステップは再実行されません。
+
+```sh
+nanocl cargo resize global.docs-web --container docs-web --cpu 0.5 --memory 256 --memory-swap 512
+nanocl job resize docs-check --step 0 --cpu-shares 512 --pids-limit 64
+```
+
+| Statefile | CLI | 単位・範囲 |
+| --- | --- | --- |
+| `NanoCpus` | `--cpu` | 1 CPU = 1 000 000 000（最小 0.01 CPU） |
+| `Memory` | `--memory` | バイト → MiB |
+| `MemorySwap` | `--memory-swap` | バイト → MiB（RAM とスワップの合計） |
+| `CpuShares` | `--cpu-shares` | 2–262144 |
+| `CpusetCpus` | `--cpuset-cpus` | `0,2-3` |
+| `PidsLimit` | `--pids-limit` | 正の整数または無制限の `-1` |
+
+`Memory` は 6 MiB 以上にします。`MemorySwap` は RAM を含みます。同じ値にするとスワップは無効です。RAM が現在の合計を超える場合は両方を増やします。スワップを無制限（`-1`）に変更するのは Cargo の停止中か Job のステップ開始前だけです。
+
+## 再試行前に確認する [#verify]
+
+```sh
+nanocl cargo inspect global.docs-web
+nanocl ps --wide
+nanocl ps --namespace global --kind cargo --quiet
+nanocl state stats -s Statefile.yml --wide --no-stream
+```
+
+対象はこの 6 項目です。実行中のアプリコンテナーは ID を維持します。設定済みの制限を省略して解除するには `--reload` が必要です。置き換えや Job の再実行が起こり得るので、先に計画を確認します。
+
+タイムアウト時に Docker だけ一部更新済みの場合があります。処理が落ち着いたら保存されたリビジョンと対象ホストの `docker inspect CONTAINER_ID` を比較します。Job は `nanocl job runs docs-check` も確認し、必要な制限を明示して修正します。

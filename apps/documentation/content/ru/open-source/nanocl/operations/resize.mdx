@@ -1,0 +1,67 @@
+---
+title: "Изменение лимитов без замены контейнеров"
+description: "Измените CPU, память и swap для Cargo или Job и проверьте версию и работающие контейнеры."
+timestamp: 1798745556000
+---
+
+# Изменение лимитов без замены контейнеров
+
+## Проверка потребления [#usage]
+
+Используйте [пример Nginx](/ru/open-source/nanocl/get-started/statefile). Запишите ID процессов и расход памяти. **Снижение лимита памяти может завершить процессы.** Для изменения на ходу все реплики Cargo или активный Job должны находиться на узле демона.
+
+```sh
+nanocl ps --wide
+nanocl ps --namespace global --kind cargo --quiet
+nanocl state stats -s Statefile.yml --wide --no-stream
+```
+
+## Выбор метода [#methods]
+
+В декларативном развёртывании добавьте `HostConfig` к именованной записи в `Containers`, сохранив остальной файл. Пример задаёт половину ядра, 256 МиБ ОЗУ и 512 МиБ суммарно со swap.
+
+```yaml
+Containers:
+- Name: docs-web
+  Image: nginx:alpine
+  HostConfig:
+    NanoCpus: 500000000
+    Memory: 268435456
+    MemorySwap: 536870912
+```
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state apply -s Statefile.yml
+```
+
+Для прямого изменения выберите подходящую команду и обновите исходный файл. Шаги [примера Job](/ru/open-source/nanocl/operations/jobs) нумеруются с нуля. Завершённый шаг не повторяется.
+
+```sh
+nanocl cargo resize global.docs-web --container docs-web --cpu 0.5 --memory 256 --memory-swap 512
+nanocl job resize docs-check --step 0 --cpu-shares 512 --pids-limit 64
+```
+
+| Statefile | CLI | Единицы или диапазон |
+| --- | --- | --- |
+| `NanoCpus` | `--cpu` | 1 ЦП = 1 000 000 000 (мин. 0,01 ЦП) |
+| `Memory` | `--memory` | байты → МиБ |
+| `MemorySwap` | `--memory-swap` | байты → МиБ (ОЗУ + подкачка) |
+| `CpuShares` | `--cpu-shares` | 2–262144 |
+| `CpusetCpus` | `--cpuset-cpus` | `0,2-3` |
+| `PidsLimit` | `--pids-limit` | Положительное число или `-1` без ограничения |
+
+Минимум для `Memory` составляет 6 МиБ. `MemorySwap` включает ОЗУ. Равные значения отключают подкачку. Если объём ОЗУ превысит текущую сумму, увеличьте оба значения. Снять ограничение подкачки (`-1`) можно только для остановленного Cargo или до запуска шага Job.
+
+## Проверка перед повтором [#verify]
+
+```sh
+nanocl cargo inspect global.docs-web
+nanocl ps --wide
+nanocl ps --namespace global --kind cargo --quiet
+nanocl state stats -s Statefile.yml --wide --no-stream
+```
+
+Поддерживаются только эти шесть лимитов. Работающие контейнеры приложений сохраняют ID. Удаление заданного лимита из файла требует `--reload`, который может заменить ресурсы и повторно выполнить Job. Сначала проверьте план.
+
+После тайм-аута Docker мог применить часть лимитов. Дождитесь завершения операции, сравните сохранённую версию с `docker inspect CONTAINER_ID` на узле и для Job проверьте `nanocl job runs docs-check`. Исправьте нужные лимиты явно.

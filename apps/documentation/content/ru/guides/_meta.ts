@@ -1,8 +1,8 @@
 import type { Navigation } from '@/lib/navigation'
 
 export default {
-  "summary": "Руководства",
-  "nanocl": "Nanocl",
-  "nitka": "Nitka",
-  "infrastructure": "Инфраструктура"
+  "index": "Руководства",
+  "private-deployment": "Запуск приватного образа",
+  "server-access": "Настройка доступа по SSH",
+  "localhost-to-vps": "С локальной машины на VPS"
 } satisfies Navigation

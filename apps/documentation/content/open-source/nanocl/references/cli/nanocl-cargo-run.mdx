@@ -1,0 +1,40 @@
+---
+title: "nanocl cargo run"
+description: "Create and start a Cargo."
+timestamp: 1798729204000
+---
+
+# nanocl cargo run
+
+Create and start a Cargo.
+
+## Usage [#usage]
+
+```text
+nanocl cargo run [OPTIONS] <NAME> <IMAGE> [COMMAND]...
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<NAME>` | Cargo name |
+| `<IMAGE>` | Container image |
+| `[COMMAND]...` | Command to run |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-n, --namespace <NAMESPACE>` | Namespace for the new Cargo, default `global` |
+| `-v, --volume <VOLUMES>` | Volume mounts |
+| `-e, --env <ENV>` | Container environment variables |
+| `-h, --help` | Print help |
+
+## Example [#example]
+
+```sh
+nanocl cargo run docs-web nginx:alpine
+```
+
+[Run your first Cargo](/open-source/nanocl/get-started/run-a-cargo) · [`nanocl cargo`](/open-source/nanocl/references/cli/nanocl-cargo) · [Command index](/open-source/nanocl/references/cli/commands)

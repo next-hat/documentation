@@ -28,7 +28,7 @@ type InstallBlockProps = {
 export default function InstallBlock({ platform, debUrl, tarUrl, checksumUrl, notes, locale = 'en' }: InstallBlockProps) {
   const t = (text: string) => translate(locale, text);
   const script = 'curl -fsSL https://download.next-hat.com/scripts/get-nanocl.sh | sh';
-  const releaseTagUrl = `https://github.com/next-hat/nanocl/releases/tag/nanocl-${vars.nanoclLatestBinaryVersion}`;
+  const releaseTagUrl = vars.nanoclReleaseUrl;
 
   const verify = (cmd: string) => (
     <CodeBlock language="bash">{cmd}</CodeBlock>
@@ -162,7 +162,7 @@ Get-FileHash $bin -Algorithm SHA256`}</CodeBlock>
       {verify('nanocl --version')}
       {notes ? <div dangerouslySetInnerHTML={{ __html: notes }} /> : null}
       {/* Tarball layout details removed per request; described inline above */}
-      <Paragraph>{t("Next:")}{' '}<Link href={localePath("/manuals/nanocl/install/post-installation", locale)}>{t("Post-installation steps")}</Link></Paragraph>
+      <Paragraph>{t("Next:")}{' '}<Link href={localePath("/open-source/nanocl/installation/daemon", locale)}>{t("Post-installation steps")}</Link></Paragraph>
     </div>
   );
 }

@@ -1,0 +1,71 @@
+---
+title: "Nanocl 0.18 から 0.19 に移行する"
+description: "停止時間を確保し、構成とアプリのデータを退避して、確認済みの Statefile からクラスタを再作成します。"
+timestamp: 1798747857000
+---
+
+# Nanocl 0.18 から 0.19 に移行する
+
+> **停止時間を確保してください。** Nanocl 0.19 では**クラスタの再作成**が必要です。新しいデーモンは既存のデータベースや稼働中のコンテナを引き継げません。ローリング更新や 0.18 と 0.19 のデーモンの同時稼働には対応していません。CLI とデーモンは 0.19 にそろえます。
+
+## 1. 旧環境の構成をエクスポートする [#backup]
+
+**旧 CLI** が 0.18 に接続した状態で自動デプロイを停止します。現在のコンテキストを確認し、新しい非公開ディレクトリに書き出します。元の Statefile、引数、設定ファイルも保存します。
+
+```sh
+nanocl context list
+nanocl version
+```
+
+### オブジェクト一覧を確認する [#inventory]
+
+0.18.1 ではエクスポートの対象から 2 ページ目以降が漏れる場合があります。旧 CLI で種類ごとにオブジェクトを確認します。各コマンドを `--offset 100`、`--offset 200` と変更し、結果が空になるまで繰り返します。一覧は非公開で保管します。
+
+```sh
+nanocl namespace list --quiet --limit 100 --offset 0
+nanocl cargo list --quiet --limit 100 --offset 0
+nanocl vm list --quiet --limit 100 --offset 0
+nanocl job list --quiet --limit 100 --offset 0
+nanocl resource list --quiet --limit 100 --offset 0
+nanocl secret list --quiet --limit 100 --offset 0
+```
+
+> **エクスポート前に名前空間の名前を確認してください。** CLI 0.18.1 は `<namespace>.yml` を `jobs.yml`、`secrets.yml`、`resources.yml` と同じ場所に保存します。名前が重複した場合は上書きを拒否します。元の Statefile から不足する定義を復元し、すべてのオブジェクトを照合してから旧クラスターを停止してください。
+
+### 新しいディレクトリに書き出す [#export]
+
+```sh
+umask 077
+nanocl backup -o ./nanocl-0.18-backup
+```
+
+- エクスポートにはシークレットが含まれる場合があります。一覧と照合してください。定義は 0.19 に変換されず、実行履歴は含まれません。
+- 各アプリに適した方法で書き込みを停止し、データベース、ボリューム、ホストのディレクトリ、VM ディスクを別途バックアップします。移行前に隔離したコピーで復元を試します。
+
+## 2. 各 Statefile を確認する [#review]
+
+- [Statefile](/ja/open-source/nanocl/references/statefile) に `ApiVersion: v0.19` を指定します。コントローラーの種類は `ncproxy.io/rule/v0.16`、`ncdns.io/rule/v0.11` などを個別に確認します。
+- 名前付き Docker ネットワークを再作成し、マウント先を確認します。[VM](/ja/open-source/nanocl/configuration/virtual-machine) には互換性のある QEMU ランタイムと外部接続可能な IPv4 専用の Docker ブリッジが必要です。
+- [Job](/ja/open-source/nanocl/operations/jobs) は分けて確認します。新規適用時に実行される場合があります。スケジュールや移行処理、通知が重複した場合の影響を確認します。
+
+## 3. 再作成して検証する [#restore]
+
+再作成前に旧デーモンをすべて停止し、進行中の操作が終了したことを確認します。復旧用のコピーを残し、新しい管理用ストレージに [0.19 をインストール](/ja/open-source/nanocl/installation)します。アプリの起動前にデータを復元します。
+
+アプリが使用するシークレットから依存順に適用します。`Statefile.yml` は確認済みの各ファイル名に置き換えます。
+
+```sh
+nanocl context list
+nanocl version
+nanocl state diff -s Statefile.yml --summary
+nanocl state apply -s Statefile.yml
+nanocl state status -s Statefile.yml --wide
+```
+
+データ、HTTP 応答、Job の結果を確認してからトラフィックを切り替えます。失敗した場合は切り替えを中止します。切り戻しには旧環境と整合性のあるバックアップが必要です。旧デーモンを新しいストレージに接続しないでください。
+
+## 4. 自動化を更新する [#scripts]
+
+0.19 の `backup` は名前空間を `namespaces/<encoded-name>.yml` に保存します。一覧コマンドと `ps` から `--filters` を削除します。全列表示には `--wide`、CI には[構造化出力](/ja/open-source/nanocl/operations/automation)を使います。
+
+0.19 では実行結果を [`nanocl job runs`](/ja/open-source/nanocl/references/cli/nanocl-job-runs)、保存された設定を [`nanocl job history`](/ja/open-source/nanocl/references/cli/nanocl-job-history) で確認します。[CLI 0.18.1](/ja/open-source/nanocl/0.18/references/cli) にはどちらのコマンドもありません。

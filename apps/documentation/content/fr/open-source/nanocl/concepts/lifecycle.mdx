@@ -1,0 +1,23 @@
+---
+title: "Cycle de vie d’un déploiement"
+description: "Distinguez un plan sans changement, une réplique saine et une requête client réussie."
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# Cycle de vie d’un déploiement
+
+Le plan compare le fichier à la configuration enregistrée. Après l’application, le démon doit encore démarrer les processus et vérifier leur santé. Le dernier test est une requête d’un client réel.
+
+<ConceptFlow kind="lifecycle" locale="fr" caption="Trois étapes pour déployer un Statefile" />
+
+## Quand une réplique est-elle prête ? [#ready]
+
+Un conteneur essentiel avec une sonde doit passer à l’état sain. Sans sonde, un processus actif peut compter comme prêt avant que son application accepte les requêtes. Ajoutez un [contrôle de santé](/fr/open-source/nanocl/configuration/health-checks) qui teste le service.
+
+## Pendant une mise à jour [#rollout]
+
+Un port hôte fixe peut obliger à arrêter d’abord le processus précédent. Prévoyez une interruption dans ce cas. Inspectez la nouvelle réplique, comparez les [révisions enregistrées](/fr/open-source/nanocl/get-started/update-a-cargo) et vérifiez la réponse avant de conclure.
+
+[Inspecter un déploiement](/fr/open-source/nanocl/operations/statefiles#status) · [Cargo](/fr/open-source/nanocl/troubleshooting/cargo)

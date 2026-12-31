@@ -1,0 +1,41 @@
+---
+title: "nanocl cargo history"
+description: "Lister les révisions d’un Cargo ou consulter une configuration."
+timestamp: 1798731173000
+---
+
+# nanocl cargo history
+
+Lister les révisions d’un Cargo ou consulter une configuration.
+
+## Syntaxe [#usage]
+
+```text
+nanocl cargo history [OPTIONS] <KEY>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<KEY>` | Clé de l’objet ou nom global |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `--id <UUID>` | Consulter une entrée par identifiant |
+| `--limit <LIMIT>` | Taille de page de 1 à 100, 50 par défaut |
+| `--offset <OFFSET>` | Entrées à ignorer, de la plus récente à la plus ancienne |
+| `--display <DISPLAY>` | `yaml`, `toml` ou `json`. Par défaut, tableau pour la liste et format configuré pour le détail |
+| `-h, --help` | Afficher l’aide |
+
+Utilisez `--id` pour une entrée précise ou `--limit` et `--offset` pour parcourir la liste. Le format `--display toml` exige `--id`.
+
+## Exemple [#example]
+
+```sh
+nanocl cargo history global.docs-web --limit 5
+```
+
+[Changer l’image d’un Cargo](/fr/open-source/nanocl/get-started/update-a-cargo) · [`nanocl cargo`](/fr/open-source/nanocl/references/cli/nanocl-cargo) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands)

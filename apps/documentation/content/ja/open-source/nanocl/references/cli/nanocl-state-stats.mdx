@@ -1,0 +1,38 @@
+---
+title: "nanocl state stats"
+description: "Statefile のワークロードの使用量を表示する。"
+timestamp: 1798729204000
+---
+
+# nanocl state stats
+
+Statefile のワークロードの使用量を表示する。
+
+## 書式 [#usage]
+
+```text
+nanocl state stats [OPTIONS] [-- <ARGS>...]
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `[ARGS]...` | `--` の後に渡す Statefile 引数 |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `-s, --source <SOURCE>` | Statefile のパスまたは URL |
+| `--no-stream` | 1 回分の測定値を表示 |
+| `--wide` | メモリ上限、ネットワークとブロック I/O、PID 数を表示 |
+| `-h, --help` | ヘルプを表示 |
+
+## 例 [#example]
+
+```sh
+nanocl state stats -s Statefile.yml --wide --no-stream
+```
+
+[Statefile によるデプロイを確認する](/ja/open-source/nanocl/operations/statefiles) · [`nanocl state`](/ja/open-source/nanocl/references/cli/nanocl-state) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

@@ -1,0 +1,32 @@
+---
+title: "Joindre un service interne depuis un VPN"
+description: "Associez ncdns et ncproxy sur une adresse interne, puis testez la résolution et le routage depuis un appareil connecté."
+timestamp: 1798730755000
+---
+
+# Joindre un service interne depuis un VPN
+
+import StatefileBlock from '@/components/statefile_block'
+
+Partez d’un VPN existant avec une route vers la passerelle interne de Nanocl et un résolveur capable d’interroger `ncdns`. Avec Next Hat Platform, [connectez votre appareil](/fr/platform/vpn) et vérifiez les plages de destination au préalable.
+
+## Faire correspondre DNS et HTTP [#route]
+
+Enregistrez cet exemple sous `private.yml`. `IpAddress: Internal` fait résoudre le nom vers l’adresse du pont. `Network: Internal` configure l’écoute sur cette adresse. Créer un espace de noms ne configure aucune route VPN.
+
+<StatefileBlock example="advanced/vpn-cargo" />
+
+```sh
+nanocl state diff -s private.yml --summary
+nanocl state apply -s private.yml
+nanocl state status -s private.yml
+```
+
+## Tester depuis le poste Linux connecté [#check]
+
+```sh
+getent ahostsv4 docs-private.internal
+curl -fsS http://docs-private.internal/
+```
+
+Si le nom ne se résout pas, vérifiez le résolveur et la règle DNS. Si l’adresse est correcte mais que la requête expire, contrôlez la route vers cette adresse. Si le proxy renvoie une erreur, inspectez [le Cargo et la règle](/fr/open-source/nanocl/operations/statefiles). Supprimez l’exemple avec `nanocl state remove -s private.yml`.

@@ -1,0 +1,63 @@
+---
+title: "Redis 临时缓存"
+description: "让 Redis 只监听回环地址，在容器中设置键的生存时间并验证过期行为。"
+timestamp: 1798744990000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# Redis 临时缓存
+
+此缓存只适用于可丢弃的数据。Redis 仅监听副本内部的回环地址，客户端也需要在同一副本中运行。
+
+## 定义缓存 [#cache]
+
+在 [Linux 测试主机](/zh-Hans/open-source/nanocl/recipes#before)上保存 `redis.yml`。[Redis 镜像](https://hub.docker.com/_/redis)禁用了快照和 AOF 日志。`/data` 使用临时存储，`32m` 只限制该文件系统的大小。
+
+<StatefileBlock example="recipes/redis" locale="zh-Hans" />
+
+## 预览并应用 [#deploy]
+
+```sh
+nanocl context list
+nanocl state diff -s redis.yml --summary
+```
+
+计划应只新建一个 Cargo。如果上下文或变更不符，先[检查目标](/zh-Hans/open-source/nanocl/configuration/contexts)，确认后再继续。
+
+```sh
+nanocl state apply -s redis.yml
+nanocl state status -s redis.yml
+nanocl ps --namespace global --kind cargo --wide
+```
+
+## 观察键过期 [#ttl]
+
+等到 `nanocl state status` 显示副本健康后，在 `read` 提示处，粘贴 `nanocl ps` 中 `global.docs-redis` 正在运行的 `cache` 容器的完整 `NAME` 值。
+
+```sh
+read -r cache
+nanocl exec "$cache" -- redis-cli PING
+nanocl exec "$cache" -- redis-cli SET docs:ping hello EX 30
+nanocl exec "$cache" -- redis-cli GET docs:ping
+nanocl exec "$cache" -- redis-cli TTL docs:ping
+```
+
+预期依次返回 `PONG`、`OK`、`hello` 和剩余秒数。30 秒后再次检查。
+
+```sh
+nanocl exec "$cache" -- redis-cli TTL docs:ping
+nanocl exec "$cache" -- redis-cli EXISTS docs:ping
+```
+
+[TTL 的结果](https://redis.io/docs/latest/commands/ttl/)应为 `-2`，`EXISTS` 应返回 `0`。TTL 为 `-1` 表示键存在但没有过期时间，请用 `EX 30` 重新设置。
+
+## 清理 [#cleanup]
+
+主机上的客户端无法通过该回环地址连接。添加客户端容器的方法见[共享网络](/zh-Hans/open-source/nanocl/configuration/multi-container-cargoes)。删除 Cargo 会丢弃缓存中的所有键。
+
+```sh
+nanocl state remove -s redis.yml
+```
+
+[Cargo 无法启动](/zh-Hans/open-source/nanocl/troubleshooting/cargo)

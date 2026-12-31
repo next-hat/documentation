@@ -1,0 +1,18 @@
+---
+title: "Nanocl Nightly · HTTP"
+description: "Определите сборку демона nightly и сравните её API с зафиксированной спецификацией OpenAPI."
+timestamp: 1798743696000
+---
+
+# Nanocl Nightly · HTTP
+
+Сокет Unix обращается к локальному демону независимо от контекста CLI. Первый запрос возвращает HTTP 202, второй показывает версию. Выполняйте запросы на хосте демона под учётной записью с доступом.
+
+```sh
+curl -sSI --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/_ping
+curl -fsS --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/version
+```
+
+Проверьте `Channel` и `CommitId` во втором ответе. Сверьте версию со снимком перед использованием общего списка операций v0.19. При расхождениях откройте спецификацию ревизии демона.
+
+[Снимок](https://github.com/next-hat/nanocl/blob/ecdbaaf3da71248418b8316d439ce9ad0fef91aa/bin/nanocld/specs/swagger.yaml) · [OpenAPI v0.19](/ru/open-source/nanocl/references/api/v0.19) · [CLI Nightly](/ru/open-source/nanocl/nightly/references/cli)

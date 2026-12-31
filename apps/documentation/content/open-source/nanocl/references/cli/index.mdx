@@ -1,0 +1,69 @@
+---
+title: "Nanocl 0.19 CLI"
+description: "Select a command, distinguish object keys from process IDs and enable completion in your shell."
+timestamp: 1798739492000
+---
+
+# Nanocl 0.19 CLI
+
+[All 0.19 commands](/open-source/nanocl/references/cli/commands) · [Global options](/open-source/nanocl/references/cli/nanocl) · [Install Nanocl](/open-source/nanocl/installation)
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+nanocl state diff --help
+```
+
+`--version` works locally. `version` also queries the [selected daemon](/open-source/nanocl/configuration/contexts). Append `--help` at any level to check the syntax of your installed version.
+
+## Choose an identifier [#keys]
+
+| Command | Target |
+| --- | --- |
+| [`state`](/open-source/nanocl/references/cli/nanocl-state) | `-s Statefile.yml` |
+| [`cargo`](/open-source/nanocl/references/cli/nanocl-cargo) · [`vm`](/open-source/nanocl/references/cli/nanocl-vm) | `namespace.name` → `global.docs-web` |
+| [`job`](/open-source/nanocl/references/cli/nanocl-job) | `docs-check` → [`runs`](/open-source/nanocl/references/cli/nanocl-job-runs) / [`history`](/open-source/nanocl/references/cli/nanocl-job-history) |
+| [`resource`](/open-source/nanocl/references/cli/nanocl-resource) · [`secret`](/open-source/nanocl/references/cli/nanocl-secret) | `docs-web.test` · `env.docs` |
+| [`inspect`](/open-source/nanocl/references/cli/nanocl-inspect) · [`exec`](/open-source/nanocl/references/cli/nanocl-exec) | Process name or full Docker ID from [`ps`](/open-source/nanocl/references/cli/nanocl-ps) |
+
+For a [multi-container Cargo](/open-source/nanocl/configuration/multi-container-cargoes), select the exact [process](/open-source/nanocl/configuration/process-operations) from `ps`. Use `--wide` for full columns. In 0.19 the old `--filters` argument is rejected.
+
+## Enable shell completion [#completion]
+
+Use the block for your shell in its startup file. Keep `COMPLETE` local to the command. Open a new shell and press Tab after `nanocl car`. Object name completion can query the active daemon.
+
+### Bash · `$HOME/.bashrc` [#bash]
+
+```bash
+source <(COMPLETE=bash nanocl)
+```
+
+### Zsh · `$HOME/.zshrc` [#zsh]
+
+If `compinit` is already initialized, add only the second line after it.
+
+```zsh
+autoload -Uz compinit && compinit
+source <(COMPLETE=zsh nanocl)
+```
+
+### Fish · `$HOME/.config/fish/completions/nanocl.fish` [#fish]
+
+```fish
+COMPLETE=fish nanocl | source
+```
+
+### PowerShell · `$PROFILE` [#powershell]
+
+```powershell
+$env:COMPLETE = 'powershell'
+nanocl | Out-String | Invoke-Expression
+Remove-Item Env:\COMPLETE
+```
+
+### Elvish · `$HOME/.elvish/rc.elv` [#elvish]
+
+```text
+eval (E:COMPLETE=elvish nanocl | slurp)
+```

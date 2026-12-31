@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { locales, routeLocale, localePath, ogLocales, type Locale } from './locales'
 import { translate } from './translate'
+import { nanoclVersion, productName, productRoot } from './documentation-routes'
 
 export const SITE_URL = 'https://docs.next-hat.com'
 export const SITE_NAME = 'Next Hat Docs'
@@ -74,21 +75,28 @@ export function pageSchema(page: SeoPage) {
   const section = path.split('/')[1]
   const sections: Record<string, { name: string, path: string }> = {
     platform: { name: 'Platform', path: '/platform' },
-    guides: { name: 'Guides', path: '/guides/summary' },
-    manuals: { name: 'Manuals', path: '/manuals/summary' },
-    references: { name: 'References', path: '/references/summary' }
+    guides: { name: 'Guides', path: '/guides' },
+    'open-source': { name: 'Open source', path: '/open-source' }
   }
   const parent = sections[section]
+  const product = productRoot(path)
+  const version = nanoclVersion(path)
+  const reference = product && (version?.root ?? product) + '/references'
   const crumbs = [
     { name: SITE_NAME, item: absoluteUrl(localePath('/', locale)) },
     ...(parent && parent.path !== path ? [{ name: t(parent.name), item: absoluteUrl(localePath(parent.path, locale)) }] : []),
+    ...(product && section === 'open-source' && product !== path ? [{
+      name: productName(product), item: absoluteUrl(localePath(product, locale))
+    }] : []),
+    ...(version && product !== version.root && version.root !== path ? [{ name: version.id, item: absoluteUrl(localePath(version.root, locale)) }] : []),
+    ...(reference && path.startsWith(reference + '/') ? [{ name: t('References'), item: absoluteUrl(localePath(reference, locale)) }] : []),
     { name: page.title, item: url }
   ]
   return {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': /^(guides|manuals|references)$/.test(section) || path.startsWith('/platform/') ? 'TechArticle' : 'WebPage',
+        '@type': /^(guides|open-source)$/.test(section) || path.startsWith('/platform/') ? 'TechArticle' : 'WebPage',
         '@id': `${url}#page`, url, name: page.title, headline: page.title,
         description: page.description, inLanguage: locale,
         isPartOf: { '@id': absoluteUrl(localePath('/', locale)) + '#website' }, mainEntityOfPage: url,

@@ -2,6 +2,7 @@
 title: Private networking
 description: Choose routes for a private subnet, enroll a Linux gateway and verify a WireGuard connection.
 keywords: [VPN, WireGuard, private subnet, gateway, AllowedIPs]
+timestamp: 1798728342000
 ---
 
 # Connect a device with WireGuard
@@ -10,14 +11,23 @@ Enable [private networking](https://next-hat.com/products/vpn) in your [workspac
 
 ## Choose the routes [#routes]
 
-To reach a build server at `10.20.8.12`, create a network with the subnet `10.20.0.0/16`. With this split tunnel, other IPv4 traffic keeps using the normal connection. Use a full tunnel (`AllowedIPs = 0.0.0.0/0`) only if all IPv4 traffic should use the gateway.
+In **VPN → Create network**, enter a name and choose **Only selected IPv4 destinations and VPN DNS** to reach a build server at `10.20.8.12`.
+
+- **Tunnel CIDR** — `10.80.0.0/24` assigns addresses to VPN devices. Choose an unused range.
+- **Destination CIDRs** — `10.20.0.0/16` contains the build server. Other IPv4 traffic keeps using the normal connection.
+
+![Create network dialog showing separate ranges for tunnel addresses and private destinations.](/img/platform/vpn.png)
+
+Choose **All IPv4 traffic, including internet traffic** only if the gateway should handle all IPv4 destinations (`AllowedIPs = 0.0.0.0/0`).
 
 ## Connect the device [#enroll]
 
-1. Register the gateway and enroll its agent with the one-time token. Wait until the Console shows it is ready.
-2. Add the device. Save its profile privately and import it into the [WireGuard client](https://www.wireguard.com/install/).
+1. In **Gateways → Create Gateway**, register the Linux gateway. Choose **Generate enrollment token** and follow the agent instructions on that host. Wait for a healthy, synchronized gateway with a reachable public endpoint.
+2. In **Devices → Connect device**, enter **Device name**. Select **Create profile → Download .conf**. Save the private configuration while it is available and import it into [WireGuard](https://www.wireguard.com/install/).
 3. Activate the tunnel and open the private service.
 
 ## Verify the route [#verify]
 
 Check for a recent handshake and increasing transfer counters. If the handshake succeeds but the service is unreachable, check that the destination belongs to the selected subnet and that the gateway can reach it.
+
+[Edge, VPN and Registry](/platform/references/network#vpn)

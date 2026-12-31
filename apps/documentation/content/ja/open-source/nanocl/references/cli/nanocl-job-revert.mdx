@@ -1,0 +1,26 @@
+---
+title: "nanocl job revert"
+description: "Job の定義とスケジュールを復元し、すぐには実行しない。"
+timestamp: 1798729204000
+---
+
+# nanocl job revert
+
+Job の定義とスケジュールを復元し、すぐには実行しない。
+
+## 書式 [#usage]
+
+```text
+nanocl job revert <NAME> <HISTORY_ID>
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `<NAME>` | 復元する Job 名 |
+| `<HISTORY_ID>` | 保存した設定のリビジョン ID |
+
+> 実行中の Job は停止し、再作成の前に削除されます。失敗時は Job の有無を確認します。
+
+[Job の実行と履歴の確認](/ja/open-source/nanocl/operations/jobs) · [`nanocl job`](/ja/open-source/nanocl/references/cli/nanocl-job) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

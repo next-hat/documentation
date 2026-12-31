@@ -1,19 +1,21 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
-import inventory from './migrate-content.inventory.json' with { type: 'json' }
 import { parse as parseYaml } from 'yaml'
-import { walk } from './files.ts'
+import { contentPages, walk } from './files.ts'
 import { blogRedirects } from '../apps/documentation/scripts/blog-redirects.ts'
 import { locales, localePath, routeLocale, ogLocales } from '../apps/documentation/lib/locales.ts'
+import { daemonVersions, nanoclMajorVersion } from '../apps/documentation/lib/vars.ts'
+import { apiRoute } from '../apps/documentation/lib/documentation-routes.ts'
+import { searchScope } from '../apps/documentation/lib/documentation-search.ts'
+import { recipeFiles, recipeDownload, statefile } from '../apps/documentation/lib/statefiles.ts'
 import { apiSearchLabels } from '../apps/documentation/lib/redoc-labels.ts'
 
 const repository = resolve(import.meta.dirname, '..')
-const output = join(repository, 'apps/documentation/out')
+const output = resolve(process.argv[2] ?? join(repository, 'apps/documentation/out'))
 if (!existsSync(output)) {
   console.error('Build the documentation before verifying its static export (apps/documentation/out is missing).')
   process.exit(1)
 }
-const documents = inventory.pages.filter(page => page.source.startsWith('docs/'))
 const files = walk(output)
 const htmlFiles = files.filter(path => path.endsWith('.html'))
 const origin = 'https://docs.next-hat.com'
@@ -33,13 +35,19 @@ const records = new Map(htmlFiles.map(path => {
   return [path, { html, ids, route: routeForFile(path) }]
 }))
 const failures: string[] = []
+for (const [example, filename] of recipeFiles) {
+  const file = join(output, recipeDownload(filename))
+  if (!existsSync(file) || readFileSync(file, 'utf8') !== statefile(example, join(repository, 'apps/documentation'))) {
+    failures.push(`Recipe download missing or out of date: ${filename}`)
+  }
+}
 const nonIndexableRoutes = new Set(['/404', '/_not-found', ...locales.map(locale => localePath('/search', locale))])
 const indexableRecords = [...records.values()].filter(record => !nonIndexableRoutes.has(record.route))
-const sourceModified = new Map(walk(join(repository, 'apps/documentation/content')).filter(path => /\.mdx?$/.test(path)).flatMap(path => {
+const documents = contentPages(join(repository, 'apps/documentation/content'))
+const sourceModified = new Map(documents.flatMap(({ path, route }) => {
   const source = readFileSync(path, 'utf8').match(/^---\r?\n(.*?)\r?\n---\r?\n/s)?.[1] || ''
   const timestamp = source.match(/^timestamp:\s*(\d+)\s*$/m)?.[1]
   if (!timestamp) return []
-  const route = ('/' + relative(join(repository, 'apps/documentation/content'), path).replace(/\.mdx?$/, '')).replace(/\/index$/, '') || '/'
   return [[route, new Date(Number(timestamp)).toISOString()]]
 }))
 const resolveExport = (pathname: string) => {
@@ -52,12 +60,25 @@ const resolveExport = (pathname: string) => {
 for (const source of blogRedirects.keys()) {
   if (resolveExport(source)) failures.push(`${source}: duplicate blog content in documentation export`)
 }
-const serviceRoutes = ['/platform/monitoring', '/platform/vpn', '/platform/registry', '/platform/workstations']
-const englishRequiredRoutes = [
-  ...documents.map(page => page.route), '/', '/search', '/platform', ...serviceRoutes, '/guides/nitka',
-  ...Array.from({ length: 7 }, (_, index) => `/references/nanocl/daemon/v0.${12 + index}`)
-]
-const requiredRoutes = [...new Set(locales.flatMap(locale => englishRequiredRoutes.map(route => localePath(route, locale))))]
+const platformScreenshots = {
+  '/platform': ['overview'],
+  '/platform/organizations': ['overview', 'invite'],
+  '/platform/monitoring': ['register', 'machines'],
+  '/platform/monitoring-agent': ['agent-native', 'agent-docker'],
+  '/platform/alerts': ['rules', 'incidents', 'notifications'],
+  '/platform/domains': ['edge'],
+  '/platform/vpn': ['vpn'],
+  '/platform/registry': ['credentials', 'manifest'],
+  '/platform/workstations': ['workstations'],
+  '/platform/troubleshooting': ['agent-offline', 'telemetry-unavailable']
+}
+const serviceRoutes = Object.keys(platformScreenshots).filter(path => path !== '/platform')
+const recipeRoutes = ['postgresql', 'redis', 'nodejs', 'frontend-backend'].map(name => '/open-source/nanocl/recipes/' + name)
+const requiredRoutes = new Set(documents.map(page => page.route))
+for (const locale of locales) {
+  requiredRoutes.add(localePath('/search', locale))
+  for (const version of daemonVersions) requiredRoutes.add(localePath(apiRoute(version), locale))
+}
 for (const route of requiredRoutes) if (!resolveExport(route)) failures.push(`Missing exported route: ${route}`)
 
 let checkedLinks = 0
@@ -102,8 +123,7 @@ type DaemonSpec = {
   paths: Record<string, Record<string, { operationId: string }>>
   components: { schemas: Record<string, { properties?: Record<string, unknown> }> }
 }
-const daemonSpecs = new Map<string, DaemonSpec>(Array.from({ length: 7 }, (_, index) => {
-  const version = `0.${12 + index}`
+const daemonSpecs = new Map<string, DaemonSpec>(daemonVersions.map(version => {
   return [version, parseYaml(readFileSync(join(repository, 'apps/documentation/public/specs/nanocld', `${version}.yaml`), 'utf8'))]
 }))
 const renderedReference = (record: { html: string }) => record.html.replace(/<(script|style)\b[^>]*>.*?<\/\1>/gs, '')
@@ -123,7 +143,7 @@ let checkedRedocOperations = 0
 let checkedSchemaLinks = 0
 let checkedRedocSchemas = 0
 for (const locale of locales) for (const [version, spec] of daemonSpecs) {
-  const route = localePath(`/references/nanocl/daemon/v${version}`, locale)
+  const route = localePath(apiRoute(version), locale)
   const record = records.get(resolveExport(route) ?? '')
   if (!record) continue
   const expected = new Set(Object.values(spec.paths).flatMap(path => Object.entries(path)
@@ -148,13 +168,13 @@ for (const locale of locales) for (const [version, spec] of daemonSpecs) {
   if (!hasApiSearch) failures.push(`${route}: missing localized API search`)
 }
 const inlineSchemas = [
-  ['/references/nanocl/statefile', 'Statefile'],
-  ['/references/nanocl/objects/cargo', 'CargoSpec'],
-  ['/references/nanocl/objects/job', 'JobPartial'],
-  ['/references/nanocl/objects/resource', 'ResourceProxyRule'],
-  ['/references/nanocl/objects/resource', 'ResourceDnsRule'],
-  ['/references/nanocl/objects/secret', 'ProxySslConfig'],
-  ['/references/nanocl/objects/virtual-machine', 'VmSpecPartial']
+  ['/open-source/nanocl/references/statefile', 'Statefile'],
+  ['/open-source/nanocl/references/objects/cargo', 'CargoSpec'],
+  ['/open-source/nanocl/references/objects/job', 'JobPartial'],
+  ['/open-source/nanocl/references/objects/resource', 'ResourceProxyRule'],
+  ['/open-source/nanocl/references/objects/resource', 'ResourceDnsRule'],
+  ['/open-source/nanocl/references/objects/secret', 'ProxySslConfig'],
+  ['/open-source/nanocl/references/objects/virtual-machine', 'VmSpecPartial']
 ]
 for (const locale of locales) for (const [originalRoute, name] of inlineSchemas) {
   const route = localePath(originalRoute, locale)
@@ -167,7 +187,7 @@ for (const locale of locales) for (const [originalRoute, name] of inlineSchemas)
   if (!wrapper || wrapper['data-redoc-example'] !== 'false') failures.push(`${route}: missing original embedded Redoc schema ${name} with examples disabled`)
   if (!hasRedocStyles(record.html)) failures.push(`${route}: missing server-rendered Redoc schema styles`)
   const text = stripTags(visible)
-  for (const property of Object.keys(daemonSpecs.get('0.18')!.components.schemas[name].properties || {})) {
+  for (const property of Object.keys(daemonSpecs.get(nanoclMajorVersion)!.components.schemas[name].properties || {})) {
     if (!text.includes(property)) failures.push(`${route}: ${name}.${property} missing from exported schema reference`)
   }
 }
@@ -252,7 +272,15 @@ for (const { html, route } of records.values()) {
   // article columns and full-width home sections to share the same margins.
   const layout = originalRoute === '/' ? 'home' : 'article'
   if (!visible.includes(`data-docs-layout="${layout}"`)) failures.push(`${route}: missing ${layout} layout`)
-  if (originalRoute === '/references/summary' && !/<div class="docs-table">\s*<table\b/.test(visible)) {
+  const scope = searchScope(originalRoute)
+  if (scope) {
+    const filter = attributes(visible.match(/<span\b[^>]*data-pagefind-filter=[^>]+>/)?.[0] || '')
+    if (filter['data-product'] !== scope.product || filter['data-edition'] !== scope.edition ||
+        filter['data-pagefind-filter'] !== 'product[data-product],edition[data-edition]') {
+      failures.push(`${route}: missing product or version search filter`)
+    }
+  }
+  if (originalRoute.endsWith('/references') && !/<div class="docs-table">\s*<table\b/.test(visible)) {
     failures.push(`${route}: missing scroll container for the references table`)
   }
   for (const key of ['robots', 'googlebot']) if (metaValues(key).some(value => /(?:^|[\s,])(?:noindex|nofollow|none)(?:$|[\s,])/.test(value.toLowerCase()))) failures.push(`${route}: indexable page has restrictive ${key} metadata`)
@@ -385,42 +413,81 @@ else {
   }
 }
 
-for (const locale of locales) for (const original of documents) {
-  const route = localePath(original.route, locale)
-  const path = resolveExport(route)
-  const html = path && records.get(path)?.html
-  if (!html) continue
-  const headings = [...html.matchAll(/<h1\b[^>]*>(.*?)<\/h1>/gs)]
-  // Generated man pages already contain several H1 sections; keep those during migration.
-  const originalPath = join(repository, original.target)
-  const sourcePath = locale === 'en' ? originalPath : join(repository, 'apps/documentation/content', locale, relative(join(repository, 'apps/documentation/content'), originalPath))
-  const rawArticleSource = readFileSync(sourcePath, 'utf8')
-  const articleSource = rawArticleSource.replace(/^---\n.*?\n---\n/s, '').replace(/^```[^\n]*\n.*?^```[^\n]*$/gms, '')
-  const bodyH1s = [...articleSource.matchAll(/^#\s+.+$/gm)].length
-  const allowedH1s = Math.max(1, bodyH1s)
-  if (!headings.length || headings.length > allowedH1s) failures.push(`${route}: expected 1–${allowedH1s} original/article H1 headings, found ${headings.length}`)
-  const title = stripTags(html.match(/<title>(.*?)<\/title>/s)?.[1] || '')
-  if (!title || /^(?:undefined|null|Next Hat Documentation)(?: —|$)/.test(title)) failures.push(`${route}: missing page-specific title`)
-  const canonical = [...html.matchAll(/<link\b[^>]*>/g)].map(match => attributes(match[0])).find(attrs => attrs.rel === 'canonical')?.href
-  if (canonical !== origin + route) failures.push(`${route}: incorrect canonical URL ${canonical || '(missing)'}`)
-  const timestamp = rawArticleSource.match(/^timestamp:\s*(\d+)$/m)?.[1]
-  const originalTimestamp = readFileSync(originalPath, 'utf8').match(/^timestamp:\s*(\d+)$/m)?.[1]
-  if (!timestamp || timestamp !== originalTimestamp) failures.push(`${route}: missing original modification timestamp`)
-  else if (!html.includes(new Date(Number(timestamp)).toISOString())) failures.push(`${route}: original last-modified time missing from export`)
+for (const { route, path } of documents) {
+  const record = records.get(resolveExport(route) ?? '')
+  if (!record) continue
+  const source = readFileSync(path, 'utf8').replace(/^---\n.*?\n---\n/s, '').replace(/^```[^\n]*\n.*?^```[^\n]*$/gms, '')
+  // Generated command pages can contain more than one top-level section.
+  const allowed = Math.max(1, [...source.matchAll(/^#\s+.+$/gm)].length)
+  const article = renderedReference(record)
+  const headings = [...article.matchAll(/<h1\b/g)].length
+  if (!headings || headings > allowed) failures.push(`${route}: expected 1–${allowed} H1 headings, found ${headings}`)
+  // Copy page uses the rendered code, including the language retained after highlighting.
+  const examples = [...source.matchAll(/<StatefileBlock\b/g)].length
+  if (examples) {
+    const yaml = [...article.matchAll(/<pre\b[^>]*data-md-language="yaml"[^>]*>(.*?)<\/pre>/gs)]
+    const links = [...article.matchAll(/<a\b[^>]*>/g)].map(match => attributes(match[0]))
+    for (const [, example] of source.matchAll(/<StatefileBlock\b[^>]*example="([^"]+)"/g)) {
+      const name = recipeFiles.get(example)
+      if (name && !links.some(link => link.download === name && link.href === recipeDownload(name))) {
+        failures.push(`${route}: missing download for ${example}`)
+      }
+      const expected = statefile(example, join(repository, 'apps/documentation')).trimEnd()
+      if (!yaml.some(block => decodeEntities(block[1].replace(/<[^>]+>/g, '')).trimEnd() === expected)) {
+        failures.push(`${route}: displayed YAML differs from the source for ${example}`)
+      }
+    }
+    if (yaml.length < examples || yaml.some(block => /\$(NANOCL|NCPROXY|NCDNS)_VERSION/.test(stripTags(block[1])))) {
+      failures.push(`${route}: missing or unresolved Statefile code block`)
+    }
+  }
+  if (route.endsWith('/open-source/nanocl/installation/linux') && !/<pre\b[^>]*data-md-language="(?:sh|bash)"/.test(article)) {
+    failures.push(`${route}: missing shell commands for the installer`)
+  }
+  const modified = sourceModified.get(route)
+  if (modified && !record.html.includes(modified)) failures.push(`${route}: missing source modification time in export`)
 }
 
 for (const locale of locales) {
   const home = records.get(resolveExport(localePath('/', locale)) ?? '')
   if (!home?.html.includes('href="https://next-hat.com/blog"')) failures.push(`${locale}: missing Platform blog link`)
+  // A Markdown link would make Next.js prefetch the static YAML as an application route.
+  const apiGuide = records.get(resolveExport(localePath('/open-source/nanocl/references/api', locale)) ?? '')
+  if (apiGuide) {
+    const links = [...renderedReference(apiGuide).matchAll(/<a\b[^>]+>/g)].map(match => attributes(match[0]))
+    if (!links.some(link => link.href === `/specs/nanocld/${nanoclMajorVersion}.yaml` && Object.hasOwn(link, 'download'))) {
+      failures.push(`${locale}: missing OpenAPI file download in the daemon guide`)
+    }
+  }
+  for (const [path, names] of Object.entries({ ...platformScreenshots, '/guides/private-deployment': ['manifest'] })) {
+    const route = localePath(path, locale)
+    const page = records.get(resolveExport(route) ?? '')
+    if (!page) continue
+    const images = [...renderedReference(page).matchAll(/<img\b[^>]*>/g)].map(match => attributes(match[0]))
+    for (const name of names) {
+      // Nextra imports local Markdown images as content-hashed Next.js assets.
+      const source = new RegExp(`/${name}(?:\\.[a-f0-9]+)?\\.png$`)
+      if (!images.some(image => source.test(image.src) && image.alt?.trim())) {
+        failures.push(`${route}: missing ${name}.png or alternative text`)
+      }
+    }
+  }
   // Inspect the article itself. A link in the navigation drawer can otherwise
   // mask a missing service or an English-only link on a localized landing page.
-  for (const path of ['/', '/platform', '/guides/summary']) {
+  const entryLinks: Record<string, string[]> = {
+    '/': [...serviceRoutes, '/platform', '/open-source', '/open-source/nanocl', '/open-source/nanocl/recipes', '/guides/private-deployment', '/open-source/nitka'],
+    '/platform': serviceRoutes,
+    '/open-source': ['/open-source/nanocl', '/open-source/nitka', '/open-source/nanocl/recipes'],
+    '/open-source/nanocl': ['/open-source/nanocl/installation', '/open-source/nanocl/migrate', '/open-source/nanocl/recipes', '/open-source/nanocl/get-started/statefile'],
+    '/open-source/nanocl/recipes': recipeRoutes,
+    '/guides': [...serviceRoutes, '/platform', '/open-source/nanocl', '/open-source/nanocl/recipes', '/open-source/nitka', '/guides/server-access', '/guides/localhost-to-vps', '/guides/private-deployment']
+  }
+  for (const [path, expected] of Object.entries(entryLinks)) {
     const route = localePath(path, locale)
     const record = records.get(resolveExport(route) ?? '')
     if (!record) continue
     const main = renderedReference(record).match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] || ''
     const links = new Set([...main.matchAll(/<a\b[^>]+>/g)].map(match => attributes(match[0]).href?.split('#')[0]))
-    const expected = path === '/platform' ? serviceRoutes : [...serviceRoutes, '/platform', '/guides/nanocl/overview', '/guides/nitka']
     for (const destination of expected) {
       const href = localePath(destination, locale)
       if (!links.has(href)) failures.push(`${route}: missing localized link to ${href}`)
@@ -448,5 +515,5 @@ if (failures.length) {
   }
   process.exitCode = 1
 } else {
-  console.log(`Verified ${htmlFiles.length} exported HTML pages across ${locales.length} languages, ${documents.length * locales.length} preserved document routes, ${checkedRedocOperations} Redoc operations, ${checkedSchemaLinks} schema anchors, ${checkedRedocSchemas} embedded schema references, ${indexableRecords.length} SEO metadata sets with language alternates, ${checkedCards.size} PNG social cards, ${checkedStructuredPages} localized page schemas, ${checkedSitemapUrls} canonical sitemap URLs with language alternates, localized crawl/noindex rules, ${checkedLinks} local links/assets, ${checkedFragments} fragment targets, Platform feeds and ${blogRedirects.size} retired blog URLs.`)
+  console.log(`Verified ${htmlFiles.length} exported HTML pages across ${locales.length} languages, ${documents.length} content routes, ${checkedRedocOperations} Redoc operations, ${checkedSchemaLinks} schema anchors, ${checkedRedocSchemas} embedded schema references, ${indexableRecords.length} SEO metadata sets with language alternates, ${checkedCards.size} PNG social cards, ${checkedStructuredPages} localized page schemas, ${checkedSitemapUrls} canonical sitemap URLs with language alternates, localized crawl/noindex rules, ${checkedLinks} local links/assets, ${checkedFragments} fragment targets, Platform feeds and ${blogRedirects.size} retired blog URLs.`)
 }

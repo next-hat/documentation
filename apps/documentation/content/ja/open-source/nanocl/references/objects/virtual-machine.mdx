@@ -1,0 +1,17 @@
+---
+title: "仮想マシン"
+description: "Nanocl 0.19 の VM で起動ディスク、QEMU の上限、cloud-init、コンソールを設定します。"
+timestamp: 1798728749000
+---
+
+# 仮想マシン
+
+import ApiSchema from '@/components/api_schema'
+
+- 専用の書き込み可能なイメージで [VM を起動](/ja/open-source/nanocl/configuration/virtual-machine)します。ゲストはローカルの Docker IPv4 ブリッジで DHCP を使います。ディスクや MAC アドレスの変更には新しい VM が必要です。
+- [稼働中に拡張](/ja/open-source/nanocl/operations/vm-resize)するには起動前に `HostConfig.MaxCpu` と `HostConfig.MaxMemory` を設定します。設定を戻してもディスクの内容は戻りません。
+- `CloudInitUserData` は自動生成の設定を置き換え、履歴に残ります。UTF-8 で 64 KiB が上限です。ゲスト側の cloud-init が必要なモジュールに対応するか確認します。
+
+## VmSpecPartial [#schema]
+
+<ApiSchema locale="ja" example={false} pointer="#/components/schemas/VmSpecPartial" />

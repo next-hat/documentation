@@ -1,0 +1,32 @@
+---
+title: "Edge, VPN and Registry"
+description: "Match the public hostname to the Edge route, select WireGuard destinations and identify an image by digest."
+timestamp: 1798741864000
+---
+
+# Edge, VPN and Registry
+
+Match the public hostname to the Edge route, select WireGuard destinations and identify an image by digest.
+
+## Edge [#edge]
+
+| Console | Meaning |
+| --- | --- |
+| TXT | Proves control of the parent domain. Keep the verification record for future checks. |
+| Hostname | Public name used by clients, e.g. `app.example.com`. |
+| Origin host or IP | Separate, publicly reachable backend. Resolving back to the Edge route creates a loop. |
+| TLS passthrough | The origin on port 443 presents the certificate for the public hostname. |
+| Traffic DNS | Records supplied by the Console to direct clients to [Edge](/platform/domains#verify). |
+
+## WireGuard [#vpn]
+
+`Tunnel CIDR` allocates peer addresses. `Destination CIDRs` selects the subnets to reach. For example, `10.20.0.0/16` includes `10.20.8.12`. With `AllowedIPs = 0.0.0.0/0` the [gateway](/platform/vpn#routes) handles all IPv4 traffic.
+
+## Registry [#registry]
+
+```text
+cr.next-hat.com/<namespace>/<repository>:<tag>
+cr.next-hat.com/<namespace>/<repository>@sha256:<digest>
+```
+
+A tag can move to another image. To reproduce a deployment, copy the full [manifest digest](/platform/registry#verify), including `sha256:`, after `@`.

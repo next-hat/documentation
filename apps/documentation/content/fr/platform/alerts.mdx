@@ -1,0 +1,34 @@
+---
+title: "Alertes et incidents"
+description: "Créez une règle pour une machine, interprétez l’état d’un incident et vérifiez les destinataires des e-mails."
+keywords: [Monitoring, CPU, alertes, incidents, seuils, rétablissement, notifications par e-mail]
+timestamp: 1798730617000
+---
+
+# Traiter une alerte CPU
+
+Choisissez un [hôte supervisé](/fr/platform/monitoring) qui transmet sa charge CPU. Dans **Monitoring**, vérifiez la date de la dernière mesure avant de choisir un seuil.
+
+## Définir une durée et un seuil de retour à la normale [#rule]
+
+1. Ouvrez **Alert rules → Create rule**. Nommez la règle `Database CPU saturation` et choisissez **High CPU utilization**.
+2. Ciblez une machine, ici **Paris host**. Dans cet exemple, la charge doit dépasser 90 % pendant cinq minutes. Fixez le retour à la normale à 80 % ou moins pour qu’une mesure à 89 % ne clôture pas l’incident.
+3. Choisissez la gravité, activez la règle et enregistrez-la. Vérifiez la cible et la colonne **State** dans la liste.
+
+![La règle CPU est active sur Paris host, sans destinataire pour les e-mails.](/img/platform/rules.png)
+
+## Lire un incident en cours [#incidents]
+
+Dans **Incidents → Active**, choisissez la machine et la règle, puis **Apply filters**. **Condition firing** indique que la condition est toujours remplie. **Unknown** indique que son état est indéterminé. Vérifiez le dernier signe de vie de l’agent et les mesures avant de conclure à un rétablissement. Consultez **Closed history** pour retrouver les incidents clos.
+
+![Incident CPU ouvert à l’état indéterminé et alerte disque dont la condition persiste.](/img/platform/incidents.png)
+
+## Vérifier l’envoi des e-mails [#email]
+
+Ouvrez **Email notifications**. Sélectionnez **Enable email delivery**, puis **Send test email**. Le test est envoyé à l’adresse vérifiée de votre compte. Seuls les futurs incidents sont concernés par l’activation.
+
+![L’envoi est désactivé pour l’espace de travail et le bouton de test est grisé.](/img/platform/notifications.png)
+
+Revenez dans **Alert rules**. Modifiez la règle pour choisir les destinataires et décider si vous souhaitez prévenir du rétablissement. Si la colonne affiche **No recipients**, cette étape reste nécessaire même après réception du test.
+
+[États de l’agent et des alertes](/fr/platform/references/monitoring)

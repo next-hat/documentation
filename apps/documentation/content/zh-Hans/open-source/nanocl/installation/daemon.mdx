@@ -1,0 +1,63 @@
+---
+title: "安装并验证守护进程"
+description: "在新的 Linux 主机上安装本地组件，选择 Docker 套接字并检查当前 Nanocl 上下文。"
+timestamp: 1798745411000
+---
+
+# 安装并验证守护进程
+
+[安装 CLI](/zh-Hans/open-source/nanocl/installation/linux) 后在**新 Linux 主机**上执行以下步骤。连接远程守护进程时请选择[上下文](/zh-Hans/open-source/nanocl/configuration/contexts)。如已有旧集群，请先阅读[迁移指南](/zh-Hans/open-source/nanocl/migrate)。
+
+## 检查 Docker 服务端 API [#docker-api]
+
+Nanocl 0.19.0 安装程序使用 Docker API 1.53。在运行 Nanocl 的 Linux 主机上，检查**服务端**支持的最高 API 版本。
+
+```sh
+docker version --format '{{.Server.APIVersion}}'
+```
+
+结果应为 `1.53` 或更高版本（[Docker Engine 29.2 或更高版本](https://docs.docker.com/reference/api/engine/)）。若版本较低或命令执行失败，请先[检查 Docker 连接地址和版本](/zh-Hans/open-source/nanocl/troubleshooting#docker-api)。
+
+## 准备本地套接字用户组 [#group]
+
+确认 CLI 版本为 0.19 且 Docker 有响应。安装程序要求 Unix 组已存在，默认为 `nanocl`。组成员可以管理此守护进程上的工作负载，请仅添加获授权的运维人员。
+
+```sh
+nanocl --version
+docker version
+getent group nanocl || sudo groupadd nanocl
+sudo usermod -aG nanocl "$USER"
+newgrp nanocl
+```
+
+## 安装组件 [#install]
+
+在空目录中下载与稳定版 CLI 0.19.0 对应的模板。校验摘要并检查镜像、挂载和 Docker 套接字。安装命令会立即启动组件。
+
+```sh
+curl -fL https://raw.githubusercontent.com/next-hat/nanocl/9c4ecedb05317ff3801fbcb51554658a9d120d86/installer.yml -o installer.yml &&
+echo "45a16e324fa0265dce5ce4604fceaadbb3421682f6bc421601abb2ed0cf4e917  installer.yml" | sha256sum -c -
+```
+
+```sh
+cat installer.yml
+```
+
+```sh
+nanocl install --template ./installer.yml
+```
+
+CLI 会检测 Docker 端点。若需其他套接字或已有自定义组，可按主机情况在同一[安装命令](/zh-Hans/open-source/nanocl/references/cli/nanocl-install)上添加 `--docker-host unix:///var/run/docker.sock` 或 `--group GROUP`。
+
+## 检查所选守护进程 [#verify]
+
+```sh
+nanocl context list
+nanocl version
+nanocl ps
+nanocl metric list --wide --limit 5
+```
+
+首次安装后，请等待目标节点上报新的 `nanocl.io/metrs` 指标。若列表持续为空，请[检查节点资源](/zh-Hans/open-source/nanocl/troubleshooting/cargo#placement)。
+
+检查活动端点（Linux 通常为 `unix:///run/nanocl/nanocl.sock`）和两端版本。若只有 `nanocl --version` 可用，请检查上下文、套接字访问权限和安装输出。新主机的进程列表可能为空。[运行第一个 Cargo](/zh-Hans/open-source/nanocl/get-started/run-a-cargo)。

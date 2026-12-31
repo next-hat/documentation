@@ -1,0 +1,49 @@
+---
+title: "Déployer un serveur web avec un Statefile"
+description: "Prévisualisez, déployez, vérifiez et retirez ensemble un Cargo Nginx et sa règle de proxy locale."
+timestamp: 1798747218000
+---
+
+# Déployer un serveur web avec un Statefile
+
+import StatefileBlock from '@/components/statefile_block'
+
+## Décrire les deux objets [#objects]
+
+Sur un hôte Linux de test équipé de [Nanocl et ncproxy](/fr/open-source/nanocl/installation/daemon), enregistrez ce contenu dans `Statefile.yml` dans un répertoire vide. Cet exercice peut se faire indépendamment des précédents.
+
+<StatefileBlock example="get-started/deployment" locale="fr" />
+
+Avec `Kind: ncproxy.io/rule`, Nanocl utilise la [version enregistrée du proxy](/fr/open-source/nanocl/references/objects/resource#proxy-rule). L’installation standard de Nanocl 0.19 enregistre `v0.16`.
+
+## Examiner le plan [#preview]
+
+```sh
+nanocl context list
+nanocl state diff -s Statefile.yml --summary
+```
+
+Le plan doit prévoir deux créations. S’il annonce une mise à jour, arrêtez-vous et identifiez le propriétaire de l’objet. Un Statefile peut modifier les ressources existantes du contexte sélectionné.
+
+## Appliquer et vérifier [#deploy]
+
+```sh
+nanocl state apply -s Statefile.yml
+nanocl state status -s Statefile.yml
+curl --noproxy '*' -fsS --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+nanocl state diff -s Statefile.yml --summary
+```
+
+Confirmez l’application. Vérifiez que la réplique est en cours d’exécution et que la page Nginx répond depuis l’hôte du proxy. La dernière commande doit indiquer `No changes.` La comparaison porte sur la configuration. Contrôlez séparément [l’état réel](/fr/open-source/nanocl/operations/statefiles).
+
+Si la règle échoue avec le code `502`, [vérifiez le contrôleur](/fr/open-source/nanocl/troubleshooting/proxy#controller). Si `curl` échoue, [suivez la requête HTTP](/fr/open-source/nanocl/troubleshooting/proxy#request).
+
+## Nettoyer [#cleanup]
+
+Gardez le fichier pour le [guide des limites](/fr/open-source/nanocl/operations/resize). Une fois terminé, relisez la liste des cibles avant de confirmer la suppression.
+
+```sh
+nanocl state remove -s Statefile.yml
+```
+
+[Dépanner Nanocl](/fr/open-source/nanocl/troubleshooting)

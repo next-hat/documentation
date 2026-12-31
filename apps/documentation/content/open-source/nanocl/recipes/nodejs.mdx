@@ -1,0 +1,55 @@
+---
+title: "Run a Node.js HTTP service"
+description: "Start a small Node.js API without a Dockerfile, publish it on localhost and verify its health probe."
+timestamp: 1798744990000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# Run a Node.js HTTP service
+
+The service returns JSON at `/api` and answers the health check at `/health`. Only processes on the Linux host can reach the published port.
+
+## Choose the listening addresses [#service]
+
+Use a [Linux test host](/open-source/nanocl/recipes#before) where port `18081` is free. Save `nodejs.yml`. [Node.js](https://nodejs.org/docs/latest-v24.x/api/http.html) listens on `0.0.0.0:3000` inside the container so Docker can forward requests. The Cargo publishes only to `127.0.0.1:18081` on the host.
+
+<StatefileBlock example="recipes/nodejs" locale="en" />
+
+## Preview and apply [#deploy]
+
+```sh
+nanocl context list
+nanocl state diff -s nodejs.yml --summary
+```
+
+Expect one new Cargo. If the context or plan differs, stop and [check the target](/open-source/nanocl/configuration/contexts) before applying.
+
+```sh
+nanocl state apply -s nodejs.yml
+nanocl state status -s nodejs.yml
+```
+
+## Check the result [#verify]
+
+Wait for a healthy replica in `nanocl state status` before sending requests. If the probe fails, [inspect the container logs](/open-source/nanocl/troubleshooting/cargo#first).
+
+```sh
+curl -fsS http://127.0.0.1:18081/health
+curl -fsS http://127.0.0.1:18081/api
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:18081/missing
+```
+
+Expect `ok`, `{"version":"v1"}` and `404`. Change `v1` to `v2` in `nodejs.yml`. Repeat the preview and apply commands. This time expect one update. Check that `/api` returns `v2` after the replica becomes healthy.
+
+If the health check passes but curl fails, run curl on the daemon host and check the host port. A [fixed host port](/open-source/nanocl/configuration/cargo-networking) can briefly interrupt traffic during replacement.
+
+## Clean up [#cleanup]
+
+```sh
+nanocl state remove -s nodejs.yml
+```
+
+Next, [put Nginx in front of the API](/open-source/nanocl/recipes/frontend-backend).
+
+[A Cargo fails to start](/open-source/nanocl/troubleshooting/cargo)

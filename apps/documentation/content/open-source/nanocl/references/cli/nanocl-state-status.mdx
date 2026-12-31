@@ -1,0 +1,38 @@
+---
+title: "nanocl state status"
+description: "Show running processes, health and recent failures for a Statefile."
+timestamp: 1798729204000
+---
+
+# nanocl state status
+
+Show running processes, health and recent failures for a Statefile.
+
+## Usage [#usage]
+
+```text
+nanocl state status [OPTIONS] [-- <ARGS>...]
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `[ARGS]...` | Statefile arguments after `--` |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-s, --source <SOURCE>` | Statefile path or URL |
+| `--watch` | Refresh every two seconds until Ctrl+C |
+| `--wide` | Include full columns and exact failure times |
+| `-h, --help` | Print help |
+
+## Example [#example]
+
+```sh
+nanocl state status -s Statefile.yml --watch
+```
+
+[Inspect a Statefile deployment](/open-source/nanocl/operations/statefiles) · [`nanocl state`](/open-source/nanocl/references/cli/nanocl-state) · [Command index](/open-source/nanocl/references/cli/commands)

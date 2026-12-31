@@ -1,0 +1,44 @@
+---
+title: "nanocl job resize"
+description: "Change step limits without replacing the Job."
+timestamp: 1798729204000
+---
+
+# nanocl job resize
+
+Change step limits without replacing the Job.
+
+## Usage [#usage]
+
+```text
+nanocl job resize [OPTIONS] <--cpu <CPU>|--memory <MEMORY>|--cpu-shares <CPU_SHARES>|--cpuset-cpus <CPUSET_CPUS>|--pids-limit <PIDS_LIMIT>|--memory-swap <MEMORY_SWAP>> <KEY>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<KEY>` | Job name |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `--cpu <CPU>` | CPU quota in cores, minimum `0.01` |
+| `--memory <MEMORY>` | RAM in MiB, minimum 6. Reducing the limit can kill processes |
+| `--cpu-shares <CPU_SHARES>` | Relative CPU weight, 2–262144 |
+| `--cpuset-cpus <CPUSET_CPUS>` | Allowed CPUs, for example `0,2-3` |
+| `--pids-limit <PIDS_LIMIT>` | Maximum tasks, `-1` for unlimited |
+| `--memory-swap <MEMORY_SWAP>` | RAM plus swap in MiB. Switch to unlimited (`-1`) before starting |
+| `--step <STEP>` | Step index from zero, required for multiple steps |
+| `-h, --help` | Print help |
+
+> The first step is `0`. A completed step is not rerun.
+
+## Example [#example]
+
+```sh
+nanocl job resize docs-check --step 0 --cpu-shares 512 --pids-limit 64
+```
+
+[Change container limits in place](/open-source/nanocl/operations/resize) · [`nanocl job`](/open-source/nanocl/references/cli/nanocl-job) · [Command index](/open-source/nanocl/references/cli/commands)

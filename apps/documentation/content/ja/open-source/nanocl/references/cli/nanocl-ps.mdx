@@ -1,0 +1,40 @@
+---
+title: "nanocl ps"
+description: "プロセス一覧を表示する。"
+timestamp: 1798745556000
+---
+
+# nanocl ps
+
+プロセス一覧を表示する。
+
+## 書式 [#usage]
+
+```text
+nanocl ps [OPTIONS]
+```
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `-q, --quiet` | キーのみ表示 |
+| `--wide` | 全列と正確な時刻を表示 |
+| `-l, --limit <LIMIT>` | 最大件数。既定は 100 |
+| `-o, --offset <OFFSET>` | 読み飛ばす件数 |
+| `--filters <FILTERS>` | 0.19 では使用不可。コマンド固有の絞り込みを使用 |
+| `-n, --namespace <NAMESPACE>` | 名前空間で絞り込み |
+| `-k, --kind <KIND>` | オブジェクトの種類で絞り込み |
+| `-a, --all` | 停止済みのプロセスも表示 |
+| `-h, --help` | ヘルプを表示 |
+
+## 例 [#example]
+
+```sh
+nanocl ps --namespace global --kind cargo --wide
+nanocl ps --namespace global --kind cargo --quiet
+```
+
+対象のコンテナは `NAME` 欄で指定します。完全なプロセス ID を取得するには `--quiet` を追加します。以前のデプロイで記録した名前を使う場合は、先に `STATUS` を確認してください。
+
+[プロセスの操作](/ja/open-source/nanocl/configuration/process-operations) · [`nanocl`](/ja/open-source/nanocl/references/cli/nanocl) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

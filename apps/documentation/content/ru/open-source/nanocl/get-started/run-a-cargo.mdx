@@ -1,0 +1,50 @@
+---
+title: "Первый запуск Cargo"
+description: "Запустите Nginx на тестовом узле, найдите Cargo и проверьте его процесс."
+timestamp: 1798744990000
+---
+
+# Первый запуск Cargo
+
+## Проверка целевого узла [#target]
+
+Используйте тестовый узел с [установленным Nanocl](/ru/open-source/nanocl/installation). Перед созданием ресурсов проверьте контекст и обе версии.
+
+```sh
+nanocl --version
+nanocl context list
+nanocl version
+nanocl cargo list
+nanocl metric list --wide --limit 5
+```
+
+После новой установки дождитесь свежей метрики `nanocl.io/metrs` от нужного узла. Если список остаётся пустым, [проверьте ресурсы узла](/ru/open-source/nanocl/troubleshooting/cargo#placement).
+
+`--version` проверяет локальную CLI. `nanocl version` также обращается к демону. При ошибке [проверьте установку и сокет](/ru/open-source/nanocl/installation/daemon). Используйте 0.19 с обеих сторон. Если `global.docs-web` уже есть, замените имя во всех примерах.
+
+## Запуск Nginx [#start]
+
+```sh
+nanocl cargo run docs-web nginx:alpine
+nanocl cargo inspect global.docs-web
+nanocl ps --namespace global --kind cargo
+```
+
+**Cargo** описывает приложение. Ключ состоит из пространства имён (по умолчанию `global`) и имени (`docs-web`). Здесь одна реплика запускает один контейнер приложения. В выводе `nanocl ps` найдите строку `nginx:alpine` со значением `running` в столбце `STATUS`. Скопируйте полное значение `NAME`.
+
+## Проверка внутри контейнера [#test]
+
+Подставьте это значение вместо `PROCESS`. Nginx должен вернуть страницу приветствия. Запрос остаётся внутри реплики, поэтому не требует публикации порта или постоянного IP.
+
+```sh
+nanocl exec PROCESS -- wget -qO- http://127.0.0.1/
+```
+
+Чтобы продолжить, [обновите Cargo](/ru/open-source/nanocl/get-started/update-a-cargo). Если вы закончили, остановите и удалите тестовый Cargo.
+
+```sh
+nanocl cargo stop global.docs-web &&
+  nanocl cargo remove global.docs-web
+```
+
+[Cargo не запускается](/ru/open-source/nanocl/troubleshooting/cargo)

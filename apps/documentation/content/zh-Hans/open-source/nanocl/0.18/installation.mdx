@@ -1,0 +1,62 @@
+---
+title: "安装 Nanocl 0.18.1"
+description: "为 CLI 指定确切版本。将二进制文件放在独立目录中，以便保留适用于其他环境的客户端。"
+timestamp: 1798747653000
+---
+
+# 安装 Nanocl 0.18.1
+
+为 CLI 指定确切版本。将二进制文件放在独立目录中，以便保留适用于其他环境的客户端。
+
+[nanocl-0.18.1](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.18.1)
+
+## Linux CLI · amd64 [#linux]
+
+在 Linux amd64 的空目录中下载对应的发行包，确认来源后再解压。
+
+```sh
+curl -fLO https://github.com/next-hat/nanocl/releases/download/nanocl-0.18.1/nanocl_0.18.1_linux_amd64.tar.gz &&
+echo "2803d571c132817e17af05ce6b9922d7a7cbc4ae0f09b652ff9705f40526166e  nanocl_0.18.1_linux_amd64.tar.gz" | sha256sum -c -
+```
+
+```sh
+tar -xzf nanocl_0.18.1_linux_amd64.tar.gz
+export PATH="$PWD/bin:$PATH"
+nanocl --version
+```
+
+## 新主机上的守护进程 [#daemon]
+
+在已安装 Docker Engine 的全新 Linux 测试主机上检查套接字用户组和 0.18.1 安装模板。仅允许获授权的运维人员加入该组。已有守护进程时跳过本节。
+
+```sh
+docker version
+getent group nanocl || sudo groupadd nanocl
+sudo usermod -aG nanocl "$USER"
+newgrp nanocl
+```
+
+在新 shell 中确认 `nanocl --version` 仍然显示 `0.18.1`，然后下载模板。
+
+```sh
+getent group nanocl &&
+curl -fL https://raw.githubusercontent.com/next-hat/nanocl/fb3f8e5324ebe86b69f4635dd19d77929b435887/installer.yml -o installer.yml &&
+echo "5689f6434173f8d6b0094b80d446dcc9307bd4ff1d6131b82886199419acea28  installer.yml" | sha256sum -c -
+```
+
+摘要一致后，请先阅读模板再执行安装。安装会立即启动容器。
+
+```sh
+cat installer.yml
+```
+
+```sh
+nanocl install --template ./installer.yml
+```
+
+```sh
+nanocl context list
+nanocl version
+```
+
+[首次部署](/zh-Hans/open-source/nanocl/0.18/get-started/statefile) · [CLI 0.18.1](/zh-Hans/open-source/nanocl/0.18/references/cli)

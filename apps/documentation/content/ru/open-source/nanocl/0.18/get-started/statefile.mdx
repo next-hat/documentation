@@ -1,0 +1,45 @@
+---
+title: "Запуск Nginx с Nanocl 0.18"
+description: "Запустите Nginx по Statefile v0.18 без публикации порта, проверьте процесс и удалите тестовый Cargo."
+timestamp: 1798742296000
+---
+
+# Запуск Nginx с Nanocl 0.18
+
+На изолированном демоне 0.18 убедитесь, что имя `global.docs-018` свободно. Сохраните файл как `docs-018.yml`.
+
+```sh
+nanocl context list
+nanocl version
+nanocl cargo list --namespace global
+```
+
+```yaml filename="docs-018.yml"
+ApiVersion: v0.18
+Namespace: global
+Cargoes:
+- Name: docs-018
+  Containers:
+  - Name: web
+    Image: nginx:alpine
+```
+
+## Применение и проверка [#deploy]
+
+Проверьте запрос на создание. В списке процессов ожидается один работающий веб-контейнер. Порт хоста не публикуется. Журнал без запросов может быть пустым.
+
+```sh
+nanocl state apply -s docs-018.yml
+nanocl cargo inspect global.docs-018
+nanocl ps
+nanocl state logs -s docs-018.yml -t 20
+```
+
+## Удаление примера [#cleanup]
+
+```sh
+nanocl state remove -s docs-018.yml
+nanocl cargo list --namespace global
+```
+
+[Поля Statefile](/ru/open-source/nanocl/0.18/references/statefile) · [CLI 0.18.1](/ru/open-source/nanocl/0.18/references/cli)

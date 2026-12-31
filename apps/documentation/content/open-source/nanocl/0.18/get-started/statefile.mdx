@@ -1,0 +1,45 @@
+---
+title: "Deploy Nginx with Nanocl 0.18"
+description: "Use a v0.18 Statefile to start Nginx without publishing a host port, inspect the process and remove the test Cargo."
+timestamp: 1798742296000
+---
+
+# Deploy Nginx with Nanocl 0.18
+
+On an isolated 0.18 daemon, verify that `global.docs-018` is unused. Save this file as `docs-018.yml`.
+
+```sh
+nanocl context list
+nanocl version
+nanocl cargo list --namespace global
+```
+
+```yaml filename="docs-018.yml"
+ApiVersion: v0.18
+Namespace: global
+Cargoes:
+- Name: docs-018
+  Containers:
+  - Name: web
+    Image: nginx:alpine
+```
+
+## Apply and inspect [#deploy]
+
+Review the creation prompt. Expect one running web container in the process list. No host port is published. With no requests, the log can be empty.
+
+```sh
+nanocl state apply -s docs-018.yml
+nanocl cargo inspect global.docs-018
+nanocl ps
+nanocl state logs -s docs-018.yml -t 20
+```
+
+## Remove the example [#cleanup]
+
+```sh
+nanocl state remove -s docs-018.yml
+nanocl cargo list --namespace global
+```
+
+[Statefile fields](/open-source/nanocl/0.18/references/statefile) · [CLI 0.18.1](/open-source/nanocl/0.18/references/cli)

@@ -1,0 +1,45 @@
+---
+title: "nanocl vm run"
+description: "Создать и запустить ВМ."
+timestamp: 1798729204000
+---
+
+# nanocl vm run
+
+Создать и запустить ВМ.
+
+## Синтаксис [#usage]
+
+```text
+nanocl vm run [OPTIONS] <NAME> <IMAGE>
+```
+
+## Аргументы [#arguments]
+
+| Аргумент | Описание |
+| --- | --- |
+| `<NAME>` | Имя ВМ |
+| `<IMAGE>` | Абсолютный путь к образу диска на хосте демона |
+
+## Параметры [#options]
+
+| Параметр | Описание |
+| --- | --- |
+| `-n, --namespace <NAMESPACE>` | Пространство имён ВМ, по умолчанию `global` |
+| `--hostname <HOSTNAME>` | Имя хоста гостевой системы |
+| `--cloud-init <CLOUD_INIT>` | Включить cloud-init (`true` по умолчанию или `false`) |
+| `--cloud-init-user-data <FILE>` | Полный файл пользовательских данных cloud-init в UTF-8, до 64 КиБ |
+| `--console <CONSOLE>` | Включить веб-консоль (`false` по умолчанию или `true`) |
+| `--cpu <CPU>` | Начальное число vCPU, по умолчанию 1 |
+| `--mem <MEMORY>` | Начальная память в МиБ, по умолчанию 512 |
+| `--max-cpu <MAX_CPU>` | Предел vCPU при загрузке, по умолчанию начальное число |
+| `--max-memory <MAX_MEMORY>` | Предел памяти при загрузке в МиБ, по умолчанию начальный объём |
+| `--net-iface <NET_IFACE>` | Сетевой интерфейс ВМ |
+| `--user <USER>` | Пользователь гостевой ОС по умолчанию |
+| `--password <PASSWORD>` | Пароль гостевой ОС по умолчанию |
+| `--ssh-key <SSH_KEY>` | Открытый SSH-ключ пользователя |
+| `--kvm` | Включить ускорение KVM |
+| `-a, --attach` | Подключиться к ВМ |
+| `-h, --help` | Показать справку |
+
+[Запуск ВМ Linux](/ru/open-source/nanocl/configuration/virtual-machine) · [`nanocl vm`](/ru/open-source/nanocl/references/cli/nanocl-vm) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands)

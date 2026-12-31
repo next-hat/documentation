@@ -1,0 +1,42 @@
+---
+title: "Recettes de déploiement"
+description: "Choisissez un Statefile Nanocl 0.19 pour une base de données, un cache, une API HTTP ou un couple frontend et backend."
+timestamp: 1798746404000
+---
+
+# Recettes de déploiement
+
+Chaque recette fonctionne séparément sur un hôte Linux de test équipé de [la CLI et du démon 0.19](/fr/open-source/nanocl/installation). Utilisez un répertoire vide par recette.
+
+Les actions **Copier le Statefile** et **Télécharger** reprennent le YAML de l’exemple. Seul PostgreSQL requiert une variable d’environnement, `DOCS_PG_PASSWORD`. Sa valeur reste absente du fichier téléchargé.
+
+## Choisir une recette [#choose]
+
+| Recette | Ce que vous allez vérifier | Port de l’hôte |
+| --- | --- | --- |
+| [PostgreSQL](/fr/open-source/nanocl/recipes/postgresql) | Les données survivent à la recréation du Cargo | — |
+| [Redis](/fr/open-source/nanocl/recipes/redis) | Une clé expire au bout de 30 secondes | — |
+| [Node.js](/fr/open-source/nanocl/recipes/nodejs) | L’API et sa sonde répondent | `127.0.0.1:18081` |
+| [Frontend et backend](/fr/open-source/nanocl/recipes/frontend-backend) | Nginx joint Node.js dans la même réplique | `127.0.0.1:18082` |
+
+## Avant de commencer [#before]
+
+```sh
+docker version --format '{{.Server.APIVersion}}'
+nanocl version
+nanocl context list --wide
+nanocl cargo list --namespace global
+nanocl metric list --wide --limit 5
+```
+
+Sur une installation neuve, attendez une mesure récente de type `nanocl.io/metrs` pour le nœud cible. Si la liste reste vide, [vérifiez la capacité du nœud](/fr/open-source/nanocl/troubleshooting/cargo#placement).
+
+Exécutez les commandes sur l’hôte Docker. Vérifiez que le démon sélectionné est celui du serveur de test et que les noms de la recette sont libres. Le premier téléchargement nécessite un accès au registre d’images. Aucun domaine ni proxy inverse n’est nécessaire.
+
+Pour Nanocl 0.19.0, l’hôte Linux doit prendre en charge [l’API Docker 1.53](/fr/open-source/nanocl/installation/daemon#docker-api) (Docker Engine 29.2 ou ultérieur).
+
+## Pour aller plus loin [#next]
+
+Si une réplique reste en erreur, [examinez ses processus et ses journaux](/fr/open-source/nanocl/operations/statefiles). Une fois l’exemple local fonctionnel, [publiez une image privée et associez-lui un nom d’hôte via Edge](/fr/guides/private-deployment).
+
+[Dépanner Nanocl](/fr/open-source/nanocl/troubleshooting)

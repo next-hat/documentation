@@ -1,0 +1,52 @@
+---
+title: 在 Linux 上安装 - Nanocl
+description: "在 Linux amd64 上校验 Nanocl 0.19.0 CLI 的压缩包或 Debian 安装包。"
+keywords:
+- nanocl
+- 安装
+- linux
+- deb
+- tar
+image: /img/logo.webp
+timestamp: 1798745411000
+---
+
+import vars from '@/lib/vars';
+import QuickInstall from '@/components/nanocl_quick_install';
+import UnixTarInstall from '@/components/nanocl_unix_tar_install';
+import SourceInstall from '@/components/nanocl_source_install';
+import Verify from '@/components/nanocl_verify_install';
+import Terminal from '@/components/terminal';
+
+# 在 Linux 上安装
+
+> **稳定版** · [Nanocl 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · [0.18.1](/zh-Hans/open-source/nanocl/0.18/installation) · [Nightly](/zh-Hans/open-source/nanocl/nightly/installation)
+
+<QuickInstall platform="linux" locale="zh-Hans" />
+
+## 手动安装 [#manual-install]
+
+### 安装解压后的文件（可选） [#get-the-cli-tarball]
+
+<UnixTarInstall locale="zh-Hans" />
+
+### Debian/Ubuntu [#debianubuntu]
+
+Debian、Ubuntu 等基于 Debian 的发行版也可使用 `.deb` 软件包。
+
+<Terminal language="sh" filename="sh">
+{`curl -fLO ${vars.nanoclDebUrl} &&
+echo "${vars.nanoclChecksums.deb}  ${vars.nanoclDebName}" | sha256sum -c - &&
+sudo dpkg -i ${vars.nanoclDebName}
+`}
+</Terminal>
+
+## 从源码编译 [#compile-from-source]
+
+<SourceInstall locale="zh-Hans" />
+
+## 验证安装 [#verify-installation]
+
+<Verify locale="zh-Hans" />
+
+接下来务必完成[安装后步骤](/zh-Hans/open-source/nanocl/installation/daemon)，安装 Nanocl 组件。

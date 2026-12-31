@@ -1,0 +1,46 @@
+---
+title: "Route HTTP to a local Cargo"
+description: "Test a hostname on the proxy host without changing DNS or exposing a public port."
+timestamp: 1798747218000
+---
+
+# Route HTTP to a local Cargo
+
+import StatefileBlock from '@/components/statefile_block'
+
+## Save the rule [#rule]
+
+Use a Linux test host with `ncproxy` running and [Nginx listening on port 80](/open-source/nanocl/get-started/run-a-cargo). Save this as `proxy.yml`. Check `nanocl resource list` first to avoid replacing an existing rule.
+
+<StatefileBlock example="get-started/proxy" locale="en" />
+
+`Kind: ncproxy.io/rule` uses the [registered proxy version](/open-source/nanocl/references/objects/resource#proxy-rule), `v0.16` with the standard 0.19 installer.
+
+`Local` binds the listener to `127.0.0.1`. The suffix `.c` selects a Cargo. `Target.Port` is the port inside its replica.
+
+## Check the route [#verify]
+
+```sh
+nanocl state diff -s proxy.yml --summary
+nanocl state apply -s proxy.yml
+nanocl resource inspect docs-web.test
+curl --noproxy '*' -fsS --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+```
+
+Run `curl` on the proxy host. Expect the Nginx page. If it fails, check the hostname, the target key and the [Cargo’s health](/open-source/nanocl/configuration/health-checks).
+
+If applying the rule fails with `502`, [check the proxy controller](/open-source/nanocl/troubleshooting/proxy#controller). If `curl` returns an error, [trace the HTTP request](/open-source/nanocl/troubleshooting/proxy#request).
+
+## Finish the exercise [#cleanup]
+
+Remove only the two objects you created. The [next exercise](/open-source/nanocl/get-started/statefile) creates both from a single file.
+
+Stop the Cargo before removing it. A running replica prevents normal removal.
+
+```sh
+nanocl state remove -s proxy.yml
+nanocl cargo stop global.docs-web &&
+  nanocl cargo remove global.docs-web
+```
+
+[A domain returns 502](/open-source/nanocl/troubleshooting/proxy)

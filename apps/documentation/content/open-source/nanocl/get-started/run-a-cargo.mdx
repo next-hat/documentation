@@ -1,0 +1,50 @@
+---
+title: "Run your first Cargo"
+description: "Start Nginx on a test host, identify its Cargo and inspect the running process."
+timestamp: 1798744990000
+---
+
+# Run your first Cargo
+
+## Check the target [#target]
+
+Use a test host with [Nanocl installed](/open-source/nanocl/installation). Check the selected context and both versions before creating anything.
+
+```sh
+nanocl --version
+nanocl context list
+nanocl version
+nanocl cargo list
+nanocl metric list --wide --limit 5
+```
+
+On a fresh installation, wait for a recent `nanocl.io/metrs` sample from the target node. [Check node capacity](/open-source/nanocl/troubleshooting/cargo#placement) if the list stays empty.
+
+`--version` checks the local CLI. `nanocl version` also contacts the daemon. If it fails, [check the installation and socket](/open-source/nanocl/installation/daemon). Use 0.19 on both sides. Pick another name throughout this tutorial if `global.docs-web` already exists.
+
+## Start Nginx [#start]
+
+```sh
+nanocl cargo run docs-web nginx:alpine
+nanocl cargo inspect global.docs-web
+nanocl ps --namespace global --kind cargo
+```
+
+A **Cargo** describes an application. Its key combines the namespace (`global` by default) and name (`docs-web`). Here one replica runs one application container. In `nanocl ps`, find the row for `nginx:alpine` with `STATUS` set to `running`. Copy the full `NAME`.
+
+## Test inside the container [#test]
+
+Replace `PROCESS` with that value. Nginx should return its welcome page. This request stays inside the replica, so it needs no published port or fixed IP.
+
+```sh
+nanocl exec PROCESS -- wget -qO- http://127.0.0.1/
+```
+
+[Update this Cargo](/open-source/nanocl/get-started/update-a-cargo) to continue the tutorial. To finish here, stop and remove the test Cargo.
+
+```sh
+nanocl cargo stop global.docs-web &&
+  nanocl cargo remove global.docs-web
+```
+
+[A Cargo fails to start](/open-source/nanocl/troubleshooting/cargo)

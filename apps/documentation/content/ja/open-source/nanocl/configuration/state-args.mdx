@@ -1,0 +1,32 @@
+---
+title: "Statefile に引数を渡す"
+description: "同じ Statefile の名前やイメージを切り替え、適用前に展開結果を確認します。"
+timestamp: 1798728899000
+---
+
+# Statefile に引数を渡す
+
+import StatefileBlock from '@/components/statefile_block'
+
+テンプレートを `web.yml` に保存します。2 つの `String` 引数には既定値がないため、両方を `--` の後に渡します。区切りの前は Nanocl のオプションです。
+
+<StatefileBlock example="advanced/args" />
+
+## 結果を確認する [#preview]
+
+```sh
+nanocl state render -s web.yml -- --name docs-preview --image nginx:alpine
+nanocl state diff -s web.yml --summary -- --name docs-preview --image nginx:alpine
+```
+
+レンダリング時は選択したデーモンに問い合わせます。Cargo が `docs-preview`、イメージが `nginx:alpine` で、`global.docs-preview` が新規作成されることを確認します。使用済みの場合はすべてのコマンドで名前を変えます。
+
+## 同じ引数を使う [#apply]
+
+```sh
+nanocl state apply -s web.yml -- --name docs-preview --image nginx:alpine
+nanocl state status -s web.yml -- --name docs-preview --image nginx:alpine
+nanocl state remove -s web.yml -- --name docs-preview --image nginx:alpine
+```
+
+最後のコマンドは確認後にサンプルを削除します。`--name` を変えると別の対象になります。関連する設定は[複数のファイルをまとめて](/ja/open-source/nanocl/configuration/substate)管理できます。

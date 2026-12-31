@@ -1,0 +1,29 @@
+---
+title: "Nanocl 0.19 の変更点"
+description: "0.18 からの移行に備えてコマンドを見直し、新しい運用ガイドを確認します。"
+timestamp: 1798745411000
+---
+
+# Nanocl 0.19 の変更点
+
+[安定版 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · 2026-12-31
+
+> **0.18 から移行する場合**は停止時間を確保し、[Statefile からクラスターを再作成](/ja/open-source/nanocl/migrate)してください。CLI とデーモンの両方を 0.19 にそろえます。アプリケーションのデータと VM ディスクは別途バックアップします。
+
+Nanocl を初めて使う場合は、[最初のデプロイ](/ja/open-source/nanocl#start)から始めてください。
+
+## 目的に合うコマンドを選ぶ [#operations]
+
+| 目的 | コマンド |
+| --- | --- |
+| [変更予定を確認する](/ja/open-source/nanocl/operations/statefiles) | `nanocl state diff --summary` |
+| [稼働状況と使用量を調べる](/ja/open-source/nanocl/operations/statefiles#status) | `nanocl state status` · `nanocl state stats` |
+| [Job の実行結果を確認する](/ja/open-source/nanocl/operations/jobs) | `nanocl job runs` |
+| [コンテナの上限を変更する](/ja/open-source/nanocl/operations/resize) | `nanocl cargo resize` · `nanocl job resize` |
+| [VM を拡張し、再起動後も設定が残るか確認する](/ja/open-source/nanocl/operations/vm-resize) | `nanocl vm resize` · `nanocl vm resources` |
+
+## スクリプトを更新する [#scripts]
+
+- `job history` には構成のリビジョンが表示されます。実行 ID を使う場合は `job runs --id` を指定します。
+- 一覧コマンドと `ps` から `--filters` を削除します。完全な ID や日時を表示するには [CLI リファレンス](/ja/open-source/nanocl/references/cli)で `--wide` を確認してください。
+- [CI](/ja/open-source/nanocl/operations/automation) では `state diff --json` は単一の JSON 文書、`state apply --yes --json` は 1 行に 1 レコードとして読み取ります。

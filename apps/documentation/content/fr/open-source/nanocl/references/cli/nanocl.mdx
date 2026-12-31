@@ -1,0 +1,52 @@
+---
+title: "nanocl"
+description: "Gérer les applications, les déploiements et l’installation de Nanocl."
+timestamp: 1798729204000
+---
+
+# nanocl
+
+Gérer les applications, les déploiements et l’installation de Nanocl.
+
+## Syntaxe [#usage]
+
+```text
+nanocl [OPTIONS] <COMMAND>
+```
+
+## Sous-commandes [#commands]
+
+| Commande | Description |
+| --- | --- |
+| [`nanocl state`](/fr/open-source/nanocl/references/cli/nanocl-state) | Prévisualiser, appliquer, suivre ou supprimer un déploiement par Statefile |
+| [`nanocl cargo`](/fr/open-source/nanocl/references/cli/nanocl-cargo) | Gérer les Cargos |
+| [`nanocl job`](/fr/open-source/nanocl/references/cli/nanocl-job) | Gérer les Jobs et leurs exécutions |
+| [`nanocl vm`](/fr/open-source/nanocl/references/cli/nanocl-vm) | Gérer les machines virtuelles |
+| [`nanocl resource`](/fr/open-source/nanocl/references/cli/nanocl-resource) | Gérer les ressources des contrôleurs |
+| [`nanocl secret`](/fr/open-source/nanocl/references/cli/nanocl-secret) | Gérer les secrets |
+| [`nanocl namespace`](/fr/open-source/nanocl/references/cli/nanocl-namespace) | Gérer les espaces de noms |
+| [`nanocl context`](/fr/open-source/nanocl/references/cli/nanocl-context) | Gérer les contextes d’accès au démon |
+| [`nanocl event`](/fr/open-source/nanocl/references/cli/nanocl-event) | Consulter ou suivre les événements |
+| [`nanocl metric`](/fr/open-source/nanocl/references/cli/nanocl-metric) | Consulter les métriques |
+| [`nanocl node`](/fr/open-source/nanocl/references/cli/nanocl-node) | Gérer les nœuds (expérimental) |
+| [`nanocl ps`](/fr/open-source/nanocl/references/cli/nanocl-ps) | Lister les processus d’exécution |
+| [`nanocl inspect`](/fr/open-source/nanocl/references/cli/nanocl-inspect) | Examiner un processus |
+| [`nanocl logs`](/fr/open-source/nanocl/references/cli/nanocl-logs) | Lire les journaux des processus |
+| [`nanocl stats`](/fr/open-source/nanocl/references/cli/nanocl-stats) | Afficher la consommation des processus |
+| [`nanocl exec`](/fr/open-source/nanocl/references/cli/nanocl-exec) | Exécuter une commande dans un processus |
+| [`nanocl kill`](/fr/open-source/nanocl/references/cli/nanocl-kill) | Envoyer un signal à un processus |
+| [`nanocl info`](/fr/open-source/nanocl/references/cli/nanocl-info) | Afficher les informations de l’hôte Nanocl |
+| [`nanocl version`](/fr/open-source/nanocl/references/cli/nanocl-version) | Afficher les versions de la CLI et du démon |
+| [`nanocl backup`](/fr/open-source/nanocl/references/cli/nanocl-backup) | Exporter la configuration actuelle sous forme de Statefiles |
+| [`nanocl install`](/fr/open-source/nanocl/references/cli/nanocl-install) | Installer les composants locaux de Nanocl |
+| [`nanocl uninstall`](/fr/open-source/nanocl/references/cli/nanocl-uninstall) | Désinstaller les composants Nanocl |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-H, --host <HOST>` | Adresse du démon, généralement `unix:///run/nanocl/nanocl.sock` sous Linux |
+| `-h, --help` | Afficher l’aide ou un résumé avec `-h` |
+| `-V, --version` | Afficher la version de la CLI |
+
+[Index des commandes](/fr/open-source/nanocl/references/cli/commands)

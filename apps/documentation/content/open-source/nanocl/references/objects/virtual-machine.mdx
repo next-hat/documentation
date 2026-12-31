@@ -1,0 +1,17 @@
+---
+title: "Virtual machine"
+description: "Configure the boot disk, QEMU limits, cloud-init and console access in a Nanocl 0.19 VM specification."
+timestamp: 1798728749000
+---
+
+# Virtual machine
+
+import ApiSchema from '@/components/api_schema'
+
+- [Boot a VM](/open-source/nanocl/configuration/virtual-machine) from a dedicated writable image. The guest uses DHCP on a local IPv4 Docker bridge. Changing the disk path or MAC address requires a new VM.
+- Set `HostConfig.MaxCpu` and `HostConfig.MaxMemory` before boot to [grow the VM live](/open-source/nanocl/operations/vm-resize). A configuration revert cannot restore disk contents.
+- `CloudInitUserData` replaces generated provisioning and is retained in history. Its UTF-8 limit is 64 KiB. Check the guest’s cloud-init support for the modules you use.
+
+## VmSpecPartial [#schema]
+
+<ApiSchema example={false} pointer="#/components/schemas/VmSpecPartial" />

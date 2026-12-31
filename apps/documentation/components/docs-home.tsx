@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, Box, Cable, Laptop, Server } from 'lucide-rea
 import { Button } from '@next-hat/ui/components/ui/button'
 import { localePath, type Locale } from '@/lib/locales'
 import { translate } from '@/lib/translate'
+import { nanoclMajorVersion } from '@/lib/vars'
 import { SearchField } from './documentation-search'
 import { Handbook } from './handbook'
 
@@ -39,13 +40,13 @@ export function DocsHome({ locale = 'en' }: { locale?: Locale }) {
         <div>
           <span className="eyebrow">{t('Next Hat Documentation')}</span>
           <h1 id="docs-title">{t('Cloud services and')} <span>{t('open source.')}</span></h1>
-          <p>{t('Monitor Linux hosts, connect devices over a private network, publish container images and manage workstations.')}</p>
+          <p>{t('Monitor hosts with Next Hat Platform, deploy applications with Nanocl and route traffic with Nitka.')}</p>
           <SearchField locale={locale} />
           <div className="docs-actions">
             <Button asChild className="h-11 px-5">
               <Link href={href('/platform')}>{t('Platform overview')}<ArrowRight aria-hidden="true" /></Link>
             </Button>
-            <Link href={href('/guides/summary')}>{t('All guides')}<ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link href={href('/open-source')}>{t('Open-source tools')}<ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
         </div>
         <Handbook />
@@ -77,9 +78,12 @@ export function DocsHome({ locale = 'en' }: { locale?: Locale }) {
           <a href="https://next-hat.com/console">{t('Open Console')}<ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
         <Resources items={[
-          { title: t('Workspaces'), path: href('/platform#workspace'), summary: t('Choose where to register a machine or publish an image.') },
-          { title: 'Edge', path: href('/platform#edge'), summary: t('Point a hostname to your origin server.') },
-          { title: t('Request access'), path: 'https://next-hat.com/contact/sales', summary: t('Check which services are available to your team.') },
+          { title: t('Organizations and roles'), path: href('/platform/organizations'), summary: t('Choose where to register a machine or publish an image.') },
+          { title: t('Install the monitoring agent'), path: href('/platform/monitoring-agent'), summary: t('Connect a Linux host and check its first metrics.') },
+          { title: t('Alerts and incidents'), path: href('/platform/alerts'), summary: t('Set a CPU threshold and check email delivery.') },
+          { title: 'Edge', path: href('/platform/domains'), summary: t('Point a hostname to your origin server.') },
+          { title: t('Deploy a private image'), path: href('/guides/private-deployment'), summary: t('Connect Registry, Nanocl, Edge and Monitoring.') },
+          { title: t('Troubleshooting'), path: href('/platform/troubleshooting'), summary: t('Diagnose missing metrics, access errors and routing issues.') },
           { title: t('Service status'), path: 'https://status.next-hat.com/', summary: t('Check for incidents and maintenance.') }
         ]} />
       </div>
@@ -90,13 +94,14 @@ export function DocsHome({ locale = 'en' }: { locale?: Locale }) {
         <span className="eyebrow">{t('Developer resources')}</span>
         <h2 id="tools-title">{t('Open-source tools')}</h2>
         <p>{t('Deploy applications or route traffic on your own servers without a Next Hat account.')}</p>
-        <Link href={href('/references/summary')}>{t('CLI and API references')}<ArrowRight size={16} aria-hidden="true" /></Link>
+        <Link href={href('/open-source')}>{t('Explore the projects')}<ArrowRight size={16} aria-hidden="true" /></Link>
       </div>
       <Resources items={[
-        { title: 'Nanocl', path: href('/guides/nanocl/overview'), summary: t('Run containers and virtual machines on your own infrastructure.') },
-        { title: 'Nitka', badge: 'Alpha', path: href('/guides/nitka'), summary: t('Configure an independent Linux proxy for HTTP, TCP and UDP.') },
+        { title: 'Nanocl', badge: nanoclMajorVersion, path: href('/open-source/nanocl'), summary: t('Run containers and virtual machines on your own infrastructure.') },
+        { title: t('Deployment recipes'), path: href('/open-source/nanocl/recipes'), summary: t('Run PostgreSQL, Redis, Node.js or a two-container web app.') },
+        { title: 'Nitka', badge: 'Alpha', path: href('/open-source/nitka'), summary: t('Configure an independent Linux proxy for HTTP, TCP and UDP.') },
         { title: 'Nanocl Registry', path: 'https://nr.next-hat.com/', summary: t('Browse reusable Statefiles for your deployments.') },
-        { title: t('From localhost to VPS'), path: href('/guides/infrastructure/from_locahost_to_vps/introduction'), summary: t('Deploy a web app with Docker and Nginx.') }
+        { title: t('From localhost to VPS'), path: href('/guides/localhost-to-vps'), summary: t('Deploy a web app with Docker and Nginx.') }
       ]} />
     </section>
   </div>

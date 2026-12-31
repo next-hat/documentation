@@ -1,0 +1,55 @@
+---
+title: "故障排查"
+description: "当机器离线、指标缺失、镜像拉取失败或 Edge 路由报错时，定位最先失败的步骤。"
+keywords: ["Next Hat Platform","Monitoring","Edge","Registry","故障排查"]
+timestamp: 1798738541000
+---
+
+# 故障排查
+
+更换令牌或修改 DNS 记录前，请记录时间、当前[工作区](/zh-Hans/platform/organizations)和受影响的资源。从能复现的现象开始排查。
+
+| 现象 | 先检查 |
+| --- | --- |
+| **Awaiting enrollment** | [命令和令牌](#enrollment) |
+| **Offline** | [最近心跳](#heartbeat) |
+| **Connected** · **Telemetry unavailable** | [最后一次采样](#telemetry) |
+| `403` · `denied` | [账号、角色和命名空间](#access) |
+| Edge · `502` · TLS | [源站、路由和 DNS](#edge) |
+
+## 机器始终无法连接 [#enrollment]
+
+确认机器名称和工作区与目标主机匹配。若未使用的令牌已过期，点击 **Generate new token** 并重复[注册步骤](/zh-Hans/platform/monitoring-agent#enroll)。如校验和不匹配，请停止安装并从控制台重新复制命令。
+
+**Awaiting first heartbeat** 表示注册已经成功。请检查[原生服务](/zh-Hans/platform/monitoring-agent#native)或 [Docker 容器](/zh-Hans/platform/monitoring-agent#docker)。安装中断后先尝试使用本地已保存的身份。仅在身份无法使用时撤销代理并重新注册。
+
+## 代理从在线变为离线 [#heartbeat]
+
+已连接的代理超过 45 秒没有心跳时会标为 **Offline**。服务器仍可能在运行。此处 **Last observation** 标为 **Stale**，所以 CPU 数值是上一次观测到的结果。
+
+![Agent offline 提示、已过时的观测和先前的 CPU 读数。](/img/platform/agent-offline.png)
+
+确认 Monitoring 仍处于启用状态。比较主机的 `date -u` 与控制台时间戳，查看代理日志中的 DNS、证书或出站 HTTPS 错误。服务恢复后，确认 **Last heartbeat** 连续更新两次。
+
+## 已连接但没有指标 [#telemetry]
+
+近期心跳说明代理可以访问 API。**Last observation** 为横线表示尚无可用样本。等待第二次 CPU 采样，并检查[该代理支持的指标](/zh-Hans/platform/monitoring-agent#prepare)。
+
+![近期心跳、空白观测值和 Telemetry unavailable 提示。](/img/platform/telemetry-unavailable.png)
+
+如果规则显示 **Unknown**，先检查对应指标和时间范围，再判断[事件](/zh-Hans/platform/alerts#incidents)是否已恢复。不要把缺失值当成零。
+
+## 服务或操作不可用 [#access]
+
+确认所选工作区已启用该服务，并核对[当前角色](/zh-Hans/platform/organizations#permissions)。若 Docker 登录成功但推送失败，请对照 **Registry** 中的命名空间检查镜像前缀。Member 只能拉取。若 Nanocl 拉取失败，请[检查容器的 Secret](/zh-Hans/guides/private-deployment#pull-secret)。
+
+## Edge 响应异常 [#edge]
+
+使用 [TLS 透传](/zh-Hans/platform/domains#route)时，请替换以下两个示例主机名。保持 HTTP 和 TLS 的公开主机名不变，直接访问源站并与公开地址的响应比较。
+
+```sh
+curl -i --connect-to app.example.com:443:origin.example.net:443 https://app.example.com/
+curl -i https://app.example.com/
+```
+
+若首个请求失败，请检查源站监听端口和 `app.example.com` 的证书。若只有第二个请求失败，请核对[路由](/zh-Hans/platform/domains#verify)的 **Origin host or IP**、端口和 **Traffic DNS**。必要时恢复先前的 DNS 记录。

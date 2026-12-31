@@ -1,0 +1,35 @@
+---
+title: "Troubleshoot Nanocl"
+description: "Find the first failing step for a daemon connection, a Cargo, a proxy request, a VM or a Job."
+timestamp: 1798747218000
+---
+
+# Troubleshoot Nanocl
+
+Start with the selected context. Use the names from the examples only if you deployed them. Keep configuration dumps, credentials and unredacted logs private.
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+If the client prints its version but the daemon is unreachable, compare the [selected endpoint](/open-source/nanocl/configuration/contexts#current), socket permissions and [daemon listener](/open-source/nanocl/references/api/overview). Confirm both versions before inspecting a workload.
+
+| Observation | Next check |
+| --- | --- |
+| [A Cargo fails to start](/open-source/nanocl/troubleshooting/cargo) | Image, initialization, process and probe |
+| [HTTP proxy errors (502)](/open-source/nanocl/troubleshooting/proxy) | Hostname, controller rule and internal port |
+| [A VM is unreachable](/open-source/nanocl/troubleshooting/vm) | QEMU, disk, DHCP and SSH |
+| [A Job stops early](/open-source/nanocl/troubleshooting/job) | Execution ID, failed step and side effects |
+
+## Installation fails with a Docker API error [#docker-api]
+
+If `nanocl install` reports `client version 1.53 is too new`, Docker is reachable. The selected engine cannot handle the API used by this build.
+
+```sh
+docker context show
+docker version
+```
+
+Check the context and the `Server` section. If the server is missing, verify the socket path, access rights and daemon status. Docker Engine 29.1 supports up to API 1.52. On a new test host, [install Docker Engine](https://docs.docker.com/engine/install/) 29.2 or later and [repeat the API check](/open-source/nanocl/installation/daemon#docker-api) before retrying.

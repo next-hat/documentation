@@ -1,0 +1,27 @@
+---
+title: "Statefile v0.18"
+description: "Statefile v0.18 スキーマの Cargo とコンテナのフィールドを調べます。"
+timestamp: 1798742296000
+---
+
+import ApiSchema from '@/components/api_schema'
+
+# Statefile v0.18
+
+`Namespace` で名前空間を選択します。各 `Cargoes` 要素に `Name` と `Containers` リストを指定し、コンテナごとに異なる `Name` とイメージを設定します。v0.18 スキーマを展開すると入れ子の項目が表示されます。
+
+```yaml filename="docs-018.yml"
+ApiVersion: v0.18
+Namespace: global
+Cargoes:
+- Name: docs-018
+  Containers:
+  - Name: web
+    Image: nginx:alpine
+```
+
+[初めてのデプロイ](/ja/open-source/nanocl/0.18/get-started/statefile) · [CargoSpec](/ja/open-source/nanocl/0.18/references/api/v0.18#schema/CargoSpec)
+
+## Statefile フィールド [#schema]
+
+<ApiSchema locale="ja" version="0.18" pointer="#/components/schemas/Statefile" />

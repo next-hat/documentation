@@ -1,0 +1,36 @@
+---
+title: "nanocl install"
+description: "Установить локальные компоненты Nanocl."
+timestamp: 1798729204000
+---
+
+# nanocl install
+
+Установить локальные компоненты Nanocl.
+
+## Синтаксис [#usage]
+
+```text
+nanocl install [OPTIONS]
+```
+
+## Параметры [#options]
+
+| Параметр | Описание |
+| --- | --- |
+| `--docker-host <DOCKER_HOST>` | Адрес Docker, обычно `unix:///var/run/docker.sock` |
+| `--docker-desktop` | Выбрать Docker Desktop, определяется по контексту `desktop-linux` |
+| `--state-dir <STATE_DIR>` | Каталог состояния, по умолчанию `/var/lib/nanocl` |
+| `--conf-dir <CONF_DIR>` | Каталог настроек, по умолчанию `/etc/nanocl` |
+| `--gateway <GATEWAY>` | Адрес шлюза, по умолчанию определяется автоматически |
+| `--advertise-addr <ADVERTISE_ADDR>` | Адреса демона, по умолчанию определяются автоматически |
+| `--daemon-hosts <DAEMON_HOSTS>` | Адреса демона, по умолчанию определяются автоматически |
+| `--group <GROUP>` | Группа сокета, по умолчанию `nanocl` |
+| `--hostname <HOSTNAME>` | Имя хоста, определяется автоматически |
+| `-t, --template <TEMPLATE>` | Шаблон установки, определяется автоматически |
+| `-p, --force-pull` | Заново загрузить образы компонентов |
+| `-f` | Следить за журналами после установки |
+| `--json` | Выводить по одной записи JSON в строке в stdout |
+| `-h, --help` | Показать справку |
+
+[Установка и проверка демона](/ru/open-source/nanocl/installation/daemon) · [Проверка развёртывания в CI](/ru/open-source/nanocl/operations/automation) · [`nanocl`](/ru/open-source/nanocl/references/cli/nanocl) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands)

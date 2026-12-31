@@ -1,0 +1,67 @@
+---
+title: "原地调整容器资源限制"
+description: "修改 Cargo 或 Job 的 CPU、内存和交换空间，核对保存的版本及运行中的容器。"
+timestamp: 1798745556000
+---
+
+# 原地调整容器资源限制
+
+## 检查当前用量 [#usage]
+
+使用 [Nginx 示例](/zh-Hans/open-source/nanocl/get-started/statefile)，记录进程 ID 和内存用量。**调低内存限制可能导致进程被终止。** 在线调整要求所有 Cargo 副本或正在运行的 Job 位于守护进程所在节点。
+
+```sh
+nanocl ps --wide
+nanocl ps --namespace global --kind cargo --quiet
+nanocl state stats -s Statefile.yml --wide --no-stream
+```
+
+## 选择一种方式 [#methods]
+
+声明式部署时，在 `Containers` 的指定条目中添加 `HostConfig`，其余部分不变。此片段设置半个核心、256 MiB 内存以及 512 MiB 的内存与交换空间总量。
+
+```yaml
+Containers:
+- Name: docs-web
+  Image: nginx:alpine
+  HostConfig:
+    NanoCpus: 500000000
+    Memory: 268435456
+    MemorySwap: 536870912
+```
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state apply -s Statefile.yml
+```
+
+直接修改时，选择下方相应命令并同步更新源文件。[Job 示例](/zh-Hans/open-source/nanocl/operations/jobs)中的步骤从零编号。已完成的步骤不会重跑。
+
+```sh
+nanocl cargo resize global.docs-web --container docs-web --cpu 0.5 --memory 256 --memory-swap 512
+nanocl job resize docs-check --step 0 --cpu-shares 512 --pids-limit 64
+```
+
+| Statefile | CLI | 单位或范围 |
+| --- | --- | --- |
+| `NanoCpus` | `--cpu` | 1 CPU = 1 000 000 000（最少 0.01 CPU） |
+| `Memory` | `--memory` | 字节 → MiB |
+| `MemorySwap` | `--memory-swap` | 字节 → MiB（内存与交换空间总和） |
+| `CpuShares` | `--cpu-shares` | 2–262144 |
+| `CpusetCpus` | `--cpuset-cpus` | `0,2-3` |
+| `PidsLimit` | `--pids-limit` | 正整数或 `-1`（无限制） |
+
+`Memory` 至少为 6 MiB。`MemorySwap` 包含内存。两者相等时禁用交换空间。若内存将超过当前总量，请同时提高两项。只能在 Cargo 停止时或 Job 步骤开始前将交换空间改为无限制（`-1`）。
+
+## 重试前检查 [#verify]
+
+```sh
+nanocl cargo inspect global.docs-web
+nanocl ps --wide
+nanocl ps --namespace global --kind cargo --quiet
+nanocl state stats -s Statefile.yml --wide --no-stream
+```
+
+仅支持这六种限制。运行中的应用容器保留原 ID。通过省略字段移除已有的限制需要 `--reload`，这可能替换工作负载并重跑 Job。请先预览。
+
+超时后 Docker 可能只更新了部分限制。等待操作结束，在所属主机上将已保存的版本与 `docker inspect CONTAINER_ID` 对比。对 Job 还应检查 `nanocl job runs docs-check`，再明确修正相关限制。

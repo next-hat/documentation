@@ -1,0 +1,69 @@
+---
+title: "CLI Nanocl 0.19"
+description: "Выберите команду, различайте ключи объектов и ID процессов и включите автодополнение."
+timestamp: 1798739492000
+---
+
+# CLI Nanocl 0.19
+
+[Все команды 0.19](/ru/open-source/nanocl/references/cli/commands) · [Общие параметры](/ru/open-source/nanocl/references/cli/nanocl) · [Установка Nanocl](/ru/open-source/nanocl/installation)
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+nanocl state diff --help
+```
+
+`--version` работает локально. `version` также запрашивает [выбранный демон](/ru/open-source/nanocl/configuration/contexts). Добавьте `--help` на любом уровне для проверки синтаксиса установленной версии.
+
+## Выбор идентификатора [#keys]
+
+| Команда | Объект |
+| --- | --- |
+| [`state`](/ru/open-source/nanocl/references/cli/nanocl-state) | `-s Statefile.yml` |
+| [`cargo`](/ru/open-source/nanocl/references/cli/nanocl-cargo) · [`vm`](/ru/open-source/nanocl/references/cli/nanocl-vm) | `namespace.name` → `global.docs-web` |
+| [`job`](/ru/open-source/nanocl/references/cli/nanocl-job) | `docs-check` → [`runs`](/ru/open-source/nanocl/references/cli/nanocl-job-runs) / [`history`](/ru/open-source/nanocl/references/cli/nanocl-job-history) |
+| [`resource`](/ru/open-source/nanocl/references/cli/nanocl-resource) · [`secret`](/ru/open-source/nanocl/references/cli/nanocl-secret) | `docs-web.test` · `env.docs` |
+| [`inspect`](/ru/open-source/nanocl/references/cli/nanocl-inspect) · [`exec`](/ru/open-source/nanocl/references/cli/nanocl-exec) | Имя процесса или полный ID Docker из [`ps`](/ru/open-source/nanocl/references/cli/nanocl-ps) |
+
+Для [Cargo с несколькими контейнерами](/ru/open-source/nanocl/configuration/multi-container-cargoes) найдите нужный [процесс](/ru/open-source/nanocl/configuration/process-operations) через `ps`. Параметр `--wide` выводит все столбцы. В 0.19 аргумент `--filters` отклоняется.
+
+## Автодополнение в оболочке [#completion]
+
+Добавьте подходящий блок в файл запуска оболочки. Задавайте `COMPLETE` только для этой команды. В новой оболочке нажмите Tab после `nanocl car`. Дополнение имён объектов может обращаться к активному демону.
+
+### Bash · `$HOME/.bashrc` [#bash]
+
+```bash
+source <(COMPLETE=bash nanocl)
+```
+
+### Zsh · `$HOME/.zshrc` [#zsh]
+
+Если `compinit` уже вызван, добавьте только вторую строку после него.
+
+```zsh
+autoload -Uz compinit && compinit
+source <(COMPLETE=zsh nanocl)
+```
+
+### Fish · `$HOME/.config/fish/completions/nanocl.fish` [#fish]
+
+```fish
+COMPLETE=fish nanocl | source
+```
+
+### PowerShell · `$PROFILE` [#powershell]
+
+```powershell
+$env:COMPLETE = 'powershell'
+nanocl | Out-String | Invoke-Expression
+Remove-Item Env:\COMPLETE
+```
+
+### Elvish · `$HOME/.elvish/rc.elv` [#elvish]
+
+```text
+eval (E:COMPLETE=elvish nanocl | slurp)
+```

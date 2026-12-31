@@ -1,0 +1,46 @@
+---
+title: "Resource"
+description: "Nanocl 0.19 のコントローラー、プロキシの待受先、DNS レコードを設定します。"
+timestamp: 1798746195000
+---
+
+# Resource
+
+import ApiSchema from '@/components/api_schema'
+
+`Kind` で `Data` を処理するコントローラーを選択します。適用前にバージョンを確認してください。プロキシと DNS ではスキーマが異なります。
+
+## プロキシルール [#proxy-rule]
+
+`ncproxy.io/rule/v0.16` はリクエストを転送します。[ローカル HTTP の例](/ja/open-source/nanocl/get-started/local-http)では `global.docs-web.c` が Cargo、`Port: 80` が転送先の HTTP ポートです。
+
+短い形式の `Kind: ncproxy.io/rule` は登録済みのバージョンを使います。デーモンは種類とバージョンを別々に保存します。0.19 では `/v0.16` を明示すると、デプロイに成功しても `nanocl state diff` に `update` と表示されることがあります。再適用する前に `--summary` を外して差分を確認し、`Kind` と保存されたバージョンを照合してください。
+
+### 待受アドレスを選択する [#proxy-rule-network]
+
+| `Network` | 待受先 |
+| --- | --- |
+| `Local` | `127.0.0.1` |
+| `Internal` | 内部ブリッジのアドレス |
+| `Public` | 検出したホストアドレス |
+| `All` | すべてのインターフェース |
+| `private-api` | 指定した [Docker ネットワーク](/ja/open-source/nanocl/configuration/cargo-networking)のゲートウェイ |
+
+<ApiSchema locale="ja" example={false} pointer="#/components/schemas/ResourceProxyRule" />
+
+## DNS ルール [#dns-rule]
+
+`ncdns.io/rule/v0.11` はこの DNS を使うクライアント向けのレコードを定義します。名前を内部ゲートウェイに解決するには次のエントリーを `Resources` に追加します。
+
+```yaml
+Resources:
+- Name: docs-dns
+  Kind: ncdns.io/rule/v0.11
+  Data:
+    Network: Internal
+    Entries:
+    - Name: docs-web.internal
+      IpAddress: Internal
+```
+
+<ApiSchema locale="ja" example={false} pointer="#/components/schemas/ResourceDnsRule" />

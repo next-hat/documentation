@@ -1,0 +1,32 @@
+---
+title: "Edge、VPN、Registry"
+description: "公開ホスト名と Edge ルートの対応、WireGuard の宛先、ダイジェストによるイメージ指定を確認します。"
+timestamp: 1798741864000
+---
+
+# Edge、VPN、Registry
+
+公開ホスト名と Edge ルートの対応、WireGuard の宛先、ダイジェストによるイメージ指定を確認します。
+
+## Edge [#edge]
+
+| コンソール | 意味 |
+| --- | --- |
+| TXT | 親ドメインの所有権を証明します。再確認用にレコードを残します。 |
+| Hostname | クライアントが使う公開名。例は `app.example.com` です。 |
+| Origin host or IP | 外部から到達できる別の配信元。同じ Edge ルートに解決するとループします。 |
+| TLS passthrough | ポート 443 の配信元が公開名の証明書を提示します。 |
+| Traffic DNS | クライアントを [Edge](/ja/platform/domains#verify) に誘導するコンソール指定のレコードです。 |
+
+## WireGuard [#vpn]
+
+`Tunnel CIDR` はピアへの割当範囲、`Destination CIDRs` は宛先のサブネットです。例えば `10.20.0.0/16` には `10.20.8.12` が含まれます。`AllowedIPs = 0.0.0.0/0` の場合、すべての IPv4 通信が[ゲートウェイ](/ja/platform/vpn#routes)を通ります。
+
+## Registry [#registry]
+
+```text
+cr.next-hat.com/<namespace>/<repository>:<tag>
+cr.next-hat.com/<namespace>/<repository>@sha256:<digest>
+```
+
+タグの参照先は変わることがあります。同じイメージを使うには、`@` の後に `sha256:` を含む[マニフェストのダイジェスト](/ja/platform/registry#verify)全体を貼り付けます。

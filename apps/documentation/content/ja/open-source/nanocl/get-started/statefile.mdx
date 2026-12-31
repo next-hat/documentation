@@ -1,0 +1,49 @@
+---
+title: "Statefile から Web サーバーをデプロイする"
+description: "Nginx の Cargo とローカルプロキシのルールをまとめて確認、適用、削除します。"
+timestamp: 1798747218000
+---
+
+# Statefile から Web サーバーをデプロイする
+
+import StatefileBlock from '@/components/statefile_block'
+
+## 2 つのオブジェクトを定義する [#objects]
+
+[Nanocl と ncproxy](/ja/open-source/nanocl/installation/daemon) のある Linux テスト用ホストで、空のディレクトリに `Statefile.yml` として保存します。この練習だけでも実行できます。
+
+<StatefileBlock example="get-started/deployment" locale="ja" />
+
+`Kind: ncproxy.io/rule` は[登録済みのプロキシのバージョン](/ja/open-source/nanocl/references/objects/resource#proxy-rule)を使います。Nanocl 0.19 の標準インストールでは `v0.16` です。
+
+## 計画を確認する [#preview]
+
+```sh
+nanocl context list
+nanocl state diff -s Statefile.yml --summary
+```
+
+作成が 2 件であることを確認します。更新が含まれる場合は作業を止め、所有者を確認します。Statefile は選択したコンテキストの既存リソースも変更できます。
+
+## 適用して確認する [#deploy]
+
+```sh
+nanocl state apply -s Statefile.yml
+nanocl state status -s Statefile.yml
+curl --noproxy '*' -fsS --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+nanocl state diff -s Statefile.yml --summary
+```
+
+適用を承認し、レプリカの稼働とプロキシホストからの Nginx 応答を確認します。最後の結果は `No changes.` です。差分は構成の比較なので、[稼働状態](/ja/open-source/nanocl/operations/statefiles)も別に確認します。
+
+ルールの適用時に `502` が返った場合は[コントローラーを確認](/ja/open-source/nanocl/troubleshooting/proxy#controller)します。`curl` でエラーが発生した場合は [HTTP リクエストの経路を確認](/ja/open-source/nanocl/troubleshooting/proxy#request)します。
+
+## 削除する [#cleanup]
+
+[リソース制限のガイド](/ja/open-source/nanocl/operations/resize)でもこのファイルを使えます。終了時は対象を確認してから削除を承認してください。
+
+```sh
+nanocl state remove -s Statefile.yml
+```
+
+[Nanocl のトラブルシューティング](/ja/open-source/nanocl/troubleshooting)

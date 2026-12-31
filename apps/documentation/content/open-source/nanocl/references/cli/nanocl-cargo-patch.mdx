@@ -1,0 +1,39 @@
+---
+title: "nanocl cargo patch"
+description: "Update a Cargo by canonical key."
+timestamp: 1798729204000
+---
+
+# nanocl cargo patch
+
+Update a Cargo by canonical key.
+
+## Usage [#usage]
+
+```text
+nanocl cargo patch [OPTIONS] <KEY>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<KEY>` | Cargo key to update, such as `global.docs-web` |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `--container <CONTAINER>` | Application container name |
+| `-i, --image <IMAGE>` | New image |
+| `-e, --env <ENV>` | New environment variables |
+| `-v, --volume <VOLUMES>` | New volumes |
+| `-h, --help` | Print help |
+
+## Example [#example]
+
+```sh
+nanocl cargo patch global.docs-web --container docs-web --image httpd:alpine
+```
+
+[Update a Cargo image](/open-source/nanocl/get-started/update-a-cargo) · [`nanocl cargo`](/open-source/nanocl/references/cli/nanocl-cargo) · [Command index](/open-source/nanocl/references/cli/commands)

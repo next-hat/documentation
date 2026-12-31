@@ -1,0 +1,18 @@
+---
+title: "ncproxy"
+description: "Nanocl 0.19 のプロキシ設定と状態ディレクトリを確認します。"
+timestamp: 1798729297000
+---
+
+# ncproxy
+
+`ncproxy` は[プロキシルール](/ja/open-source/nanocl/references/objects/resource#proxy-rule)を Nginx 設定に変換します。既存のコントローラーでは[ローカル HTTP ガイド](/ja/open-source/nanocl/get-started/local-http)から始めてください。
+
+```text
+ncproxy --state-dir <STATE_DIR> [--nginx-dir <NGINX_DIR>]
+```
+
+- `--state-dir` は必須の状態ディレクトリです。
+- `--nginx-dir` の既定は `/etc/nginx` です。
+
+`--recover-nginx-fences` と `--acknowledge-nginx-stopped` はオフライン復旧専用です。状態または `/run` を共有する全コントローラー、Nginx、起動プロセスは復旧中に停止したままにします。

@@ -1,0 +1,30 @@
+---
+title: "エージェントとアラートの状態"
+description: "ハートビートはエージェントとの通信を示し、観測には測定値が含まれます。使用率の計算では欠測値を空欄のまま扱います。"
+timestamp: 1798741864000
+---
+
+# エージェントとアラートの状態
+
+ハートビートはエージェントとの通信を示し、観測には測定値が含まれます。使用率の計算では欠測値を空欄のまま扱います。
+
+| コンソール | 意味 |
+| --- | --- |
+| Awaiting enrollment | インベントリに登録済みです。ホストで登録処理を完了します。 |
+| Awaiting first heartbeat | 登録が完了し、最初のハートビートを待っています。 |
+| Connected · Telemetry unavailable | **Last heartbeat** と **Last observation** を比較します。CPU 使用率の算出には 2 回の測定が必要です。 |
+| Offline | ホストのエージェントプロセスと外向き HTTPS 接続を確認します。 |
+| Condition firing | アラートの発火条件が続いています。 |
+| Unknown | 現時点では判定できません。インシデントを閉じる前に直近の測定を確認します。 |
+
+## エージェントの機能 [#agents]
+
+[Native Linux](/ja/platform/monitoring-agent#native) · `next-hat-host-agent.service` · `/etc/next-hat-host-agent` · `/var/lib/next-hat-host-agent`
+
+両エージェントが CPU とメモリを報告します。ファイルシステム、ネットワーク転送速度、対応 Ubuntu の APT キャッシュ情報にはネイティブ版を使います。
+
+[Docker](/ja/platform/monitoring-agent#docker) · `next-hat-host-agent`
+
+名前付きボリュームにエージェントの識別情報を保存します。インターフェースのバイト数にはホストファイルの追加マウントが必要です。
+
+[Monitoring](/ja/platform/monitoring#verify) · [インシデント](/ja/platform/alerts#incidents) · [診断](/ja/platform/troubleshooting#heartbeat)

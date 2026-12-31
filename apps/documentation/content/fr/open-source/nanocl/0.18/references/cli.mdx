@@ -1,0 +1,28 @@
+---
+title: "Nanocl CLI 0.18.1"
+description: "Inspectez contextes, Cargo, Jobs et Statefiles avec les commandes de la version 0.18.1 publiée."
+timestamp: 1798742296000
+---
+
+# Nanocl CLI 0.18.1
+
+Vérifiez chaque option avec `--help` sur le binaire 0.18.1. Évitez de reprendre `--wide` ou `--json` des exemples 0.19 dans une commande plus ancienne.
+
+```sh
+nanocl --version
+nanocl context list
+nanocl state --help
+nanocl job --help
+```
+
+| Commande | Usage |
+| --- | --- |
+| `nanocl context use NAME` | Sélectionner un point d’accès enregistré. |
+| `nanocl cargo list --namespace global` | Lister les Cargo de `global`. |
+| `nanocl cargo inspect global.docs-018` | Consulter le Cargo par sa clé. |
+| `nanocl job inspect NAME` | Consulter les détails du Job. |
+| `nanocl state apply -s FILE` | Créer ou modifier les objets déclarés. |
+| `nanocl state logs -s FILE -t 20` | Lire les 20 dernières lignes de journal. |
+| `nanocl state remove -s FILE` | Supprimer les objets déclarés après confirmation. |
+
+[Premier déploiement](/fr/open-source/nanocl/0.18/get-started/statefile) · [Nanocl 0.18](/fr/open-source/nanocl/0.18/references)

@@ -10,18 +10,18 @@ export default function DirTree({ variant = 'unix' }: { variant?: 'unix' | 'wind
     return (
       <Terminal language="text">{`<extract-dir>
 ├─ bin\\
-│  └─ nanocl.exe (the nanocl binary)
+│  └─ nanocl.exe
 └─ share\\
    └─ man\\
-      └─ man1\\   (multiple man pages for nanocl and its subcommands)`}</Terminal>
+      └─ man1\\`}</Terminal>
     );
   }
   return (
     <Terminal language="text">{`.
 ├─ bin/
-│  └─ nanocl (the nanocl binary)
+│  └─ nanocl
 └─ share/
    └─ man/
-      └─ man1/   (multiple man pages for nanocl and its subcommands)`}</Terminal>
+      └─ man1/`}</Terminal>
   );
 }

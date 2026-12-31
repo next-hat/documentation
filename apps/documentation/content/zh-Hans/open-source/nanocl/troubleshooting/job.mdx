@@ -1,0 +1,26 @@
+---
+title: "Job 提前终止"
+description: "通过运行 ID 找到失败的 Job 步骤，并在重试前检查已完成的操作。"
+timestamp: 1798742551000
+---
+
+# Job 提前终止
+
+使用 [Job 示例](/zh-Hans/open-source/nanocl/operations/jobs)中的 `docs-check`。将运行时间与故障时间对照。上一步失败会阻止下一个容器启动。
+
+```sh
+nanocl job runs docs-check
+nanocl job history docs-check
+nanocl job logs docs-check
+```
+
+在提示处粘贴 `runs` 中的运行 ID。`history` 中的修订 ID 指向已保存配置。Docker 移除容器后日志可能消失。
+
+```sh
+read -r run_id
+nanocl job runs docs-check --id "$run_id" --display json
+```
+
+## 重试之前 [#retry]
+
+检查已提交的写入或已发送的消息。新运行可能重复已完成的工作。若任务无法安全重复，请先处理这些影响再[重新运行](/zh-Hans/open-source/nanocl/operations/jobs#rerun)。

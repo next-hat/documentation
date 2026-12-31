@@ -1,0 +1,33 @@
+---
+title: "nanocl job"
+description: "管理 Job 及运行记录。"
+timestamp: 1798729204000
+---
+
+# nanocl job
+
+管理 Job 及运行记录。
+
+## 用法 [#usage]
+
+```text
+nanocl job <COMMAND>
+```
+
+## 子命令 [#commands]
+
+| 命令 | 说明 |
+| --- | --- |
+| [`nanocl job resize`](/zh-Hans/open-source/nanocl/references/cli/nanocl-job-resize) | 不替换 Job 即可修改步骤资源限制 |
+| [`nanocl job list`](/zh-Hans/open-source/nanocl/references/cli/nanocl-job-list) | 列出 Job |
+| [`nanocl job remove`](/zh-Hans/open-source/nanocl/references/cli/nanocl-job-remove) | 按名称删除 Job |
+| [`nanocl job inspect`](/zh-Hans/open-source/nanocl/references/cli/nanocl-job-inspect) | 按名称查看 Job 详情 |
+| [`nanocl job history`](/zh-Hans/open-source/nanocl/references/cli/nanocl-job-history) | 列出配置版本或按 ID 查看详情 |
+| [`nanocl job revert`](/zh-Hans/open-source/nanocl/references/cli/nanocl-job-revert) | 恢复 Job 声明和计划，不立即运行 |
+| [`nanocl job runs`](/zh-Hans/open-source/nanocl/references/cli/nanocl-job-runs) | 列出保留的运行记录或查看单次执行及步骤。Docker 日志不会归档 |
+| [`nanocl job logs`](/zh-Hans/open-source/nanocl/references/cli/nanocl-job-logs) | 显示 Job 日志 |
+| [`nanocl job wait`](/zh-Hans/open-source/nanocl/references/cli/nanocl-job-wait) | 等待一次 Job 运行结束并返回结果 |
+| [`nanocl job start`](/zh-Hans/open-source/nanocl/references/cli/nanocl-job-start) | 启动新的 Job 运行 |
+| [`nanocl job stop`](/zh-Hans/open-source/nanocl/references/cli/nanocl-job-stop) | 停止当前 Job 运行 |
+
+[运行 Job 并查看历史](/zh-Hans/open-source/nanocl/operations/jobs) · [`nanocl`](/zh-Hans/open-source/nanocl/references/cli/nanocl) · [命令索引](/zh-Hans/open-source/nanocl/references/cli/commands)

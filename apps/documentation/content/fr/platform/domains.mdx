@@ -1,0 +1,39 @@
+---
+title: "Domaines et Edge"
+description: "Validez un domaine, acheminez le trafic HTTPS jusqu’à l’origine et contrôlez la réponse après la modification DNS."
+keywords: [Edge, domaines, DNS, TXT, propriété, nom d’hôte, origine, TLS passthrough]
+timestamp: 1798738541000
+---
+
+# Publier un nom d’hôte avec Edge
+
+Dans cet exemple, Next Hat Edge publie `app.example.com`. Remplacez-le par un nom que vous gérez. Prévoyez l’accès à Edge, à la zone DNS et à un serveur d’origine accessible publiquement. Pour une organisation, utilisez un compte propriétaire ou administrateur.
+
+## Valider le domaine parent [#ownership]
+
+1. Dans l’[espace de travail](/fr/platform#workspace) qui doit détenir le domaine, ouvrez **Domains → Add domain**. Saisissez `example.com` et choisissez une destination Edge disponible.
+2. Créez l’enregistrement TXT affiché par la console. Si l’hébergeur DNS ajoute déjà `example.com`, indiquez uniquement le nom relatif. Copiez la valeur complète.
+3. Sélectionnez **Verify ownership**. Conservez le TXT pour les contrôles périodiques. À ce stade, le trafic suit toujours les enregistrements DNS existants.
+
+## Configurer la route avant la bascule DNS [#route]
+
+Saisissez `app.example.com` dans **Hostname**. Dans **Origin host or IP**, utilisez une adresse publique distincte comme `origin.example.net`. Si le nom d’origine renvoie vers la route Edge, la requête tourne en boucle.
+
+- **HTTPS** — Avec **TLS passthrough**, c’est l’origine sur le port `443` qui présente un certificat valide pour `app.example.com`.
+- **HTTP** — Transférez vers un port HTTP ouvert, par exemple `80`, ou redirigez vers HTTPS après l’avoir testé.
+
+![Configuration de la route Edge avec le nom public, l’origine distincte et les paramètres HTTP et HTTPS.](/img/platform/edge.png)
+
+## Basculer le trafic et tester l’application [#verify]
+
+Sélectionnez **Create route and continue**. Notez les valeurs DNS actuelles pour pouvoir les rétablir. Une fois prêt, publiez les enregistrements exacts indiqués sous **Traffic DNS** pour ce nom. Après propagation, sélectionnez **Check readiness**.
+
+```sh
+curl -i https://app.example.com/
+```
+
+Vérifiez le statut HTTP et le contenu retourné. Pour une route générique, testez un vrai sous-domaine. Si la route est prête mais que TLS échoue, vérifiez le certificat présenté par l’origine pour le nom public.
+
+[Déployer une image privée](/fr/guides/private-deployment) · [Dépannage](/fr/platform/troubleshooting#edge)
+
+[Edge, VPN et Registry](/fr/platform/references/network#edge)

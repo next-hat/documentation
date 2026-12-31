@@ -1,0 +1,18 @@
+---
+title: "Nanocl Nightly · HTTP"
+description: "Identifiez le démon nightly et comparez son API à la spécification OpenAPI de la révision ciblée."
+timestamp: 1798743696000
+---
+
+# Nanocl Nightly · HTTP
+
+Le socket Unix contacte le démon local indépendamment du contexte CLI. La première requête renvoie HTTP 202, la seconde indique la version. Exécutez-les avec un compte autorisé sur l’hôte du démon.
+
+```sh
+curl -sSI --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/_ping
+curl -fsS --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/version
+```
+
+Lisez `Channel` et `CommitId` dans la seconde réponse. Comparez la version à l’instantané avant d’utiliser la liste commune des opérations v0.19. Si les compilations diffèrent, consultez la spécification de la révision du démon.
+
+[Instantané](https://github.com/next-hat/nanocl/blob/ecdbaaf3da71248418b8316d439ce9ad0fef91aa/bin/nanocld/specs/swagger.yaml) · [OpenAPI v0.19](/fr/open-source/nanocl/references/api/v0.19) · [CLI Nightly](/fr/open-source/nanocl/nightly/references/cli)

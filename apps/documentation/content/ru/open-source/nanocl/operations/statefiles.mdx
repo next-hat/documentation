@@ -1,0 +1,49 @@
+---
+title: "Проверка развёртывания Statefile"
+description: "Отличайте расхождение конфигурации от сбоя процесса или прошлой ошибки с помощью diff, status и stats."
+timestamp: 1798728072000
+---
+
+# Проверка развёртывания Statefile
+
+## Что изменится? [#plan]
+
+Возьмите [пример веб-сервера](/ru/open-source/nanocl/get-started/statefile). Сравнивайте тот же файл, контекст и [аргументы](/ru/open-source/nanocl/configuration/state-args), которые будете применять.
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state diff -s Statefile.yml --no-pager
+```
+
+Сводка показывает действия и их количество. Подробное сравнение нормализует конфигурацию и скрывает чувствительные поля. При изменении только этих полей вывод может быть пустым. Для `--reload` или `--remove-orphans` укажите тот же флаг при проверке. Явно пустой раздел может выбрать все бесхозные объекты данного типа в области действия.
+
+## Готов ли сервис? [#status]
+
+```sh
+nanocl state status -s Statefile.yml --wide
+nanocl state status -s Statefile.yml --watch
+```
+
+`--watch` обновляет данные каждые две секунды до Ctrl+C. Сопоставьте `HEALTH` с текущим и желаемым состоянием. `PROC` показывает долю работающих процессов среди обнаруженных, включая init-контейнеры и песочницы. Завершившийся init-контейнер может снизить долю даже у исправного Cargo.
+
+## Диагностика сбоя [#diagnose]
+
+```sh
+nanocl state logs -s Statefile.yml -t 50 --timestamps
+nanocl state stats -s Statefile.yml --wide --no-stream
+nanocl event watch --plain
+```
+
+Сравните время событий. Последний сбой может отображаться 24 часа даже после восстановления. Здесь `stats` даёт один снимок. `event watch` выводит новые события до Ctrl+C. Для одного контейнера используйте [команды процессов](/ru/open-source/nanocl/configuration/process-operations).
+
+## Остановка примера [#lifecycle]
+
+```sh
+nanocl state stop -s Statefile.yml
+nanocl state status -s Statefile.yml
+nanocl state start -s Statefile.yml
+```
+
+Команды управляют Cargo, ВМ и Job. Пока сервер остановлен, правило прокси остаётся. Если в файле есть Job, `start` может запустить новое выполнение. [Сначала проверьте Job](/ru/open-source/nanocl/operations/jobs).
+
+[Диагностика Nanocl](/ru/open-source/nanocl/troubleshooting)

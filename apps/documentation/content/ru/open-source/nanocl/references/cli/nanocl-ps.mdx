@@ -1,0 +1,40 @@
+---
+title: "nanocl ps"
+description: "Список процессов."
+timestamp: 1798745556000
+---
+
+# nanocl ps
+
+Список процессов.
+
+## Синтаксис [#usage]
+
+```text
+nanocl ps [OPTIONS]
+```
+
+## Параметры [#options]
+
+| Параметр | Описание |
+| --- | --- |
+| `-q, --quiet` | Только ключи |
+| `--wide` | Все столбцы и точное время |
+| `-l, --limit <LIMIT>` | Максимум результатов, по умолчанию 100 |
+| `-o, --offset <OFFSET>` | Сколько результатов пропустить |
+| `--filters <FILTERS>` | В 0.19 отклоняется. Используйте фильтры конкретной команды |
+| `-n, --namespace <NAMESPACE>` | Фильтр по пространству имён |
+| `-k, --kind <KIND>` | Фильтр по типу объекта |
+| `-a, --all` | Включить остановленные процессы |
+| `-h, --help` | Показать справку |
+
+## Пример [#example]
+
+```sh
+nanocl ps --namespace global --kind cargo --wide
+nanocl ps --namespace global --kind cargo --quiet
+```
+
+Для обращения к контейнеру используйте значение из столбца `NAME`. Добавьте `--quiet`, чтобы получить полные идентификаторы процессов. Прежде чем использовать имя из предыдущего развёртывания, проверьте `STATUS`.
+
+[Операции с процессами](/ru/open-source/nanocl/configuration/process-operations) · [`nanocl`](/ru/open-source/nanocl/references/cli/nanocl) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands)

@@ -1,0 +1,49 @@
+---
+title: "Contrôler un déploiement par Statefile"
+description: "Distinguez un changement de configuration, un processus défaillant et une erreur passée avec diff, status et stats."
+timestamp: 1798728072000
+---
+
+# Contrôler un déploiement par Statefile
+
+## Que va modifier Nanocl ? [#plan]
+
+Utilisez [l’exemple web](/fr/open-source/nanocl/get-started/statefile). Gardez le même fichier, le même contexte et les mêmes [arguments](/fr/open-source/nanocl/configuration/state-args) pour la comparaison et l’application.
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state diff -s Statefile.yml --no-pager
+```
+
+Le résumé indique les actions et leur nombre. Le détail compare les configurations normalisées et masque les champs sensibles. S’ils sont les seuls à changer, le détail peut rester vide. Si vous prévoyez `--reload` ou `--remove-orphans`, passez aussi l’option à la prévisualisation. Une section explicitement vide peut sélectionner tous les orphelins de ce type dans le périmètre.
+
+## Le service est-il prêt ? [#status]
+
+```sh
+nanocl state status -s Statefile.yml --wide
+nanocl state status -s Statefile.yml --watch
+```
+
+`--watch` actualise la vue toutes les deux secondes jusqu’à Ctrl+C. Comparez `HEALTH`, l’état réel et l’état souhaité. `PROC` compte les processus actifs parmi les processus observés, conteneurs d’initialisation et sandboxes compris. Une initialisation terminée peut réduire ce ratio sur un Cargo sain.
+
+## Examiner un échec [#diagnose]
+
+```sh
+nanocl state logs -s Statefile.yml -t 50 --timestamps
+nanocl state stats -s Statefile.yml --wide --no-stream
+nanocl event watch --plain
+```
+
+Comparez les horodatages. Un échec récent peut rester visible pendant 24 heures après l’événement, même après rétablissement. Ici, `stats` donne une seule mesure. `event watch` suit les nouveaux événements jusqu’à Ctrl+C. Pour cibler un conteneur, utilisez les [commandes de processus](/fr/open-source/nanocl/configuration/process-operations).
+
+## Suspendre l’exemple [#lifecycle]
+
+```sh
+nanocl state stop -s Statefile.yml
+nanocl state status -s Statefile.yml
+nanocl state start -s Statefile.yml
+```
+
+Ces commandes ciblent les Cargo, VM et Jobs. La règle de proxy reste configurée pendant l’arrêt du serveur. Si le fichier contient un Job, `start` peut déclencher une nouvelle exécution. [Vérifiez le Job au préalable](/fr/open-source/nanocl/operations/jobs).
+
+[Dépanner Nanocl](/fr/open-source/nanocl/troubleshooting)

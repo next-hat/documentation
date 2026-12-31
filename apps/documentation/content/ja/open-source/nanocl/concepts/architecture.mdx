@@ -1,0 +1,36 @@
+---
+title: "単一ノードの構成"
+description: "クライアントからデーモン、状態ストア、Docker、各コントローラーへの経路を確認します。"
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# 単一ノードの構成
+
+<ConceptFlow kind="architecture" locale="ja" caption="単一ノードでのデーモンの役割" />
+
+このガイドでは単一ノードを想定しています。名前付き Docker ネットワークはホストに属します。配置と容量を事前に計画します。
+
+`nanocl` クライアントは `nanocld` に API リクエストを送信します。デーモンは望ましい状態と観測した状態を `nstore` に保存し、Docker のプロセスを管理して、プロキシと DNS のコントローラーが利用するイベントを発行します。
+
+デフォルトのインストールには、次の要素が含まれます。
+
+- **nanocld / ndaemon** — API とワークロードのコントローラー。
+- **nstore** — CockroachDB を利用した、永続的なコントロールプレーンの状態。
+- **nmetrics** — `metrsd` のホストメトリクスサービス。
+- **ncproxy** — 同じサービスコンテナ内に Nginx のデータプレーンを組み込んだプロキシコントローラー。独立して運用する `nproxy` サービスはありません。
+- **ncdns** — 同じサービスコンテナ内に dnsmasq のデータプレーンを組み込んだ DNS コントローラー。独立して運用する `ndns` サービスはありません。
+- **ncvpnkit** — Docker Desktop 環境にのみインストールされるネットワークコントローラー。
+
+## ホストの特定 [#scope]
+
+変更前に接続先のデーモンを確認します。Docker コマンドは独自のコンテキストを使うため、一覧が異なる場合は両方の接続先を照合します。
+
+```sh
+nanocl context list --wide
+nanocl version
+docker context show
+```
+
+[デーモンのコンテキスト](/ja/open-source/nanocl/configuration/contexts) · [Cargo、Job、VM の選び方](/ja/open-source/nanocl/concepts/workloads)

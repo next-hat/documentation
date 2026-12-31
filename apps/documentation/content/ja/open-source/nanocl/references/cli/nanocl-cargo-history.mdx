@@ -1,0 +1,41 @@
+---
+title: "nanocl cargo history"
+description: "Cargo の履歴または特定の設定を確認する。"
+timestamp: 1798731173000
+---
+
+# nanocl cargo history
+
+Cargo の履歴または特定の設定を確認する。
+
+## 書式 [#usage]
+
+```text
+nanocl cargo history [OPTIONS] <KEY>
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `<KEY>` | オブジェクトキーまたはグローバル名 |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `--id <UUID>` | ID で 1 件を確認 |
+| `--limit <LIMIT>` | 1 ページ 1～100 件。既定は 50 |
+| `--offset <OFFSET>` | 新しい順で読み飛ばす件数 |
+| `--display <DISPLAY>` | `yaml`、`toml`、`json`。既定では一覧は表、詳細は設定した形式 |
+| `-h, --help` | ヘルプを表示 |
+
+1 件の取得には `--id` を、ページ単位の取得には `--limit` と `--offset` を使います。`--display toml` には `--id` が必要です。
+
+## 例 [#example]
+
+```sh
+nanocl cargo history global.docs-web --limit 5
+```
+
+[Cargo のイメージを更新する](/ja/open-source/nanocl/get-started/update-a-cargo) · [`nanocl cargo`](/ja/open-source/nanocl/references/cli/nanocl-cargo) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

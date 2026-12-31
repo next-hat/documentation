@@ -1,0 +1,49 @@
+---
+title: "Statefile によるデプロイを確認する"
+description: "diff、status、stats で構成差分、プロセスの異常、過去の障害を見分けます。"
+timestamp: 1798728072000
+---
+
+# Statefile によるデプロイを確認する
+
+## 何が変わるか [#plan]
+
+[Web サーバーの例](/ja/open-source/nanocl/get-started/statefile)を使います。適用時と同じファイル、コンテキスト、[引数](/ja/open-source/nanocl/configuration/state-args)で比較します。
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state diff -s Statefile.yml --no-pager
+```
+
+概要には操作と件数が出ます。詳細は正規化した構成を比較し、機密フィールドを省略するため、そこだけが変わると空になります。`--reload` や `--remove-orphans` を使う場合はプレビューでも指定します。空のセクションを明示すると、対象範囲のその種類の孤立リソースがすべて選択されることがあります。
+
+## サービスは利用可能か [#status]
+
+```sh
+nanocl state status -s Statefile.yml --wide
+nanocl state status -s Statefile.yml --watch
+```
+
+`--watch` は Ctrl+C まで 2 秒ごとに更新します。`HEALTH` を実際の状態と期待する状態に照らします。`PROC` は初期化コンテナーやサンドボックスを含む観測プロセスのうち稼働中の数です。初期化が終わると正常な Cargo でも比率が下がります。
+
+## 障害を調べる [#diagnose]
+
+```sh
+nanocl state logs -s Statefile.yml -t 50 --timestamps
+nanocl state stats -s Statefile.yml --wide --no-stream
+nanocl event watch --plain
+```
+
+時刻を比較します。復旧後も障害発生から 24 時間は履歴が残ることがあります。ここでは `stats` で一度だけ測定し、`event watch` で Ctrl+C まで新しいイベントを追跡します。個別のコンテナーには[プロセス操作](/ja/open-source/nanocl/configuration/process-operations)を使います。
+
+## 例を一時停止する [#lifecycle]
+
+```sh
+nanocl state stop -s Statefile.yml
+nanocl state status -s Statefile.yml
+nanocl state start -s Statefile.yml
+```
+
+対象は Cargo、VM、Job です。サーバー停止中もプロキシルールは残ります。ファイルに Job があると `start` で新たに実行される場合があります。[先に Job を確認](/ja/open-source/nanocl/operations/jobs)してください。
+
+[Nanocl のトラブルシューティング](/ja/open-source/nanocl/troubleshooting)

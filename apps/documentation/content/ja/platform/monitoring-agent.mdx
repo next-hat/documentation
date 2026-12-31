@@ -1,0 +1,58 @@
+---
+title: "監視エージェントのインストール"
+description: "Linux マシンをネイティブ版または Docker 版のエージェントで登録し、最初のハートビートと計測値を確認します。"
+keywords: ["Monitoring","Linux","Docker","監視エージェントのインストール"]
+timestamp: 1798738541000
+---
+
+# 監視エージェントのインストール
+
+監視対象の Linux ホストでターミナルを開きます。コンソールでメトリクスを受信する[ワークスペース](/ja/platform/organizations)を選び、登録手順を開いたままにします。
+
+## ホストを確認する [#prepare]
+
+Monitoring が有効で、[マシンの登録権限](/ja/platform/organizations#permissions)と Linux AMD64 または ARM64 ホスト上の sudo 権限が必要です。アーキテクチャ、Bash、GNU ツール、util-linux、curl を確認します。
+
+```sh
+uname -sm
+command -v bash curl sha256sum mktemp flock
+```
+
+コンソールに表示される API とダウンロード先への名前解決と送信 HTTPS 接続が必要です。Docker 版では `ghcr.io` にも接続します。監視用の受信ポートは不要です。
+
+| 方式 | 前提条件 | 用途 |
+| --- | --- | --- |
+| **Native Linux** | systemd, `useradd`, `groupadd`, `runuser` | ファイルシステム容量、通信速度、Ubuntu の更新キャッシュ |
+| **Docker** | ローカルの root 権限で動作する Docker Engine | CPU、メモリ、取得可能なインターフェースのバイト数 |
+
+## マシンを接続する [#enroll]
+
+1. **Monitoring → Machines** で[ホストを登録](/ja/platform/monitoring#enroll)するか、登録済みのマシンを開き、**Connect host agent** を探します。
+2. **Native Linux** または **Docker** を選び、自分のコンソールで **Installation command** をコピーします。コマンドには使用するバージョンとインストーラーのチェックサム検証が含まれます。画像は一例です。
+3. **Generate token** を押し、対象ホストでコマンド全体を実行します。トークンは端末で求められたときだけ貼り付けます。15 分間有効で、使用は 1 回限りです。再発行すると未使用の古いトークンは無効になります。
+
+## systemd サービスを確認する [#native]
+
+![Native Linux タブのインストーラー検証コマンドと Generate token ボタン。](/img/platform/agent-native.png)
+
+```sh
+sudo systemctl is-active next-hat-host-agent.service
+sudo journalctl -u next-hat-host-agent.service -n 40 --no-pager
+```
+
+`active` と表示されることを確認します。設定は `/etc/next-hat-host-agent`、エージェントの認証情報は `/var/lib/next-hat-host-agent` に保存されます。認証情報はこのマシンだけで使います。
+
+## Docker コンテナを確認する [#docker]
+
+![Docker タブにインストールコマンドと取得できないメトリクスが表示されています。](/img/platform/agent-docker.png)
+
+```sh
+sudo docker ps -a --filter name=next-hat-host-agent
+sudo docker logs --tail 40 next-hat-host-agent
+```
+
+コンテナが実行中であることを確認します。名前付きボリューム `next-hat-host-agent` に認証情報があるため、イメージ更新時も保持します。
+
+## 最初の計測値を待つ [#first-sample]
+
+状態は **Awaiting enrollment**、**Awaiting first heartbeat**、**Connected** の順に変わります。**Last heartbeat** と **Last observation** の両方が更新されることを確認します。CPU 使用率の計算には 2 回の計測が必要です。どちらかの時刻が止まっていたら、[アラートルール](/ja/platform/alerts)を作成する前に[原因を調べます](/ja/platform/troubleshooting#heartbeat)。

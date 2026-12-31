@@ -1,0 +1,18 @@
+---
+title: "Nanocl Nightly · HTTP"
+description: "nightly デーモンを識別し、固定リビジョンの OpenAPI 仕様と比較します。"
+timestamp: 1798743696000
+---
+
+# Nanocl Nightly · HTTP
+
+Unix ソケットは CLI コンテキストに関係なくローカルデーモンに接続します。最初の応答は HTTP 202、次はバージョン情報です。デーモンのホスト上で権限のあるユーザーとして実行します。
+
+```sh
+curl -sSI --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/_ping
+curl -fsS --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/version
+```
+
+2 番目の応答の `Channel` と `CommitId` を確認し、共通の v0.19 操作一覧を使う前にスナップショットと照合します。異なる場合はそのデーモンのリビジョンの仕様を確認します。
+
+[スナップショット](https://github.com/next-hat/nanocl/blob/ecdbaaf3da71248418b8316d439ce9ad0fef91aa/bin/nanocld/specs/swagger.yaml) · [OpenAPI v0.19](/ja/open-source/nanocl/references/api/v0.19) · [CLI Nightly](/ja/open-source/nanocl/nightly/references/cli)

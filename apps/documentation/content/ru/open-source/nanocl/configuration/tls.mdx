@@ -1,0 +1,40 @@
+---
+title: "HTTPS с секретом TLS"
+description: "Создайте секрет TLS из файлов PEM и проверьте маршрут HTTPS на хосте прокси."
+timestamp: 1798728899000
+---
+
+# HTTPS с секретом TLS
+
+import StatefileBlock from '@/components/statefile_block'
+
+## Создайте секрет в тестовой среде [#secret]
+
+Замените `app.example.com` своим именем. На машине с CLI подготовьте доверенную цепочку сертификатов PEM и соответствующий закрытый ключ. Убедитесь, что имена `cert.docs`, `docs-tls` и маршрут свободны.
+
+```sh
+nanocl secret create cert.docs tls \
+  --certificate-path ./fullchain.pem \
+  --certificate-key-path ./privkey.pem
+```
+
+CLI читает файлы локально и передаёт содержимое выбранному демону. Не включайте закрытые ключи в файлы развёртывания и общие журналы.
+
+## Подключите секрет к ncproxy [#proxy]
+
+Сохраните `https.yml` со своим именем. `Network: Local` ограничивает прослушивание хостом прокси. `Ssl` ссылается на секрет по имени. Nginx принимает HTTP на порту 80.
+
+<StatefileBlock example="advanced/secret-tls-cargo" />
+
+```sh
+nanocl state diff -s https.yml --summary
+nanocl state apply -s https.yml
+curl -fsS --resolve app.example.com:443:127.0.0.1 https://app.example.com/
+```
+
+Выполните `curl` на хосте прокси. Ожидается страница Nginx. При ошибке проверки сверьте имя, цепочку и доверенные сертификаты. Сначала удалите маршрут и Cargo, затем тестовый секрет.
+
+```sh
+nanocl state remove -s https.yml
+nanocl secret remove cert.docs
+```

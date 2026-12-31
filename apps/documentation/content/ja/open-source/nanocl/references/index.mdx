@@ -1,0 +1,27 @@
+---
+title: "Nanocl 0.19 リファレンス"
+description: "デーモンのバージョンに合った CLI コマンド、Statefile のフィールド、HTTP 操作を探せます。"
+timestamp: 1798741864000
+---
+
+# Nanocl 0.19 リファレンス
+
+デーモンのバージョンに合った CLI コマンド、Statefile のフィールド、HTTP 操作を探せます。
+
+| 目的 | リファレンス |
+| --- | --- |
+| コマンドやオプションを確認する | [CLI](/ja/open-source/nanocl/references/cli) · [コマンド一覧](/ja/open-source/nanocl/references/cli/commands) |
+| デプロイを記述する | [Statefile v0.19](/ja/open-source/nanocl/references/statefile) · [c2ncl](/ja/open-source/nanocl/references/c2ncl) |
+| ワークロードを選ぶ | [Cargo](/ja/open-source/nanocl/references/objects/cargo) · [Job](/ja/open-source/nanocl/references/objects/job) · [VM](/ja/open-source/nanocl/references/objects/virtual-machine) |
+| コントローラーの設定や値の共有を行う | [Resource](/ja/open-source/nanocl/references/objects/resource) · [Secret](/ja/open-source/nanocl/references/objects/secret) |
+| リクエストやレスポンスを調べる | [curl](/ja/open-source/nanocl/references/api) · [HTTP v0.19](/ja/open-source/nanocl/references/api/v0.19) · [nanocld](/ja/open-source/nanocl/references/api/overview) |
+
+## デーモンのバージョンを確認する [#version]
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+最初のコマンドはローカル CLI のバージョンを表示し、最後のコマンドは選択中のデーモンに接続します。HTTP リクエストにはデーモンの API バージョンを使います。旧環境では Statefile を変更する前に [0.18 のリファレンス](/ja/open-source/nanocl/0.18/references)を確認してください。

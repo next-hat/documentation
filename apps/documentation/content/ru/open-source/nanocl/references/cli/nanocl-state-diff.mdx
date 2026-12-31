@@ -1,0 +1,43 @@
+---
+title: "nanocl state diff"
+description: "Предпросмотр изменений без изменения состояния демона."
+timestamp: 1798729204000
+---
+
+# nanocl state diff
+
+Предпросмотр изменений без изменения состояния демона.
+
+## Синтаксис [#usage]
+
+```text
+nanocl state diff [OPTIONS] [-- <ARGS>...]
+```
+
+## Аргументы [#arguments]
+
+| Аргумент | Описание |
+| --- | --- |
+| `[ARGS]...` | Аргументы Statefile после `--` |
+
+## Параметры [#options]
+
+| Параметр | Описание |
+| --- | --- |
+| `-s, --source <SOURCE>` | Путь или URL Statefile |
+| `--json` | Один документ JSON со скрытыми секретами |
+| `--summary` | Показать план действий и их количество |
+| `--pager` | Использовать пейджер, по умолчанию для полных различий в терминале |
+| `--no-pager` | Вывести прямо в терминал |
+| `--remove-orphans` | Предпросмотр удалений при `apply --remove-orphans` |
+| `-r, --reload` | Предпросмотр `apply --reload` |
+| `-h, --help` | Показать справку |
+
+## Пример [#example]
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state diff -s Statefile.yml --no-pager
+```
+
+[Проверка развёртывания Statefile](/ru/open-source/nanocl/operations/statefiles) · [`nanocl state`](/ru/open-source/nanocl/references/cli/nanocl-state) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands)

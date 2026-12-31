@@ -1,0 +1,36 @@
+---
+title: "Nanocl 0.18.1"
+description: "Use the CLI from the 0.18.1 release with a 0.18 daemon. This guide covers an existing installation and a small deployment on a disposable host."
+timestamp: 1798745411000
+---
+
+# Nanocl 0.18.1
+
+> This manual covers the previous 0.18 release. For a new cluster, see [Nanocl 0.19.0](/open-source/nanocl/installation).
+
+Use the CLI from the 0.18.1 release with a 0.18 daemon. This guide covers an existing installation and a small deployment on a disposable host.
+
+[nanocl-0.18.1](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.18.1) · [Installation](/open-source/nanocl/0.18/installation) · [First deployment](/open-source/nanocl/0.18/get-started/statefile) · [References](/open-source/nanocl/0.18/references)
+
+## Check the CLI and daemon [#version]
+
+The local CLI version comes from `--version`. Check the context before `nanocl version` contacts the daemon.
+
+```sh
+nanocl --version
+nanocl context list
+nanocl version
+```
+
+This release supports `state apply`, `state logs` and `state remove`. Commands such as `state diff`, `state status` and `job runs` require 0.19.
+
+## Before an upgrade [#backup]
+
+Run the export in an empty private directory. Protect the output as it may contain secrets. Back up application data, volumes and VM disks separately. The move to 0.19 requires a new cluster.
+
+```sh
+umask 077
+nanocl backup -o ./nanocl-0.18-backup
+```
+
+[Migrate to 0.19](/open-source/nanocl/migrate)

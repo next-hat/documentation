@@ -1,0 +1,30 @@
+---
+title: "Contrôler un déploiement en CI"
+description: "Prévisualisez le plan en JSON et vérifiez à la fois le résultat final et le code de sortie de Nanocl."
+timestamp: 1798739492000
+---
+
+# Contrôler un déploiement en CI
+
+## Relire avant d’appliquer [#review]
+
+```sh
+nanocl context list
+nanocl state diff -s Statefile.yml --json
+```
+
+`diff` produit un document JSON unique. Contrôlez la cible et les actions avant l’étape suivante. `--yes` saute la confirmation. Utilisez le fichier et les arguments relus et limitez l’accès aux journaux de CI.
+
+## Vérifier le résultat avec Bash et jq [#verify]
+
+```bash
+set -eo pipefail
+nanocl state apply -s Statefile.yml --yes --json |
+  jq -en 'reduce inputs as $event (null;
+    if $event.type == "result" then $event else . end)
+    | .schema_version == 1 and .success == true'
+```
+
+`apply` écrit un enregistrement par ligne. Le contrôle conserve le dernier `result`. Il échoue si le JSON est invalide, si le résultat manque ou indique un échec, ou si une commande renvoie un code non nul. Ce mode est incompatible avec `--follow` et `--wide`.
+
+`summary` décrit les déclarations. Un `item` sans `success` signale une progression. `cargo_receipt` est un instantané parfois indisponible. Si le flux est interrompu, [inspectez le déploiement](/fr/open-source/nanocl/operations/statefiles) avant de réessayer. Vérifiez séparément les réponses applicatives et les [résultats des Jobs](/fr/open-source/nanocl/operations/jobs).

@@ -1,0 +1,46 @@
+---
+title: "Resource"
+description: "选择 Nanocl 0.19 控制器，设置代理监听地址和 DNS 记录。"
+timestamp: 1798746195000
+---
+
+# Resource
+
+import ApiSchema from '@/components/api_schema'
+
+`Kind` 选择处理 `Data` 的控制器。应用资源前请检查该控制器的版本。代理与 DNS 采用不同的架构。
+
+## 代理规则 [#proxy-rule]
+
+`ncproxy.io/rule/v0.16` 将请求转发给目标。在[本地 HTTP 示例](/zh-Hans/open-source/nanocl/get-started/local-http)中，`global.docs-web.c` 选择 Cargo，`Port: 80` 指定 HTTP 服务端口。
+
+简写 `Kind: ncproxy.io/rule` 使用已注册的版本。守护进程分别存储类型和版本。在 0.19 中，如果显式添加 `/v0.16` 后缀，即使部署成功，`nanocl state diff` 仍可能显示 `update`。重新应用前，去掉 `--summary` 查看完整差异，核对 `Kind` 和保存的版本。
+
+### 选择监听地址 [#proxy-rule-network]
+
+| `Network` | 监听地址 |
+| --- | --- |
+| `Local` | `127.0.0.1` |
+| `Internal` | 内部网桥地址 |
+| `Public` | 检测到的主机地址 |
+| `All` | 所有接口 |
+| `private-api` | 指定 [Docker 网络](/zh-Hans/open-source/nanocl/configuration/cargo-networking)的网关 |
+
+<ApiSchema locale="zh-Hans" example={false} pointer="#/components/schemas/ResourceProxyRule" />
+
+## DNS 规则 [#dns-rule]
+
+`ncdns.io/rule/v0.11` 定义供使用该 DNS 控制器的客户端查询的记录。将以下条目添加到 `Resources`，使名称解析到内部网关。
+
+```yaml
+Resources:
+- Name: docs-dns
+  Kind: ncdns.io/rule/v0.11
+  Data:
+    Network: Internal
+    Entries:
+    - Name: docs-web.internal
+      IpAddress: Internal
+```
+
+<ApiSchema locale="zh-Hans" example={false} pointer="#/components/schemas/ResourceDnsRule" />

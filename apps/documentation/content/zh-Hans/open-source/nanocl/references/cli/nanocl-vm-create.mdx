@@ -1,0 +1,44 @@
+---
+title: "nanocl vm create"
+description: "创建虚拟机。"
+timestamp: 1798729204000
+---
+
+# nanocl vm create
+
+创建虚拟机。
+
+## 用法 [#usage]
+
+```text
+nanocl vm create [OPTIONS] <NAME> <IMAGE>
+```
+
+## 参数 [#arguments]
+
+| 参数 | 说明 |
+| --- | --- |
+| `<NAME>` | 虚拟机名称 |
+| `<IMAGE>` | 守护进程主机上的磁盘镜像绝对路径 |
+
+## 选项 [#options]
+
+| 选项 | 说明 |
+| --- | --- |
+| `-n, --namespace <NAMESPACE>` | 新虚拟机所属命名空间，默认 `global` |
+| `--hostname <HOSTNAME>` | 客户机主机名 |
+| `--cloud-init <CLOUD_INIT>` | 启用 cloud-init（默认 `true`，可选 `false`） |
+| `--cloud-init-user-data <FILE>` | 完整 cloud-init 用户数据文件，UTF-8 编码，最大 64 KiB |
+| `--console <CONSOLE>` | 启用浏览器控制台（默认 `false`，可选 `true`） |
+| `--cpu <CPU>` | 初始 vCPU 数量，默认 1 |
+| `--mem <MEMORY>` | 初始内存（MiB），默认 512 |
+| `--max-cpu <MAX_CPU>` | 启动时预留的 vCPU 上限，默认等于初始数量 |
+| `--max-memory <MAX_MEMORY>` | 启动时预留的内存上限（MiB），默认等于初始内存 |
+| `--net-iface <NET_IFACE>` | 虚拟机网络接口 |
+| `--user <USER>` | 客户机默认用户 |
+| `--password <PASSWORD>` | 客户机默认密码 |
+| `--ssh-key <SSH_KEY>` | 用户的 SSH 公钥 |
+| `--kvm` | 启用 KVM 加速 |
+| `-h, --help` | 显示帮助 |
+
+[启动 Linux 虚拟机](/zh-Hans/open-source/nanocl/configuration/virtual-machine) · [`nanocl vm`](/zh-Hans/open-source/nanocl/references/cli/nanocl-vm) · [命令索引](/zh-Hans/open-source/nanocl/references/cli/commands)

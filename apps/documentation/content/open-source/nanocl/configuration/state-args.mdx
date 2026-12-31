@@ -1,0 +1,32 @@
+---
+title: "Pass arguments to a Statefile"
+description: "Reuse one Statefile for several Cargo names or images and preview the rendered values before applying."
+timestamp: 1798728899000
+---
+
+# Pass arguments to a Statefile
+
+import StatefileBlock from '@/components/statefile_block'
+
+Save the template as `web.yml`. The two `String` arguments have no defaults, so supply both after `--`. Options before the separator belong to Nanocl.
+
+<StatefileBlock example="advanced/args" />
+
+## Check the result [#preview]
+
+```sh
+nanocl state render -s web.yml -- --name docs-preview --image nginx:alpine
+nanocl state diff -s web.yml --summary -- --name docs-preview --image nginx:alpine
+```
+
+Rendering reads the selected daemon’s context. Check that the Cargo is `docs-preview` and its image is `nginx:alpine`. The plan should create `global.docs-preview`. If that name is taken, use another one throughout.
+
+## Reuse the same arguments [#apply]
+
+```sh
+nanocl state apply -s web.yml -- --name docs-preview --image nginx:alpine
+nanocl state status -s web.yml -- --name docs-preview --image nginx:alpine
+nanocl state remove -s web.yml -- --name docs-preview --image nginx:alpine
+```
+
+The final command removes the example after confirmation. A different `--name` selects a different workload. [Compose several files](/open-source/nanocl/configuration/substate) to keep related arguments together.

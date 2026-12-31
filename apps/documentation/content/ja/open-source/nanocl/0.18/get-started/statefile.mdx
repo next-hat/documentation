@@ -1,0 +1,45 @@
+---
+title: "Nanocl 0.18 で Nginx をデプロイする"
+description: "v0.18 の Statefile でポートを公開せずに Nginx を起動し、プロセスを確認してテスト用 Cargo を削除します。"
+timestamp: 1798742296000
+---
+
+# Nanocl 0.18 で Nginx をデプロイする
+
+隔離された 0.18 デーモンで `global.docs-018` が未使用であることを確認し、`docs-018.yml` として保存します。
+
+```sh
+nanocl context list
+nanocl version
+nanocl cargo list --namespace global
+```
+
+```yaml filename="docs-018.yml"
+ApiVersion: v0.18
+Namespace: global
+Cargoes:
+- Name: docs-018
+  Containers:
+  - Name: web
+    Image: nginx:alpine
+```
+
+## 適用と確認 [#deploy]
+
+作成の確認画面を確認します。プロセス一覧に実行中の Web コンテナが 1 つ表示されます。ホストポートの公開はありません。リクエストがなければログは空の場合があります。
+
+```sh
+nanocl state apply -s docs-018.yml
+nanocl cargo inspect global.docs-018
+nanocl ps
+nanocl state logs -s docs-018.yml -t 20
+```
+
+## 例の削除 [#cleanup]
+
+```sh
+nanocl state remove -s docs-018.yml
+nanocl cargo list --namespace global
+```
+
+[Statefile フィールド](/ja/open-source/nanocl/0.18/references/statefile) · [CLI 0.18.1](/ja/open-source/nanocl/0.18/references/cli)

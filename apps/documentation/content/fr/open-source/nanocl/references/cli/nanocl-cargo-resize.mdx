@@ -1,0 +1,44 @@
+---
+title: "nanocl cargo resize"
+description: "Modifier les limites du conteneur sur les répliques sans remplacer le Cargo."
+timestamp: 1798729204000
+---
+
+# nanocl cargo resize
+
+Modifier les limites du conteneur sur les répliques sans remplacer le Cargo.
+
+## Syntaxe [#usage]
+
+```text
+nanocl cargo resize [OPTIONS] <--cpu <CPU>|--memory <MEMORY>|--cpu-shares <CPU_SHARES>|--cpuset-cpus <CPUSET_CPUS>|--pids-limit <PIDS_LIMIT>|--memory-swap <MEMORY_SWAP>> <KEY>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<KEY>` | Clé du Cargo à modifier, par exemple `global.docs-web` |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `--cpu <CPU>` | Quota en cœurs, minimum `0.01` |
+| `--memory <MEMORY>` | RAM en Mio, minimum 6. Une baisse peut tuer des processus |
+| `--cpu-shares <CPU_SHARES>` | Poids CPU relatif, de 2 à 262144 |
+| `--cpuset-cpus <CPUSET_CPUS>` | Processeurs autorisés, par exemple `0,2-3` |
+| `--pids-limit <PIDS_LIMIT>` | Nombre maximal de tâches, `-1` pour aucune limite |
+| `--memory-swap <MEMORY_SWAP>` | RAM et swap cumulés en Mio. Passer en illimité (`-1`) avant le démarrage |
+| `--container <CONTAINER>` | Nom du conteneur applicatif ou d’initialisation. Par défaut, l’unique conteneur applicatif |
+| `-h, --help` | Afficher l’aide |
+
+> Toutes les répliques doivent être locales. Après une erreur, contrôlez la configuration enregistrée et les limites effectives avant de réessayer.
+
+## Exemple [#example]
+
+```sh
+nanocl cargo resize global.docs-web --container docs-web --cpu 0.5 --memory 256 --memory-swap 512
+```
+
+[Modifier les limites sans recréer les conteneurs](/fr/open-source/nanocl/operations/resize) · [`nanocl cargo`](/fr/open-source/nanocl/references/cli/nanocl-cargo) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands)

@@ -1,0 +1,27 @@
+---
+title: "Statefile v0.18"
+description: "Vérifiez les champs de Cargo et de conteneur du schéma Statefile v0.18."
+timestamp: 1798742296000
+---
+
+import ApiSchema from '@/components/api_schema'
+
+# Statefile v0.18
+
+Le champ `Namespace` choisit l’espace de noms. Chaque entrée de `Cargoes` a un `Name` et une liste `Containers`. Donnez à chaque conteneur un `Name` distinct et une image. Dépliez le schéma v0.18 pour consulter les champs imbriqués.
+
+```yaml filename="docs-018.yml"
+ApiVersion: v0.18
+Namespace: global
+Cargoes:
+- Name: docs-018
+  Containers:
+  - Name: web
+    Image: nginx:alpine
+```
+
+[Premier déploiement](/fr/open-source/nanocl/0.18/get-started/statefile) · [CargoSpec](/fr/open-source/nanocl/0.18/references/api/v0.18#schema/CargoSpec)
+
+## Champs du Statefile [#schema]
+
+<ApiSchema locale="fr" version="0.18" pointer="#/components/schemas/Statefile" />

@@ -1,0 +1,42 @@
+---
+title: "nanocl vm resize"
+description: "Увеличить CPU, память или загрузочный диск без перезапуска ВМ."
+timestamp: 1798729204000
+---
+
+# nanocl vm resize
+
+Увеличить CPU, память или загрузочный диск без перезапуска ВМ.
+
+## Синтаксис [#usage]
+
+```text
+nanocl vm resize <--cpu <CPU>|--memory <MEMORY>|--disk-size <BYTES>> <KEY>
+```
+
+## Аргументы [#arguments]
+
+| Аргумент | Описание |
+| --- | --- |
+| `<KEY>` | Полный ключ ВМ |
+
+## Параметры [#options]
+
+| Параметр | Описание |
+| --- | --- |
+| `--cpu <CPU>` | Общее число vCPU до `MaxCpu` |
+| `--memory <MEMORY>` | Объём памяти в МиБ до `MaxMemory`. Увеличение кратно 128 МиБ |
+| `--disk-size <BYTES>` | Размер диска в байтах. Расширьте разделы и файловые системы гостя отдельно |
+| `-h, --help` | Показать справку |
+
+> Указывайте итоговые значения. Сначала проверьте пределы, затем `Persistent` и состояние гостя.
+
+## Пример [#example]
+
+```sh
+nanocl vm resources global.desktop
+nanocl vm resize global.desktop --cpu 4 --memory 2048
+nanocl vm resources global.desktop
+```
+
+[Увеличение ресурсов работающей ВМ](/ru/open-source/nanocl/operations/vm-resize) · [`nanocl vm`](/ru/open-source/nanocl/references/cli/nanocl-vm) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands)

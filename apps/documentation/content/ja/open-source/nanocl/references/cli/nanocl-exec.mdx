@@ -1,0 +1,45 @@
+---
+title: "nanocl exec"
+description: "プロセス内でコマンドを実行する。"
+timestamp: 1798729204000
+---
+
+# nanocl exec
+
+プロセス内でコマンドを実行する。
+
+## 書式 [#usage]
+
+```text
+nanocl exec [OPTIONS] <PROCESS> <COMMAND>...
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `<PROCESS>` | 正確なプロセス名または完全な Docker ID |
+| `<COMMAND>...` | コマンドと引数 |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `-d, --detach` | バックグラウンドで実行 |
+| `--detach-keys <DETACH_KEYS>` | 対話セッションから切断するキー操作 |
+| `-e, --env <ENV>` | 環境変数を設定 |
+| `--env-file <ENV_FILE>` | ファイルから環境変数を読み込む |
+| `-i, --interactive` | 標準入力を開いたままにする |
+| `--privileged` | コマンドに拡張権限を付与 |
+| `-t, --tty` | 疑似端末を割り当て |
+| `-u, --user <USER>` | ユーザーと任意のグループ |
+| `-w, --workdir <WORKDIR>` | コンテナ内の作業ディレクトリ |
+| `-h, --help` | ヘルプを表示 |
+
+## 例 [#example]
+
+```sh
+nanocl exec PROCESS -- wget -qO- http://127.0.0.1/
+```
+
+[プロセスの操作](/ja/open-source/nanocl/configuration/process-operations) · [`nanocl`](/ja/open-source/nanocl/references/cli/nanocl) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

@@ -1,0 +1,46 @@
+---
+title: "nanocl state apply"
+description: "Создать или обновить объекты из Statefile."
+timestamp: 1798729204000
+---
+
+# nanocl state apply
+
+Создать или обновить объекты из Statefile.
+
+## Синтаксис [#usage]
+
+```text
+nanocl state apply [OPTIONS] [-- <ARGS>...]
+```
+
+## Аргументы [#arguments]
+
+| Аргумент | Описание |
+| --- | --- |
+| `[ARGS]...` | Аргументы Statefile после `--` |
+
+## Параметры [#options]
+
+| Параметр | Описание |
+| --- | --- |
+| `-s, --source <SOURCE>` | Путь или URL Statefile |
+| `-f, --follow` | Следить за журналами развёрнутого Cargo |
+| `-y, --yes` | Пропустить подтверждение и вывести сводку |
+| `--json` | Выводить по одной записи JSON в строке в stdout. Нужен `--yes` |
+| `--wide` | После применения показать полные ID процессов, версий и образов |
+| `-r, --reload` | Повторно применить неизменённые объекты. Возможны замена приложений и повторный запуск заданий |
+| `--remove-orphans` | Удалить потерявшие привязку объекты. Сначала проверьте параметр через `state diff` |
+| `-h, --help` | Показать справку |
+
+> Для автоматизации `--json` требует `--yes` и несовместим с `--follow` и `--wide`.
+
+## Пример [#example]
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state apply -s Statefile.yml
+nanocl state status -s Statefile.yml
+```
+
+[Веб-сервер из Statefile](/ru/open-source/nanocl/get-started/statefile) · [Проверка развёртывания в CI](/ru/open-source/nanocl/operations/automation) · [`nanocl state`](/ru/open-source/nanocl/references/cli/nanocl-state) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands)

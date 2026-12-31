@@ -1,0 +1,33 @@
+---
+title: "nanocl resource history"
+description: "Список версий ресурса или просмотр конфигурации."
+timestamp: 1798729204000
+---
+
+# nanocl resource history
+
+Список версий ресурса или просмотр конфигурации.
+
+## Синтаксис [#usage]
+
+```text
+nanocl resource history [OPTIONS] <KEY>
+```
+
+## Аргументы [#arguments]
+
+| Аргумент | Описание |
+| --- | --- |
+| `<KEY>` | Имя ресурса |
+
+## Параметры [#options]
+
+| Параметр | Описание |
+| --- | --- |
+| `--id <UUID>` | Просмотр записи по ID |
+| `--limit <LIMIT>` | Размер страницы 1–100, по умолчанию 50 |
+| `--offset <OFFSET>` | Сколько записей пропустить, сначала новые |
+| `--display <DISPLAY>` | `yaml`, `toml` или `json`. По умолчанию список в таблице, подробности в настроенном формате |
+| `-h, --help` | Показать справку |
+
+[Локальный HTTP-доступ к Cargo](/ru/open-source/nanocl/get-started/local-http) · [`nanocl resource`](/ru/open-source/nanocl/references/cli/nanocl-resource) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands)

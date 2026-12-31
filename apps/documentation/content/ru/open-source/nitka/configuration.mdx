@@ -1,0 +1,51 @@
+---
+title: "Проверка локального маршрута HTTP"
+description: "Настройте статический маршрут KCL и локальный сервер, затем проверьте ответ с помощью curl."
+timestamp: 1798741957000
+---
+
+# Проверка локального маршрута HTTP
+
+Передайте запрос для `app.example.test` локальному веб-серверу. В этом статическом примере KCL оба процесса слушают только локальный интерфейс. Настройки DNS сохраняются.
+
+## 1. Подготовьте сервер [#upstream]
+
+Подготовьте [Nitka](/ru/open-source/nitka/installation), Python 3, curl и свободные порты 18080 и 18081. Во втором терминале запустите сервер с одним тестовым файлом в новом каталоге.
+
+```sh
+www=$(mktemp -d)
+printf 'nitka-ok\n' > "$www/hello"
+python3 -m http.server 18081 --bind 127.0.0.1 --directory "$www"
+```
+
+## 2. Проверьте и запустите Nitka [#start]
+
+В терминале Nitka сохраните `config.k` в новом закрытом каталоге и выполняйте команды из него.
+
+```text filename="config.k"
+http = {
+    upstream = [{name = "demo", server = [{address = "127.0.0.1:18081"}]}]
+    server = [{
+        name = "demo"
+        server_name = ["app.example.test"]
+        listen = [{address = "127.0.0.1:18080"}]
+        location = [{path = "/", proxy_pass = "demo"}]
+    }]
+}
+```
+
+```sh
+mkdir -m 700 state
+nitka --config config.k --check-config && nitka --config config.k --state-dir "$PWD/state"
+```
+
+## 3. Сравните ответы [#verify]
+
+```sh
+curl --noproxy '*' -fsS http://127.0.0.1:18081/hello
+curl --noproxy '*' -fsS -H 'Host: app.example.test' http://127.0.0.1:18080/hello
+```
+
+Проверьте ответы в третьем терминале. Оба должны содержать `nitka-ok`. Второй запрос проверяет выбор имени хоста и сервера. Остановите каждый процесс сочетанием Ctrl+C в его терминале.
+
+[Диагностика маршрута](/ru/open-source/nitka/troubleshooting) · [Справочники Nitka](/ru/open-source/nitka/references)

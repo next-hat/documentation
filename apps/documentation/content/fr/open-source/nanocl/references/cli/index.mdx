@@ -1,0 +1,69 @@
+---
+title: "CLI Nanocl 0.19"
+description: "Trouvez la bonne commande, distinguez les clés des identifiants de processus et activez la complétion du shell."
+timestamp: 1798739492000
+---
+
+# CLI Nanocl 0.19
+
+[Toutes les commandes 0.19](/fr/open-source/nanocl/references/cli/commands) · [Options globales](/fr/open-source/nanocl/references/cli/nanocl) · [Installer Nanocl](/fr/open-source/nanocl/installation)
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+nanocl state diff --help
+```
+
+`--version` fonctionne localement. `version` interroge aussi le [démon sélectionné](/fr/open-source/nanocl/configuration/contexts). Ajoutez `--help` à n’importe quel niveau pour consulter la syntaxe de votre version.
+
+## Choisir un identifiant [#keys]
+
+| Commande | Cible |
+| --- | --- |
+| [`state`](/fr/open-source/nanocl/references/cli/nanocl-state) | `-s Statefile.yml` |
+| [`cargo`](/fr/open-source/nanocl/references/cli/nanocl-cargo) · [`vm`](/fr/open-source/nanocl/references/cli/nanocl-vm) | `namespace.name` → `global.docs-web` |
+| [`job`](/fr/open-source/nanocl/references/cli/nanocl-job) | `docs-check` → [`runs`](/fr/open-source/nanocl/references/cli/nanocl-job-runs) / [`history`](/fr/open-source/nanocl/references/cli/nanocl-job-history) |
+| [`resource`](/fr/open-source/nanocl/references/cli/nanocl-resource) · [`secret`](/fr/open-source/nanocl/references/cli/nanocl-secret) | `docs-web.test` · `env.docs` |
+| [`inspect`](/fr/open-source/nanocl/references/cli/nanocl-inspect) · [`exec`](/fr/open-source/nanocl/references/cli/nanocl-exec) | Nom du processus ou identifiant Docker complet de [`ps`](/fr/open-source/nanocl/references/cli/nanocl-ps) |
+
+Pour un [Cargo à plusieurs conteneurs](/fr/open-source/nanocl/configuration/multi-container-cargoes), identifiez le [processus exact](/fr/open-source/nanocl/configuration/process-operations) dans `ps`. Utilisez `--wide` pour afficher toutes les colonnes. La 0.19 refuse l’ancien argument `--filters`.
+
+## Activer la complétion du shell [#completion]
+
+Ajoutez le bloc adapté au fichier de démarrage de votre shell. Limitez `COMPLETE` à la commande. Ouvrez un nouveau shell et appuyez sur Tab après `nanocl car`. La complétion des noms d’objets peut interroger le démon actif.
+
+### Bash · `$HOME/.bashrc` [#bash]
+
+```bash
+source <(COMPLETE=bash nanocl)
+```
+
+### Zsh · `$HOME/.zshrc` [#zsh]
+
+Si `compinit` est déjà initialisé, ajoutez uniquement la deuxième ligne après son appel.
+
+```zsh
+autoload -Uz compinit && compinit
+source <(COMPLETE=zsh nanocl)
+```
+
+### Fish · `$HOME/.config/fish/completions/nanocl.fish` [#fish]
+
+```fish
+COMPLETE=fish nanocl | source
+```
+
+### PowerShell · `$PROFILE` [#powershell]
+
+```powershell
+$env:COMPLETE = 'powershell'
+nanocl | Out-String | Invoke-Expression
+Remove-Item Env:\COMPLETE
+```
+
+### Elvish · `$HOME/.elvish/rc.elv` [#elvish]
+
+```text
+eval (E:COMPLETE=elvish nanocl | slurp)
+```

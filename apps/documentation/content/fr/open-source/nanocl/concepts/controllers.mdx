@@ -1,0 +1,28 @@
+---
+title: "Ressources et contrôleurs"
+description: "Identifiez le contrôleur d’une ressource et vérifiez que le service configuré répond."
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# Ressources et contrôleurs
+
+Une ressource a un nom, un `Kind` versionné et un contenu `Data`. Le démon stocke la déclaration. Chaque contrôleur interprète les types qu’il prend en charge et configure son service.
+
+<ConceptFlow kind="controllers" locale="fr" caption="Deux schémas de contrôleurs indépendants" />
+
+## Vérifier les deux versions [#versions]
+
+`ApiVersion: v0.19` sélectionne le format du Statefile. Le [schéma proxy](/fr/open-source/nanocl/references/objects/resource#proxy-rule) utilise `ncproxy.io/rule/v0.16` et le [schéma DNS](/fr/open-source/nanocl/references/objects/resource#dns-rule) utilise `ncdns.io/rule/v0.11`. Vérifiez le type auprès du contrôleur installé.
+
+## Vérifier l’effet [#verify]
+
+Après l’[exercice HTTP local](/fr/open-source/nanocl/get-started/local-http), inspectez la règle enregistrée, puis demandez la page sur l’hôte du proxy. Le second contrôle teste aussi le serveur d’origine.
+
+```sh
+nanocl resource inspect docs-web.test
+curl --noproxy '*' -i --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+```
+
+[Cycle de vie d’un déploiement](/fr/open-source/nanocl/concepts/lifecycle)

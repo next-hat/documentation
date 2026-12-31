@@ -1,0 +1,33 @@
+---
+title: "Installer Nitka sous Linux"
+description: "Utilisez une machine Linux de test avec le binaire Nitka fourni par votre distributeur, ou compilez depuis une copie des sources à laquelle vous avez accès. Les exemples utilisent un même compte sans privilèges."
+timestamp: 1798741957000
+---
+
+# Installer Nitka sous Linux
+
+Utilisez une machine Linux de test avec le binaire Nitka fourni par votre distributeur, ou compilez depuis une copie des sources à laquelle vous avez accès. Les exemples utilisent un même compte sans privilèges.
+
+## Vérifier un binaire installé [#binary]
+
+```sh
+command -v nitka
+nitka --version
+nitka --help
+```
+
+Si vous obtenez un chemin, une version et la liste des options, passez à la [route locale](/fr/open-source/nitka/configuration).
+
+## Compiler depuis les sources [#source]
+
+À la racine du dépôt, prévoyez rustup, une chaîne C/C++, CMake, les en-têtes de développement OpenSSL, Perl, Git et pkg-config. La première compilation télécharge les dépendances verrouillées. Cet exemple utilise une session utilisateur systemd.
+
+```sh
+systemd-run --user --scope -p CPUQuota=300% -- env CARGO_BUILD_JOBS=1 cargo build --locked --bin nitka
+export PATH="$PWD/target/debug:$PATH"
+nitka --version
+```
+
+Le binaire de développement est maintenant dans le `PATH` de ce terminal. L’évaluation KCL est intégrée. Gardez cette session pour le test local.
+
+[Tester une route HTTP en local](/fr/open-source/nitka/configuration) · [Références de Nitka](/fr/open-source/nitka/references)

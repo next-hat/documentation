@@ -1,0 +1,52 @@
+---
+title: "nanocl"
+description: "Управление приложениями, развёртываниями и установкой Nanocl."
+timestamp: 1798729204000
+---
+
+# nanocl
+
+Управление приложениями, развёртываниями и установкой Nanocl.
+
+## Синтаксис [#usage]
+
+```text
+nanocl [OPTIONS] <COMMAND>
+```
+
+## Подкоманды [#commands]
+
+| Команда | Описание |
+| --- | --- |
+| [`nanocl state`](/ru/open-source/nanocl/references/cli/nanocl-state) | Предпросмотр, применение, мониторинг или удаление развёртывания Statefile |
+| [`nanocl cargo`](/ru/open-source/nanocl/references/cli/nanocl-cargo) | Управление Cargo |
+| [`nanocl job`](/ru/open-source/nanocl/references/cli/nanocl-job) | Управление заданиями и запусками |
+| [`nanocl vm`](/ru/open-source/nanocl/references/cli/nanocl-vm) | Управление виртуальными машинами |
+| [`nanocl resource`](/ru/open-source/nanocl/references/cli/nanocl-resource) | Управление ресурсами контроллеров |
+| [`nanocl secret`](/ru/open-source/nanocl/references/cli/nanocl-secret) | Управление секретами |
+| [`nanocl namespace`](/ru/open-source/nanocl/references/cli/nanocl-namespace) | Управление пространствами имён |
+| [`nanocl context`](/ru/open-source/nanocl/references/cli/nanocl-context) | Управление контекстами демона |
+| [`nanocl event`](/ru/open-source/nanocl/references/cli/nanocl-event) | Просмотр и отслеживание событий |
+| [`nanocl metric`](/ru/open-source/nanocl/references/cli/nanocl-metric) | Просмотр метрик |
+| [`nanocl node`](/ru/open-source/nanocl/references/cli/nanocl-node) | Управление узлами (экспериментально) |
+| [`nanocl ps`](/ru/open-source/nanocl/references/cli/nanocl-ps) | Список процессов |
+| [`nanocl inspect`](/ru/open-source/nanocl/references/cli/nanocl-inspect) | Просмотреть процесс |
+| [`nanocl logs`](/ru/open-source/nanocl/references/cli/nanocl-logs) | Прочитать журналы процессов |
+| [`nanocl stats`](/ru/open-source/nanocl/references/cli/nanocl-stats) | Показать потребление ресурсов процессами |
+| [`nanocl exec`](/ru/open-source/nanocl/references/cli/nanocl-exec) | Выполнить команду в процессе |
+| [`nanocl kill`](/ru/open-source/nanocl/references/cli/nanocl-kill) | Отправить сигнал процессу |
+| [`nanocl info`](/ru/open-source/nanocl/references/cli/nanocl-info) | Сведения о хосте Nanocl |
+| [`nanocl version`](/ru/open-source/nanocl/references/cli/nanocl-version) | Показать версии CLI и демона |
+| [`nanocl backup`](/ru/open-source/nanocl/references/cli/nanocl-backup) | Экспортировать конфигурацию в Statefile |
+| [`nanocl install`](/ru/open-source/nanocl/references/cli/nanocl-install) | Установить локальные компоненты Nanocl |
+| [`nanocl uninstall`](/ru/open-source/nanocl/references/cli/nanocl-uninstall) | Удалить компоненты Nanocl |
+
+## Параметры [#options]
+
+| Параметр | Описание |
+| --- | --- |
+| `-H, --host <HOST>` | Адрес демона, обычно `unix:///run/nanocl/nanocl.sock` в Linux |
+| `-h, --help` | Справка или краткая версия с `-h` |
+| `-V, --version` | Показать версию CLI |
+
+[Указатель команд](/ru/open-source/nanocl/references/cli/commands)

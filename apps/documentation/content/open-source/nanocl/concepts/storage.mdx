@@ -1,0 +1,29 @@
+---
+title: "Storage and persistence"
+description: "Locate persistent data before replacing a container, moving a service or restoring a VM."
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# Storage and persistence
+
+A Statefile describes how to attach storage. The database rows live in the mounted volume. Recreating a Cargo on the same host can reuse those rows if the volume name and data path still match.
+
+<ConceptFlow kind="storage" locale="en" caption="Where PostgreSQL 17 writes data" />
+
+## What to preserve [#paths]
+
+- `HostConfig.Binds` · `docs-pgdata:/var/lib/postgresql/data` — Back up the named volume on the Docker host.
+- `HostConfig.Binds` · `/srv/app:/app/data` — Back up the source directory and its permissions.
+- `VirtualMachines[].Image` — Keep a consistent copy of the guest disk. Never boot two VMs from the same writable file.
+
+## Check the volume [#verify]
+
+After the [PostgreSQL recipe](/open-source/nanocl/recipes/postgresql#persist), inspect the volume on that host. Restore a backup to a separate volume and check a known row before moving production traffic.
+
+```sh
+docker volume inspect docs-pgdata
+```
+
+[Backups](/open-source/nanocl/migrate#backup) · [Resources and controllers](/open-source/nanocl/concepts/controllers)

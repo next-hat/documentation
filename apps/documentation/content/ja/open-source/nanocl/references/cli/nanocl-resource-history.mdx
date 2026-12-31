@@ -1,0 +1,33 @@
+---
+title: "nanocl resource history"
+description: "リソースの履歴または設定を確認する。"
+timestamp: 1798729204000
+---
+
+# nanocl resource history
+
+リソースの履歴または設定を確認する。
+
+## 書式 [#usage]
+
+```text
+nanocl resource history [OPTIONS] <KEY>
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `<KEY>` | リソース名 |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `--id <UUID>` | ID で 1 件を確認 |
+| `--limit <LIMIT>` | 1 ページ 1～100 件。既定は 50 |
+| `--offset <OFFSET>` | 新しい順で読み飛ばす件数 |
+| `--display <DISPLAY>` | `yaml`、`toml`、`json`。既定では一覧は表、詳細は設定した形式 |
+| `-h, --help` | ヘルプを表示 |
+
+[ローカル HTTP で Cargo に接続する](/ja/open-source/nanocl/get-started/local-http) · [`nanocl resource`](/ja/open-source/nanocl/references/cli/nanocl-resource) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

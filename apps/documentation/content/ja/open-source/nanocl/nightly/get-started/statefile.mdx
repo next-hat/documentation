@@ -1,0 +1,41 @@
+---
+title: "nightly のデプロイを試す"
+description: "nightly デーモンで一時的な Nginx Cargo の計画を確認し、適用と検査を行います。"
+timestamp: 1798742296000
+---
+
+# nightly のデプロイを試す
+
+隔離した nightly ホストでコンテキストを確認し、`global.docs-nightly` が未使用であることを確認します。`docs-nightly.yml` を保存します。計画が Cargo 1 個の作成だけの場合に進みます。
+
+```yaml filename="docs-nightly.yml"
+ApiVersion: v0.19
+Namespace: global
+Cargoes:
+- Name: docs-nightly
+  Containers:
+  - Name: web
+    Image: nginx:alpine
+```
+
+```sh
+nanocl context list --wide
+nanocl version
+nanocl state diff -s docs-nightly.yml --summary
+```
+
+## レプリカを確認する [#deploy]
+
+```sh
+nanocl state apply -s docs-nightly.yml
+nanocl state status -s docs-nightly.yml --wide
+nanocl state diff -s docs-nightly.yml --summary
+```
+
+レプリカが実行中で変更がないことを確認します。2 回目に差分があれば両方の結果とデーモンのリビジョンを記録します。最後にテスト対象だけを削除します。
+
+```sh
+nanocl state remove -s docs-nightly.yml
+```
+
+[リファレンス](/ja/open-source/nanocl/nightly/references)

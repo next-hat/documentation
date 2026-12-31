@@ -1,0 +1,40 @@
+---
+title: "nanocl cargo run"
+description: "Cargo を作成して起動する。"
+timestamp: 1798729204000
+---
+
+# nanocl cargo run
+
+Cargo を作成して起動する。
+
+## 書式 [#usage]
+
+```text
+nanocl cargo run [OPTIONS] <NAME> <IMAGE> [COMMAND]...
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `<NAME>` | Cargo 名 |
+| `<IMAGE>` | コンテナイメージ |
+| `[COMMAND]...` | 実行するコマンド |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `-n, --namespace <NAMESPACE>` | 作成先の名前空間。既定は `global` |
+| `-v, --volume <VOLUMES>` | ボリュームのマウント |
+| `-e, --env <ENV>` | コンテナの環境変数 |
+| `-h, --help` | ヘルプを表示 |
+
+## 例 [#example]
+
+```sh
+nanocl cargo run docs-web nginx:alpine
+```
+
+[初めての Cargo を起動する](/ja/open-source/nanocl/get-started/run-a-cargo) · [`nanocl cargo`](/ja/open-source/nanocl/references/cli/nanocl-cargo) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

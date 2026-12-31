@@ -1,0 +1,37 @@
+---
+title: "Choose the target daemon"
+description: "Import a local context, verify its endpoint and return to the previous selection before deploying."
+timestamp: 1798728899000
+---
+
+# Choose the target daemon
+
+import StatefileBlock from '@/components/statefile_block'
+
+A context selects the daemon for CLI commands. A namespace selects workloads **within** that daemon. Two daemons can each have a Cargo named `global.docs-web`.
+
+## Check the current selection [#current]
+
+```sh
+nanocl context list --wide
+nanocl version
+```
+
+Note the previous context name and endpoint. Check whether `HOST`, `NANOCL_HOST` or the global `--host` option changes the target. In particular, `HOST` overrides the selected address.
+
+## Import and switch [#create-the-context]
+
+On a Linux host with a local daemon, save this example as `lab.yml`. Pick a unique name. Importing writes `$HOME/.nanocl/contexts/lab.yml` and can replace a file with the same name.
+
+<StatefileBlock example="advanced/context" />
+
+```sh
+nanocl context from lab.yml
+nanocl context use lab
+nanocl context list
+nanocl version
+```
+
+For an existing remote daemon, use the context and client certificate files supplied by its operator. Keep those files private. Check the endpoint and server version before [previewing changes](/open-source/nanocl/operations/statefiles).
+
+Return with `nanocl context use default` if you started on `default`, or substitute the name you recorded. Check `nanocl context list` again.

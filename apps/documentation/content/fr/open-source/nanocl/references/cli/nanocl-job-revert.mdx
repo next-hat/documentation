@@ -1,0 +1,26 @@
+---
+title: "nanocl job revert"
+description: "Restaurer la déclaration et le calendrier du Job sans exécution immédiate."
+timestamp: 1798729204000
+---
+
+# nanocl job revert
+
+Restaurer la déclaration et le calendrier du Job sans exécution immédiate.
+
+## Syntaxe [#usage]
+
+```text
+nanocl job revert <NAME> <HISTORY_ID>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<NAME>` | Nom du Job à restaurer |
+| `<HISTORY_ID>` | Identifiant de la révision sauvegardée |
+
+> L’exécution en cours s’arrête. Le Job est supprimé avant sa recréation. Vérifiez son état si la recréation échoue.
+
+[Exécuter un Job et lire son historique](/fr/open-source/nanocl/operations/jobs) · [`nanocl job`](/fr/open-source/nanocl/references/cli/nanocl-job) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands)

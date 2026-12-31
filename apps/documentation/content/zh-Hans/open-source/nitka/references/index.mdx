@@ -1,0 +1,34 @@
+---
+title: "Nitka 参考"
+description: "选择一个配置入口。验证会离线运行。验证成功后，还需要向运行中的监听器发送请求。"
+timestamp: 1798741957000
+---
+
+# Nitka 参考
+
+选择一个配置入口。验证会离线运行。验证成功后，还需要向运行中的监听器发送请求。
+
+## CLI [#cli]
+
+| 选项或命令 | 作用 |
+| --- | --- |
+| `--config FILE` | 指定 `.k`、`.yaml` 或 `.yml` 文件。 |
+| `--config-dir DIR` | 目录中必须且只能有 `config.k`、`config.yaml`、`config.yml` 三者之一。 |
+| `--state-dir PATH` | 存放持久状态的私有目录绝对路径。启动代理时必填。 |
+| `--check-config` | 编译静态配置树，或仅检查托管模式的引导配置。 |
+| `--check-sources` | 检查托管资源的语法、架构和重复项，不发布变更。 |
+| `init-config --dir DIR --format kcl` | 在新目录生成静态配置模板。也支持 `yaml`。 |
+| `openapi --output FILE` | 在 Linux 上导出管理 API。添加 `--check` 可仅比较现有文件。 |
+
+## 配置模式 [#modes]
+
+[静态示例](/zh-Hans/open-source/nitka/configuration#start)使用 `http.server` 监听，`server_name` 匹配主机，`location.proxy_pass` 指向命名的 `http.upstream`。`http.include`、`tls.include` 和 `stream.include` 加载相对于根配置的片段。
+
+根级 `includes` 列表非空时，从绝对路径目录加载托管资源。将引导文件放在这些目录外。`includes` 与旧版 `yaml_sources` 只能选一个。分别运行两项检查。源检查无法确认发布结果或验证对已保存状态的所有引用。
+
+```sh
+nitka --config config.k --check-config
+nitka --config config.k --check-sources
+```
+
+[排查路由故障](/zh-Hans/open-source/nitka/troubleshooting)

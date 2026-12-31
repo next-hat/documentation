@@ -1,0 +1,42 @@
+---
+title: "Рецепты развёртывания"
+description: "Выберите Statefile для Nanocl 0.19, чтобы запустить базу данных, кеш, HTTP-сервис или фронтенд с бэкендом."
+timestamp: 1798746404000
+---
+
+# Рецепты развёртывания
+
+Для каждого примера создайте отдельный пустой каталог на тестовой машине Linux с [CLI и демоном версии 0.19](/ru/open-source/nanocl/installation). Рецепты независимы друг от друга.
+
+Кнопки **Скопировать Statefile** и **Скачать** используют один и тот же YAML. Только PostgreSQL требует переменную окружения `DOCS_PG_PASSWORD`. Её значение не попадает в скачанный файл.
+
+## Выбор рецепта [#choose]
+
+| Рецепт | Что проверяем | Порт хоста |
+| --- | --- | --- |
+| [PostgreSQL](/ru/open-source/nanocl/recipes/postgresql) | Данные сохраняются при замене Cargo | — |
+| [Redis](/ru/open-source/nanocl/recipes/redis) | Ключ исчезает через 30 секунд | — |
+| [Node.js](/ru/open-source/nanocl/recipes/nodejs) | API и проверка состояния отвечают | `127.0.0.1:18081` |
+| [Фронтенд и бэкенд](/ru/open-source/nanocl/recipes/frontend-backend) | Nginx обращается к Node.js в той же реплике | `127.0.0.1:18082` |
+
+## Перед началом [#before]
+
+```sh
+docker version --format '{{.Server.APIVersion}}'
+nanocl version
+nanocl context list --wide
+nanocl cargo list --namespace global
+nanocl metric list --wide --limit 5
+```
+
+После новой установки дождитесь свежей метрики `nanocl.io/metrs` от нужного узла. Если список остаётся пустым, [проверьте ресурсы узла](/ru/open-source/nanocl/troubleshooting/cargo#placement).
+
+Выполняйте команды на хосте Docker. Убедитесь, что выбран тестовый демон, а имена из рецепта свободны. Для первой загрузки нужен доступ к реестру образов. Домен и внешний прокси не требуются.
+
+Для Nanocl 0.19.0 на узле Linux нужна поддержка [Docker API 1.53](/ru/open-source/nanocl/installation/daemon#docker-api) (Docker Engine 29.2 или новее).
+
+## Дальнейшие шаги [#next]
+
+Если реплика не переходит в рабочее состояние, [проверьте процессы и журналы](/ru/open-source/nanocl/operations/statefiles). После локальной проверки [опубликуйте приватный образ и настройте доменное имя через Edge](/ru/guides/private-deployment).
+
+[Диагностика Nanocl](/ru/open-source/nanocl/troubleshooting)

@@ -1,0 +1,71 @@
+---
+title: "从 Nanocl 0.18 迁移到 0.19"
+description: "安排停机，导出配置，保护应用数据，再用审核过的 Statefile 重建集群。"
+timestamp: 1798747857000
+---
+
+# 从 Nanocl 0.18 迁移到 0.19
+
+> **请安排停机。** Nanocl 0.19 要求**重建集群**。新版守护进程无法接管原有数据库和正在运行的容器。不支持滚动升级或同时运行 0.18 与 0.19 守护进程。请配套使用 0.19 的 CLI 和守护进程。
+
+## 1. 导出原配置 [#backup]
+
+使用仍连接 0.18 的**旧版 CLI**，暂停自动部署。确认当前上下文，导出到新的私有目录。另行保留原始 Statefile、参数和配置文件。
+
+```sh
+nanocl context list
+nanocl version
+```
+
+### 核对对象清单 [#inventory]
+
+0.18.1 的导出结果可能会遗漏后续页面。使用旧版 CLI 分别列出每类对象。依次将每条命令中的偏移量改为 `--offset 100`、`--offset 200`，直到返回空列表。妥善保管这些清单，限制访问权限。
+
+```sh
+nanocl namespace list --quiet --limit 100 --offset 0
+nanocl cargo list --quiet --limit 100 --offset 0
+nanocl vm list --quiet --limit 100 --offset 0
+nanocl job list --quiet --limit 100 --offset 0
+nanocl resource list --quiet --limit 100 --offset 0
+nanocl secret list --quiet --limit 100 --offset 0
+```
+
+> **导出前请检查命名空间名称。** CLI 0.18.1 将 `<namespace>.yml` 与 `jobs.yml`、`secrets.yml` 和 `resources.yml` 写入同一目录。若文件名冲突，请拒绝覆盖。从原始 Statefile 中找回缺失的定义，逐项核对后才能停止旧集群。
+
+### 导出到新目录 [#export]
+
+```sh
+umask 077
+nanocl backup -o ./nanocl-0.18-backup
+```
+
+- 导出文件可能包含密钥。请对照清单核实内容。导出仅保留声明，不会转换为 0.19，也不保存运行历史。
+- 按应用要求暂停写入。单独备份数据库、卷、主机目录和虚拟机磁盘镜像。切换前用隔离副本验证恢复流程。
+
+## 2. 审核每个 Statefile [#review]
+
+- 在 [Statefile](/zh-Hans/open-source/nanocl/references/statefile) 中使用 `ApiVersion: v0.19`。分别核对控制器类型，包括 `ncproxy.io/rule/v0.16` 和 `ncdns.io/rule/v0.11`。
+- 重新创建具名 Docker 网络并检查挂载路径。[虚拟机](/zh-Hans/open-source/nanocl/configuration/virtual-machine) 需要兼容的 QEMU 运行时及可访问外网的纯 IPv4 Docker 网桥。
+- 单独检查 [Job](/zh-Hans/open-source/nanocl/operations/jobs)。应用新 Job 时可能立即执行。检查调度计划及重复运行迁移或发送通知的影响。
+
+## 3. 重建并验证 [#restore]
+
+重建前停止所有旧守护进程，确保进行中的操作已结束。保留恢复副本。使用全新的控制平面存储[安装 0.19](/zh-Hans/open-source/nanocl/installation)。启动应用前先恢复数据。
+
+按依赖顺序应用审核过的文件，先处理应用依赖的密钥。将 `Statefile.yml` 替换为各自的文件名。
+
+```sh
+nanocl context list
+nanocl version
+nanocl state diff -s Statefile.yml --summary
+nanocl state apply -s Statefile.yml
+nanocl state status -s Statefile.yml --wide
+```
+
+切换流量前验证应用数据、HTTP 响应和 Job 结果。检查失败时暂勿引流。回退需要原环境和一致的数据备份。切勿让旧守护进程连接新存储。
+
+## 4. 更新自动化脚本 [#scripts]
+
+0.19 的 `backup` 将命名空间文件写到 `namespaces/<encoded-name>.yml`。从列表命令和 `ps` 中移除 `--filters`。用 `--wide` 查看完整列，CI 使用[结构化输出](/zh-Hans/open-source/nanocl/operations/automation)。
+
+在 0.19 中，用 [`nanocl job runs`](/zh-Hans/open-source/nanocl/references/cli/nanocl-job-runs) 查看运行结果，用 [`nanocl job history`](/zh-Hans/open-source/nanocl/references/cli/nanocl-job-history) 查看历史配置。[CLI 0.18.1](/zh-Hans/open-source/nanocl/0.18/references/cli) 没有这两条命令。

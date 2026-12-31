@@ -1,0 +1,32 @@
+---
+title: Référence Cargo - Nanocl
+description: "Consultez les champs de CargoSpec pour les répliques, les conteneurs nommés, le réseau, les volumes et les limites de ressources."
+keywords:
+- documentation
+- références
+- nanocl
+- nanocld
+- cargo
+- spécification
+- spec
+image: /img/logo.webp
+timestamp: 1798728749000
+---
+
+# Cargo
+
+Dans Nanocl 0.19, un `Cargo` est une charge persistante contenant des
+`Containers` applicatifs nommés, des `InitContainers` ordonnés facultatifs et un nombre entier
+de `Replicas`. Les paramètres réseau et ports du Cargo décrivent la frontière réseau
+partagée de chaque réplique ; la configuration Docker et les secrets spécifiques restent sur
+chaque conteneur nommé.
+
+Le schéma OpenAPI ci-dessous est la référence source de `CargoSpec`. Pour la
+topologie d’exécution et les exemples, consultez
+[Cargos à plusieurs conteneurs](/fr/open-source/nanocl/configuration/multi-container-cargoes).
+
+[Redimensionner les conteneurs](/fr/open-source/nanocl/operations/resize) · [Vérifier la santé](/fr/open-source/nanocl/configuration/health-checks)
+
+import ApiSchema from '@/components/api_schema'
+
+<ApiSchema locale="fr" example={false} pointer="#/components/schemas/CargoSpec" />

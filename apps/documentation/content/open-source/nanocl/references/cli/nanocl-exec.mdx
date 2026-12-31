@@ -1,0 +1,45 @@
+---
+title: "nanocl exec"
+description: "Execute a command inside a process."
+timestamp: 1798729204000
+---
+
+# nanocl exec
+
+Execute a command inside a process.
+
+## Usage [#usage]
+
+```text
+nanocl exec [OPTIONS] <PROCESS> <COMMAND>...
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<PROCESS>` | Exact process name or full Docker ID |
+| `<COMMAND>...` | Command and arguments |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-d, --detach` | Run in the background |
+| `--detach-keys <DETACH_KEYS>` | Key sequence to detach from an interactive session |
+| `-e, --env <ENV>` | Set an environment variable |
+| `--env-file <ENV_FILE>` | Load environment variables from a file |
+| `-i, --interactive` | Keep standard input open |
+| `--privileged` | Grant extended privileges to this command |
+| `-t, --tty` | Allocate a pseudo-terminal |
+| `-u, --user <USER>` | User and optional group |
+| `-w, --workdir <WORKDIR>` | Working directory inside the container |
+| `-h, --help` | Print help |
+
+## Example [#example]
+
+```sh
+nanocl exec PROCESS -- wget -qO- http://127.0.0.1/
+```
+
+[Process operations](/open-source/nanocl/configuration/process-operations) · [`nanocl`](/open-source/nanocl/references/cli/nanocl) · [Command index](/open-source/nanocl/references/cli/commands)

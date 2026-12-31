@@ -1,0 +1,43 @@
+---
+title: "nanocl state diff"
+description: "デーモンの状態を変更せず差分を確認する。"
+timestamp: 1798729204000
+---
+
+# nanocl state diff
+
+デーモンの状態を変更せず差分を確認する。
+
+## 書式 [#usage]
+
+```text
+nanocl state diff [OPTIONS] [-- <ARGS>...]
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `[ARGS]...` | `--` の後に渡す Statefile 引数 |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `-s, --source <SOURCE>` | Statefile のパスまたは URL |
+| `--json` | シークレット値を伏せた単一の JSON を表示 |
+| `--summary` | 予定の操作と件数を表示 |
+| `--pager` | ページャーを使用。対話時の詳細差分では既定 |
+| `--no-pager` | 端末に直接表示 |
+| `--remove-orphans` | `apply --remove-orphans` で削除される対象を表示 |
+| `-r, --reload` | `apply --reload` の結果を確認 |
+| `-h, --help` | ヘルプを表示 |
+
+## 例 [#example]
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state diff -s Statefile.yml --no-pager
+```
+
+[Statefile によるデプロイを確認する](/ja/open-source/nanocl/operations/statefiles) · [`nanocl state`](/ja/open-source/nanocl/references/cli/nanocl-state) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

@@ -1,0 +1,29 @@
+---
+title: "存储与持久化"
+description: "在替换容器、迁移服务或恢复虚拟机前定位持久数据。"
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# 存储与持久化
+
+Statefile 描述挂载方式，数据库行存放在挂载的卷中。在同一主机重建 Cargo 时，若卷名和数据路径一致就能复用这些数据。
+
+<ConceptFlow kind="storage" locale="zh-Hans" caption="PostgreSQL 17 数据写入位置" />
+
+## 要保留的内容 [#paths]
+
+- `HostConfig.Binds` · `docs-pgdata:/var/lib/postgresql/data` — 备份 Docker 主机上的命名卷。
+- `HostConfig.Binds` · `/srv/app:/app/data` — 备份源目录及其权限。
+- `VirtualMachines[].Image` — 保留一致的客户机磁盘副本。不要让两台虚拟机同时从同一可写文件启动。
+
+## 检查卷 [#verify]
+
+完成 [PostgreSQL 示例](/zh-Hans/open-source/nanocl/recipes/postgresql#persist)后，在对应主机检查卷。切换生产流量前将备份恢复到独立卷，并读取已知数据行。
+
+```sh
+docker volume inspect docs-pgdata
+```
+
+[备份](/zh-Hans/open-source/nanocl/migrate#backup) · [资源与控制器](/zh-Hans/open-source/nanocl/concepts/controllers)

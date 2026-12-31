@@ -1,0 +1,43 @@
+---
+title: "nanocl vm patch"
+description: "通过替换运行时更新虚拟机。"
+timestamp: 1798729204000
+---
+
+# nanocl vm patch
+
+通过替换运行时更新虚拟机。
+
+## 用法 [#usage]
+
+```text
+nanocl vm patch [OPTIONS] <KEY>
+```
+
+## 参数 [#arguments]
+
+| 参数 | 说明 |
+| --- | --- |
+| `<KEY>` | 虚拟机完整键 |
+
+## 选项 [#options]
+
+| 选项 | 说明 |
+| --- | --- |
+| `--user <USER>` | 客户机默认用户 |
+| `--password <PASSWORD>` | 客户机默认密码 |
+| `--ssh-key <SSH_KEY>` | 用户的 SSH 公钥 |
+| `--hostname <HOSTNAME>` | 客户机主机名 |
+| `--cloud-init <CLOUD_INIT>` | 启用 cloud-init（`true` 或 `false`） |
+| `--cloud-init-user-data <FILE>` | 完整 cloud-init 用户数据文件，UTF-8 编码，最大 64 KiB |
+| `--clear-cloud-init-user-data` | 恢复由 `User`、`Password` 和 `SshKey` 生成的初始化配置 |
+| `--console <CONSOLE>` | 启用浏览器控制台（`true` 或 `false`） |
+| `--cpu <CPU>` | vCPU 数量，省略时保留当前值 |
+| `--mem <MEMORY>` | 内存（MiB），省略时保留当前值 |
+| `--max-cpu <MAX_CPU>` | 启动时的 vCPU 上限，修改会替换运行时 |
+| `--max-memory <MAX_MEMORY>` | 启动时内存上限（MiB），修改会替换运行时 |
+| `--kvm` | 启用 KVM 加速 |
+| `--net-iface <NET_IFACE>` | 虚拟机网络接口 |
+| `-h, --help` | 显示帮助 |
+
+[启动 Linux 虚拟机](/zh-Hans/open-source/nanocl/configuration/virtual-machine) · [`nanocl vm`](/zh-Hans/open-source/nanocl/references/cli/nanocl-vm) · [命令索引](/zh-Hans/open-source/nanocl/references/cli/commands)

@@ -1,0 +1,35 @@
+---
+title: "如何选择 Cargo、Job 或 VM"
+description: "选择持续运行的服务、产生结果的任务或运行独立操作系统的虚拟机。"
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# 如何选择 Cargo、Job 或 VM
+
+以需要迁移数据库的 Web 应用为例。用 [Cargo](/zh-Hans/open-source/nanocl/recipes/nodejs) 持续运行服务器，用 [Job](/zh-Hans/open-source/nanocl/operations/jobs) 执行一次迁移。需要启动独立内核时选择 [VM](/zh-Hans/open-source/nanocl/configuration/virtual-machine)。
+
+<ConceptFlow kind="workloads" locale="zh-Hans" caption="按生命周期和隔离要求选择" />
+
+## Cargo [#cargo]
+
+Cargo 是持久化的容器工作负载，包含一个或多个命名应用容器、可选初始化容器和副本数。详见[多容器 Cargo](/zh-Hans/open-source/nanocl/configuration/multi-container-cargoes)。
+
+## 虚拟机 [#virtual-machine]
+
+虚拟机在受管理的运行时容器中运行 QEMU，使用完整本地磁盘镜像路径。可选初始化容器可在运行时启动前准备镜像。
+
+## 任务 [#job]
+
+Job 是有限时长的容器任务，与 Cargo 应用容器不同，预期在完成工作后退出。
+
+## 资源 [#resource]
+
+资源通过控制器扩展 Nanocl。默认的 `ncproxy` 和 `ncdns` 控制器处理代理和 DNS 规则资源。
+
+## Secret [#secret]
+
+Secret 保存环境变量、镜像仓库或 TLS 数据。Cargo 层 Secret 被其所有容器继承；容器层 Secret 仅供该命名容器使用。
+
+[网络与服务发现](/zh-Hans/open-source/nanocl/concepts/networking)

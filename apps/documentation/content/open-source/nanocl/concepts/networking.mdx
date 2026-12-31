@@ -1,0 +1,23 @@
+---
+title: "Networking and discovery"
+description: "Distinguish a host port, a replica’s loopback interface and a DNS record."
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# Networking and discovery
+
+In the two-container recipe, a request to the host on port 18082 reaches Nginx on port 80. Nginx forwards `/api` to Node.js over `127.0.0.1:3000` within the replica.
+
+<ConceptFlow kind="networking" locale="en" caption="Path of a request to /api" />
+
+## Where is localhost? [#scope]
+
+Containers in one replica share a network namespace. A second replica has its own loopback interface. Put `NetworkMode` and `PortBindings` on the Cargo. A named bridge belongs to the Docker host. Sharing a Nanocl namespace alone does not connect two hosts.
+
+## Name resolution [#dns]
+
+A [DNS rule](/open-source/nanocl/references/objects/resource#dns-rule) supplies an address to clients using `ncdns`. A proxy rule selects a backend by key and port. Test the [route with curl](/open-source/nanocl/get-started/local-http#verify) first, then compare the name your client resolves.
+
+[Nginx + Node.js](/open-source/nanocl/recipes/frontend-backend) · [Storage and persistence](/open-source/nanocl/concepts/storage)

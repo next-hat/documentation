@@ -1,0 +1,50 @@
+---
+title: "Run a Job and inspect its history"
+description: "Run two ordered steps, distinguish run IDs from configuration IDs and decide when to rerun a Job."
+timestamp: 1798739492000
+---
+
+# Run a Job and inspect its history
+
+## Create two steps [#steps]
+
+Save `job.yml`. Job names are global. Check that `docs-check` is free with `nanocl job list`. Each step runs in a fresh container. A failed step prevents the next one from starting.
+
+```yaml filename="job.yml"
+ApiVersion: v0.19
+Jobs:
+- Name: docs-check
+  Containers:
+  - Image: alpine:3.22
+    Cmd: ["sh", "-ec", "test -r /etc/os-release"]
+  - Image: alpine:3.22
+    Cmd: ["echo", "checks passed"]
+```
+
+```sh
+nanocl state diff -s job.yml --summary
+nanocl state apply -s job.yml
+nanocl job wait docs-check
+nanocl job runs docs-check
+nanocl job logs docs-check
+```
+
+`Accepted` confirms dispatch. Verify that both steps exited with code `0`. If a run is active or `Unknown`, inspect it before requesting a stop. A second start cannot overlap it.
+
+## Which ID should I use? [#identifiers]
+
+Copy `RUN_UUID` from `runs` for step results and `SPEC_UUID` from `history` for the saved declaration. Run records survive deletion, but Docker logs may disappear with the containers.
+
+```sh
+nanocl job runs docs-check --id RUN_UUID --display json
+nanocl job history docs-check
+nanocl job history docs-check --id SPEC_UUID
+```
+
+## Rerun or restore [#rerun]
+
+- To run the same Job again, use `nanocl job start docs-check`. Reapplying an identical file leaves it unchanged. An image or command change, or `--reload`, replaces it and starts a new run. [Limit changes](/open-source/nanocl/operations/resize) preserve the run.
+- `nanocl job revert docs-check SPEC_UUID` stops active work and recreates the Job without an immediate run. A restored schedule can run later. If recreation fails, inspect the Job before retrying.
+- Remove this example with `nanocl state remove -s job.yml`.
+
+[A Job stops early](/open-source/nanocl/troubleshooting/job)

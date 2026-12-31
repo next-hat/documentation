@@ -1,0 +1,39 @@
+---
+title: "nanocl cargo patch"
+description: "按完整键更新 Cargo。"
+timestamp: 1798729204000
+---
+
+# nanocl cargo patch
+
+按完整键更新 Cargo。
+
+## 用法 [#usage]
+
+```text
+nanocl cargo patch [OPTIONS] <KEY>
+```
+
+## 参数 [#arguments]
+
+| 参数 | 说明 |
+| --- | --- |
+| `<KEY>` | 要更新的 Cargo 键，例如 `global.docs-web` |
+
+## 选项 [#options]
+
+| 选项 | 说明 |
+| --- | --- |
+| `--container <CONTAINER>` | 应用容器名称 |
+| `-i, --image <IMAGE>` | 新镜像 |
+| `-e, --env <ENV>` | 新环境变量 |
+| `-v, --volume <VOLUMES>` | 新卷 |
+| `-h, --help` | 显示帮助 |
+
+## 示例 [#example]
+
+```sh
+nanocl cargo patch global.docs-web --container docs-web --image httpd:alpine
+```
+
+[更新 Cargo 镜像](/zh-Hans/open-source/nanocl/get-started/update-a-cargo) · [`nanocl cargo`](/zh-Hans/open-source/nanocl/references/cli/nanocl-cargo) · [命令索引](/zh-Hans/open-source/nanocl/references/cli/commands)

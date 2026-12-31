@@ -1,0 +1,32 @@
+---
+title: "VM に接続できない"
+description: "再起動前に VM ランタイム、ゲストのネットワーク、ローカル SSH ルートを個別に確認します。"
+timestamp: 1798742551000
+---
+
+# VM に接続できない
+
+[desktop の例](/ja/open-source/nanocl/configuration/virtual-machine)では QEMU 実行中も Linux が起動途中の場合があります。ディスクや起動設定の変更前にデーモンホストで VM を確認します。
+
+```sh
+nanocl vm status global.desktop
+nanocl vm inspect global.desktop
+nanocl vm resources global.desktop
+docker network inspect vm-private
+```
+
+| 状況 | 次の確認 |
+| --- | --- |
+| QEMU が停止中 | ランタイムイメージ、絶対パス、書き込み権限を確認し、1 ディスクに同時に書き込む VM を 1 台に限定します。 |
+| QEMU が実行中 | IPv4 専用ブリッジ、ゲストの DHCP、現在のアドレスを確認します。ランタイム交換で変わる場合があります。 |
+| `Permission denied` | ゲストのアカウント、公開鍵、初回設定を確認します。カスタムデータが自動生成設定を置き換えている場合があります。 |
+
+## SSH ルールを使う場合 [#ssh]
+
+プロキシ構成の場合のみ `desktop-ssh` を確認します。ローカルポート `5555` の転送先は `global.desktop.v` の `22` です。Linux 内の SSH サービスを確認し、ディスク書き込み中の強制停止を避けます。
+
+```sh
+nanocl resource inspect desktop-ssh
+```
+
+[SSH の確認](/ja/open-source/nanocl/configuration/virtual-machine#verify)

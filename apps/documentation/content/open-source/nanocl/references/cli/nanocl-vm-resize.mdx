@@ -1,0 +1,42 @@
+---
+title: "nanocl vm resize"
+description: "Increase CPU, memory or boot disk capacity without restarting the VM."
+timestamp: 1798729204000
+---
+
+# nanocl vm resize
+
+Increase CPU, memory or boot disk capacity without restarting the VM.
+
+## Usage [#usage]
+
+```text
+nanocl vm resize <--cpu <CPU>|--memory <MEMORY>|--disk-size <BYTES>> <KEY>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<KEY>` | Canonical VM key |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `--cpu <CPU>` | Total vCPUs up to `MaxCpu` |
+| `--memory <MEMORY>` | Total memory in MiB up to `MaxMemory`. Increase in 128 MiB steps |
+| `--disk-size <BYTES>` | Total boot disk size in bytes. Expand guest partitions and filesystems separately |
+| `-h, --help` | Print help |
+
+> The values are totals. Check boot limits first, then verify `Persistent` and the guest after the change.
+
+## Example [#example]
+
+```sh
+nanocl vm resources global.desktop
+nanocl vm resize global.desktop --cpu 4 --memory 2048
+nanocl vm resources global.desktop
+```
+
+[Grow a running VM](/open-source/nanocl/operations/vm-resize) · [`nanocl vm`](/open-source/nanocl/references/cli/nanocl-vm) · [Command index](/open-source/nanocl/references/cli/commands)

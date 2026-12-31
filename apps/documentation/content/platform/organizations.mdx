@@ -1,0 +1,49 @@
+---
+title: "Organizations and roles"
+description: "Choose a workspace, invite a teammate and check which actions a member, administrator or owner can take."
+keywords: ["Next Hat Platform","Console","Registry","Organizations and roles"]
+timestamp: 1798738541000
+---
+
+# Organizations and roles
+
+Before registering a server or issuing a registry credential, check the workspace selector in the [Console](https://next-hat.com/console). A personal workspace and an organization have separate inventories.
+
+## Select the organization [#workspace]
+
+Open the selector at the top left. Choose the organization, then confirm its name and your role above **Overview**. In the example, the operator is an **admin** of **Northstar Operations**. Switching workspaces changes which machines, repositories and settings you see.
+
+![The workspace selector shows Northstar Operations and the admin role.](/img/platform/overview.png)
+
+If an organization is missing, check the account that accepted the invitation. Ask an owner to verify your membership. In this version, only a Platform administrator can create a workspace. An organization administrator can invite people to an existing one.
+
+## Choose the least access needed [#permissions]
+
+These permissions apply to an organization with the relevant service enabled. For example, give a deployment account **Member** if it only pulls images.
+
+| Action | Member | Admin | Owner |
+| --- | --- | --- | --- |
+| View monitored machines | Yes | Yes | Yes |
+| Register a machine or change an Edge route | No | Yes | Yes |
+| Pull a private image | Yes | Yes | Yes |
+| Push images or delete tags | No | Yes | Yes |
+| Invite a member or administrator | No | Yes | Yes |
+| Grant the Owner role | No | No | Yes |
+
+## Invite a teammate [#invite]
+
+1. Open **Identity → Members → Invite member** in the selected organization.
+2. Enter the email of the account that will accept the invitation. Choose **Role**. Expand **Link expires in** to adjust the seven-day default.
+3. Select **Create invitation link**. Copy the link before closing the dialog and send it privately to that person. The Console shows it only once.
+
+![Invitation form for alex@example.com with Member selected and a seven-day expiry.](/img/platform/invite.png)
+
+Ask the recipient to sign in with the invited address and accept the link. Search **Members** for their email to check the role. If you sent the wrong link, use **Revoke invitation** on the pending invitation before creating another.
+
+## Change or remove access [#review]
+
+In the member’s actions, choose **Change role**. Admins can change a Member to Admin. Ask an Owner to manage another Admin or Owner. Keep at least one active Owner.
+
+**Disable member** and **Remove from organization** affect this membership. The account and its other memberships remain. Review Identity groups and SSO access separately. For a service that is still unavailable, [check the workspace and role](/platform/troubleshooting#access).
+
+[Roles and credentials](/platform/references/access)

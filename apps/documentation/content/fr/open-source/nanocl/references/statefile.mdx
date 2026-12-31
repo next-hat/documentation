@@ -1,0 +1,37 @@
+---
+title: "Statefile"
+description: "Identifiez le rôle de chaque section du Statefile Nanocl 0.19 et consultez les champs du schéma du démon."
+timestamp: 1798728749000
+---
+
+# Statefile
+
+import ApiSchema from '@/components/api_schema'
+
+Un Statefile décrit la configuration à appliquer. Indiquez `ApiVersion: v0.19` pour Nanocl 0.19. Chaque ressource de contrôleur porte sa propre version dans `Kind`.
+
+```yaml filename="web.yml"
+ApiVersion: v0.19
+Namespace: global
+Cargoes:
+- Name: docs-web
+  Containers:
+  - Name: docs-web
+    Image: nginx:alpine
+```
+
+## Choisir une section [#sections]
+
+| Clé | Rôle |
+| --- | --- |
+| [`Cargoes`](/fr/open-source/nanocl/references/objects/cargo) | Maintenir des conteneurs nommés dans l’espace de noms choisi. |
+| [`VirtualMachines`](/fr/open-source/nanocl/references/objects/virtual-machine) | Démarrer un système invité depuis un disque sur l’hôte. |
+| [`Jobs`](/fr/open-source/nanocl/references/objects/job) | Exécuter des étapes dans l’ordre sous un nom global. |
+| [`Resources`](/fr/open-source/nanocl/references/objects/resource) | Configurer un contrôleur, par exemple pour une route HTTP. |
+| [`Secrets`](/fr/open-source/nanocl/references/objects/secret) | Fournir des valeurs aux applications par référence. |
+
+Utilisez [`Args`](/fr/open-source/nanocl/configuration/state-args) pour les paramètres et [`SubStates`](/fr/open-source/nanocl/configuration/substate) pour composer plusieurs fichiers. [Prévisualiser et déployer un exemple complet](/fr/open-source/nanocl/get-started/statefile).
+
+## Schéma du Statefile [#schema]
+
+<ApiSchema locale="fr" example={false} pointer="#/components/schemas/Statefile" />

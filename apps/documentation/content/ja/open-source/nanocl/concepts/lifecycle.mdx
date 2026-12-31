@@ -1,0 +1,23 @@
+---
+title: "デプロイのライフサイクル"
+description: "変更のない計画、レプリカの正常性、クライアントの応答を個別に確認します。"
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# デプロイのライフサイクル
+
+計画はファイルと保存済みの設定を比較します。適用するとデーモンがプロセスを起動し、正常性を確認します。最後に実際のクライアントからリクエストを送ります。
+
+<ConceptFlow kind="lifecycle" locale="ja" caption="Statefile のデプロイ手順" />
+
+## レプリカが準備完了になる条件 [#ready]
+
+必須コンテナにプローブがある場合は成功が必要です。プローブなしでは、アプリが応答する前でも実行中のプロセスが準備完了と判定されます。サービスにアクセスする[ヘルスチェック](/ja/open-source/nanocl/configuration/health-checks)を追加します。
+
+## 更新中の動作 [#rollout]
+
+ホストポートの固定時は先に旧プロセスを止める場合があります。中断を見込み、新レプリカと[保存済みリビジョン](/ja/open-source/nanocl/get-started/update-a-cargo)を確認してから応答を検証します。
+
+[デプロイを確認する](/ja/open-source/nanocl/operations/statefiles#status) · [Cargo](/ja/open-source/nanocl/troubleshooting/cargo)

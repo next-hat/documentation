@@ -1,0 +1,50 @@
+---
+title: "初めての Cargo を起動する"
+description: "テスト用ホストで Nginx を起動し、Cargo と実行中のプロセスを確認します。"
+timestamp: 1798744990000
+---
+
+# 初めての Cargo を起動する
+
+## 接続先を確認する [#target]
+
+[Nanocl をインストール済み](/ja/open-source/nanocl/installation)のテスト用ホストで、作成前にコンテキストと両方のバージョンを確認します。
+
+```sh
+nanocl --version
+nanocl context list
+nanocl version
+nanocl cargo list
+nanocl metric list --wide --limit 5
+```
+
+新規インストール後は、対象ノードの新しい `nanocl.io/metrs` が表示されるまで待ちます。一覧が空のままなら、[ノードのリソースを確認](/ja/open-source/nanocl/troubleshooting/cargo#placement)してください。
+
+`--version` はローカル CLI を、`nanocl version` はデーモンも確認します。失敗したら[インストールとソケット](/ja/open-source/nanocl/installation/daemon)を確認します。どちらも 0.19 を使用します。`global.docs-web` が既にあれば、以降の例でも名前を変更してください。
+
+## Nginx を起動する [#start]
+
+```sh
+nanocl cargo run docs-web nginx:alpine
+nanocl cargo inspect global.docs-web
+nanocl ps --namespace global --kind cargo
+```
+
+**Cargo** はアプリケーションを定義します。キーは名前空間（既定では `global`）と名前（`docs-web`）の組み合わせです。この例では 1 つのレプリカで 1 つのアプリケーションコンテナが動きます。`nanocl ps` で `STATUS` が `running` の `nginx:alpine` の行を探し、`NAME` の値をすべてコピーしてください。
+
+## コンテナー内から確認する [#test]
+
+`PROCESS` をコピーした値に置き換えます。Nginx の初期ページが返れば成功です。レプリカ内で通信するため、ポートの公開や固定 IP は不要です。
+
+```sh
+nanocl exec PROCESS -- wget -qO- http://127.0.0.1/
+```
+
+続ける場合は [Cargo を更新](/ja/open-source/nanocl/get-started/update-a-cargo)します。ここで終了する場合は、テスト用の Cargo を停止して削除します。
+
+```sh
+nanocl cargo stop global.docs-web &&
+  nanocl cargo remove global.docs-web
+```
+
+[Cargo が起動しない](/ja/open-source/nanocl/troubleshooting/cargo)

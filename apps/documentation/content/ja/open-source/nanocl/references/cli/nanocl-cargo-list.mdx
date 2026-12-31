@@ -1,0 +1,35 @@
+---
+title: "nanocl cargo list"
+description: "Cargo 一覧を表示する。"
+timestamp: 1798729204000
+---
+
+# nanocl cargo list
+
+Cargo 一覧を表示する。
+
+## 書式 [#usage]
+
+```text
+nanocl cargo list [OPTIONS]
+```
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `-n, --namespace <NAMESPACE>` | 名前空間で絞り込み。既定はすべて |
+| `-q, --quiet` | キーのみ表示 |
+| `--wide` | 全列と正確な時刻を表示 |
+| `-l, --limit <LIMIT>` | 最大件数。既定は 100 |
+| `-o, --offset <OFFSET>` | 読み飛ばす件数 |
+| `--filters <FILTERS>` | 0.19 では使用不可。コマンド固有の絞り込みを使用 |
+| `-h, --help` | ヘルプを表示 |
+
+## 例 [#example]
+
+```sh
+nanocl cargo list --namespace global --wide
+```
+
+[初めての Cargo を起動する](/ja/open-source/nanocl/get-started/run-a-cargo) · [`nanocl cargo`](/ja/open-source/nanocl/references/cli/nanocl-cargo) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

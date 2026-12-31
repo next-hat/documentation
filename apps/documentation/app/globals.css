@@ -4,6 +4,9 @@
 @source "../../../packages/ui/components/header/public-header.tsx";
 @source "../../../packages/ui/components/ui/button.tsx";
 @source "../../../packages/ui/components/ui/dropdown-menu.tsx";
+@source "../../../packages/ui/components/ui/combobox.tsx";
+@source "../../../packages/ui/components/ui/input-group.tsx";
+@source "../../../packages/ui/components/ui/input.tsx";
 @source "../components";
 @source "../content";
 
@@ -78,17 +81,24 @@ a:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 4px; bord
 .docs-actions > a:last-child, .docs-resources > div > a { display: inline-flex; gap: .625rem; align-items: center; min-height: 2.5rem; font-size: .875rem; font-weight: 600; }
 .docs-query { position: relative; scroll-margin-block: calc(var(--nextra-navbar-height) + 1.25rem); }
 .docs-query > svg { top: 50%; left: 1rem; position: absolute; transform: translateY(-50%); pointer-events: none; z-index: 1; color: hsl(var(--primary)); }
-.docs-query input, .next-hat-public-header .nextra-search input {
-  color: hsl(var(--foreground)); background: hsl(var(--card)); border: 1px solid hsl(var(--input));
-  text-overflow: ellipsis;
-}
-.next-hat-public-header .nextra-search input { min-width: 0; }
-.next-hat-public-header .nextra-search input:not(:focus) { padding-right: 4.25rem; }
-.docs-query input { padding: .875rem 4rem .875rem 3rem; width: 100%; font-size: 1rem; }
-.docs-query input:focus, .next-hat-public-header .nextra-search input:focus { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
-.docs-query kbd { right: 1rem; }
+.nextra-search [data-slot=input-group] { width: 100%; background: hsl(var(--card)); }
+.nextra-search [data-slot=input-group-addon]:empty { display: none; }
+.next-hat-public-header .nextra-search { width: min(18rem, 24vw); }
+.next-hat-public-header .nextra-search [data-slot=input-group] { height: 2.25rem; }
+.nextra-search input { min-width: 0; color: hsl(var(--foreground)); text-overflow: ellipsis; }
+.nextra-search:has(button) input { padding-right: 2rem; }
+.nextra-search:has(kbd):not(:focus-within) input { padding-right: 2.5rem; }
+.next-hat-public-header .nextra-search:has(button):has(kbd):not(:focus-within) input { padding-right: 4.25rem; }
+.docs-query [data-slot=input-group] { height: 3.25rem; }
+.docs-query input { padding: .875rem 4rem .875rem 3rem; font-size: 1rem; }
+.nextra-search kbd { right: .75rem; }
+.nextra-search:has(button) kbd { right: 2.25rem; }
+.nextra-search:focus-within kbd, .nextra-mobile-nav kbd { display: none; }
 .nextra-search input::placeholder { color: hsl(var(--muted-foreground)); }
-.nextra-search-results { background: hsl(var(--popover)); border-color: hsl(var(--border)); color: hsl(var(--popover-foreground)); z-index: 50; }
+.nextra-search-results[data-slot] { width: min(32rem, calc(100vw - 2rem)); min-width: 0; max-width: var(--available-width); }
+.nextra-search-results [data-slot=combobox-list] { max-height: min(54dvh, 30rem, calc(var(--available-height) - 3rem)); }
+.nextra-search-results [data-highlighted] { background: hsl(var(--primary)/.1); }
+.nextra-search-results mark { color: hsl(var(--foreground)); background: hsl(var(--primary)/.18); border-radius: .125rem; }
 .docs-services { border-block: 1px solid hsl(var(--border)); }
 .docs-services ul { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); }
 .docs-services li + li { border-left: 1px solid hsl(var(--border)); }
@@ -126,6 +136,8 @@ a:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 4px; bord
 .nextra-sidebar { border-right: 1px solid hsl(var(--border)); }
 .nextra-sidebar > .nextra-scrollbar { padding-inline-start: 0; }
 .nextra-sidebar > .nextra-sidebar-footer { margin-inline-start: 0; }
+/* Keep closed chapters out of the initial scroll measurement and tab order. */
+:is(.nextra-sidebar, .nextra-mobile-nav) li:not(.open) > div:has(> ul) { display: none; }
 .nextra-sidebar li.active > a {
   color: hsl(var(--primary)); background: hsl(var(--primary)/.08);
   box-shadow: inset 2px 0 hsl(var(--primary)); font-weight: 600;
@@ -152,12 +164,34 @@ main[data-pagefind-body] :is(img, picture, video, div.nextra-code):not(.redoc-do
 .docs-table th { background: hsl(var(--muted)); color: hsl(var(--foreground)); font-weight: 600; }
 .docs-table tbody tr { background: hsl(var(--background)); }
 .docs-table tbody tr:nth-child(even) { background: hsl(var(--muted)/.35); }
+.recipe-actions + .nextra-code { margin-top: .5rem; }
+@media (max-width: 639px) {
+  .recipe-actions > span { width: 100%; }
+  .recipe-actions [data-slot=button] { white-space: normal; height: auto; min-height: 2rem; }
+}
 .doc-context { height: 1.875rem; gap: .375rem; font-size: .8125rem; padding-inline: .5rem; color: hsl(var(--primary)); background: hsl(var(--primary)/.06); border-color: transparent; }
 a.doc-context:hover { border-color: currentColor; }
 .docs-related { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; border-top: 1px solid hsl(var(--border)); margin-top: 3rem; padding-top: 1.5rem; }
 .docs-related span { width: 100%; }
 .docs-related a { display: flex; align-items: center; gap: .25rem; font-size: .875rem; font-weight: 500; line-height: 2; text-decoration: underline; text-decoration-color: hsl(var(--muted-foreground)/.55); text-underline-offset: .3em; }
 .docs-related a:hover { text-decoration-color: currentColor; }
+.concept-flow { container-type: inline-size; margin-block: 1.75rem; }
+.concept-flow figcaption { color: hsl(var(--muted-foreground)); font-size: .875rem; margin-bottom: .75rem; }
+.concept-flow :is(ol, li) { display: flex; flex-direction: column; align-items: center; gap: .35rem; }
+.concept-flow li, .concept-flow li > div { width: 100%; }
+.concept-flow li > div { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.concept-flow li > svg { flex: none; color: hsl(var(--primary)); }
+.concept-flow a { display: grid; align-content: center; flex: 1 1 8rem; max-width: 20rem; min-width: 0; gap: .25rem; padding: .875rem .5rem; text-align: center; border: 1px solid hsl(var(--border)); border-radius: .5rem; background: hsl(var(--card)); }
+.concept-flow a:hover { border-color: hsl(var(--primary)); }
+.concept-flow span { font-size: .8125rem; color: hsl(var(--muted-foreground)); }
+.concept-flow strong { font: 600 .875rem/1.5 var(--font-mono); overflow-wrap: anywhere; }
+.concept-flow .flow-right { display: none; }
+@container (min-width: 34rem) {
+  .concept-flow[data-linear=true] :is(ol, li) { flex-direction: row; align-items: stretch; }
+  .concept-flow[data-linear=true] li { min-width: 0; }
+  .concept-flow[data-linear=true] .flow-right { display: block; align-self: center; }
+  .concept-flow[data-linear=true] .flow-down { display: none; }
+}
 
 @media (max-width: 1023px) {
   .docs-intro { gap: 1rem; }
@@ -172,6 +206,10 @@ a.doc-context:hover { border-color: currentColor; }
   .docs-resources li p { grid-column: 1; }
 }
 @media (max-width: 767px) {
+  .docs-brand > a > span > span, .docs-brand > span { display: none; }
+  .next-hat-public-header > div, .next-hat-public-header > div > div { gap: .25rem; }
+  .next-hat-public-header button { padding-inline: .375rem; }
+  .docs-brand .docs-edition { gap: .125rem; }
   /* The closed Nextra drawer is translated offscreen but remains tabbable. */
   .next-hat-public-header:has(.docs-menu[aria-expanded=false]) + .nextra-mobile-nav { visibility: hidden; }
   .nextra-mobile-nav :is(a,button) { min-height: 2.5rem; align-items: center; }
@@ -183,7 +221,7 @@ a.doc-context:hover { border-color: currentColor; }
   .docs-intro h1:lang(ja) { font-size: min(9vw, 3.25rem); }
   .docs-intro p { font-size: 1rem; margin-block: 1rem 1.25rem; }
   .docs-handbook { max-width: 24rem; justify-self: center; }
-  .docs-query input { padding-right: 1rem; }
+  .nextra-search:has(kbd):not(:focus-within) input { padding-right: 2.25rem; }
   .docs-query kbd { display: none; }
   .site-footer { flex-direction: column; align-items: start; }
   .nextra-breadcrumb { margin-bottom: 1rem; }
@@ -192,6 +230,7 @@ a.doc-context:hover { border-color: currentColor; }
   .docs-search h1 { font-size: 2rem; }
 }
 @media (max-width: 639px) {
+  .next-hat-public-header > div { width: calc(100% - 1rem); }
   .docs-actions { column-gap: 1rem; }
   .docs-actions [data-slot=button] { padding-inline: .875rem; }
   .docs-services ul { display: block; }

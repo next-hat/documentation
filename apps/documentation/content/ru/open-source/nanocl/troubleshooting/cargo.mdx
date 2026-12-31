@@ -1,0 +1,50 @@
+---
+title: "Cargo не запускается"
+description: "Найдите причину сбоя Cargo от образа и инициализации до проверки приложения."
+timestamp: 1798744990000
+---
+
+# Cargo не запускается
+
+Используйте `Statefile.yml` из [примера веб-сервиса](/ru/open-source/nanocl/get-started/statefile). Проверьте пространство имён и остановленные процессы. Если Cargo не был создан, начните с исходной ошибки и плана.
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state status -s Statefile.yml --wide
+nanocl cargo inspect global.docs-web
+nanocl ps --namespace global --kind cargo --all --wide
+```
+
+## Реплика не получила узел [#placement]
+
+На новом узле демон может отвечать на `nanocl version` ещё до получения данных для размещения Cargo. Если операция завершилась ошибкой и процесс не появился, проверьте доступные узлы и свежие метрики ресурсов.
+
+```sh
+nanocl node list --wide
+nanocl metric list --wide --limit 20
+```
+
+Найдите запись `nanocl.io/metrs` для нужного узла за последние пять минут. Если её нет, проверьте, запущен ли `system.nmetrics.c` на узле Docker. Если метрики поступают, проверьте правила размещения и требования Cargo к ресурсам. Перед повторной попыткой снова проверьте состояние и план изменений.
+
+## Какой процесс завершился с ошибкой? [#first]
+
+После остановки процесс может остаться в выводе `nanocl ps` со значением `exited` в столбце `STATUS`. Проверяйте имя и состояние процесса. Ждать пустой таблицы не нужно.
+
+| Наблюдение | Следующая проверка |
+| --- | --- |
+| Ошибка загрузки образа | Проверьте репозиторий, тег и [секрет доступа](/ru/guides/private-deployment). |
+| Init завершился | Код 0 может быть нормальным. При ошибке проверьте команду, том и права до проверки приложения. |
+| `running` · `unhealthy` | Проверьте команду проверки, порт контейнера и задержку запуска. |
+| `PROC` | Завершившийся init снижает счётчик. Сверьте целевое состояние и `HEALTH`. |
+
+## Сопоставьте журналы [#logs]
+
+После `read` вставьте точное имя процесса или полный ID из `ps`. Сверьте время с последним развёртыванием. Старый сбой может оставаться видимым после восстановления.
+
+```sh
+read -r process
+nanocl logs -t 50 --timestamps "$process"
+nanocl state logs -s Statefile.yml -t 50 --timestamps
+```
+
+[Проверки состояния](/ru/open-source/nanocl/configuration/health-checks) · [Процессы](/ru/open-source/nanocl/configuration/process-operations) · [Домен возвращает 502](/ru/open-source/nanocl/troubleshooting/proxy)

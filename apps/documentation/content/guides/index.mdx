@@ -1,0 +1,34 @@
+---
+title: "Guides"
+description: "Find a deployment path for a VPS or a private registry, then connect a domain and check host health."
+timestamp: 1798739020000
+---
+
+# Guides
+
+Start with the result you need. The first two walkthroughs publish the same version on a test server and a public hostname using different tools.
+
+## Deploy an application [#deploy]
+
+| Task | Tools | What to verify |
+| --- | --- | --- |
+| [Deploy a private image](/guides/private-deployment) | Registry · Nanocl · Edge | `docs-v1` · Monitoring |
+| [From localhost to VPS](/guides/localhost-to-vps) | Docker · SSH · Nginx | `/api` · HTTPS |
+| [Set up SSH access](/guides/server-access) | Ubuntu · OpenSSH | Second session using a key |
+| [Deployment recipes](/open-source/nanocl/recipes) | Nanocl · Statefile | PostgreSQL · Redis · Node.js · Frontend and API |
+
+## Operate a service [#platform]
+
+Choose the [Next Hat Platform workspace](/platform#workspace) that owns your resources before you start.
+
+| I want to… | Guide |
+| --- | --- |
+| Invite a teammate and check permissions | [Organizations and roles](/platform/organizations) |
+| See the first CPU measurements | [Infrastructure monitoring](/platform/monitoring) · [Install the monitoring agent](/platform/monitoring-agent) |
+| Investigate an incident or a missing measurement | [Alerts and incidents](/platform/alerts) · [Troubleshooting](/platform/troubleshooting) |
+| Verify a tag or connect a hostname | [Container registry](/platform/registry) · [Domains and Edge](/platform/domains) |
+| Connect a device or set up a managed Home | [Private networking](/platform/vpn) · [Workstations](/platform/workstations) |
+
+## Run software on your infrastructure [#self-host]
+
+[Nanocl](/open-source/nanocl) runs containers, virtual machines and Jobs. [Nitka](/open-source/nitka) routes HTTP, TCP and UDP traffic. See the [open-source projects](/open-source) for installation and configuration.

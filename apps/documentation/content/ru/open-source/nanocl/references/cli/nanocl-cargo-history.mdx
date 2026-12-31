@@ -1,0 +1,41 @@
+---
+title: "nanocl cargo history"
+description: "Список версий Cargo или просмотр конфигурации."
+timestamp: 1798731173000
+---
+
+# nanocl cargo history
+
+Список версий Cargo или просмотр конфигурации.
+
+## Синтаксис [#usage]
+
+```text
+nanocl cargo history [OPTIONS] <KEY>
+```
+
+## Аргументы [#arguments]
+
+| Аргумент | Описание |
+| --- | --- |
+| `<KEY>` | Ключ объекта или глобальное имя |
+
+## Параметры [#options]
+
+| Параметр | Описание |
+| --- | --- |
+| `--id <UUID>` | Просмотр записи по ID |
+| `--limit <LIMIT>` | Размер страницы 1–100, по умолчанию 50 |
+| `--offset <OFFSET>` | Сколько записей пропустить, сначала новые |
+| `--display <DISPLAY>` | `yaml`, `toml` или `json`. По умолчанию список в таблице, подробности в настроенном формате |
+| `-h, --help` | Показать справку |
+
+Для одной записи используйте `--id`, а для страницы записей — `--limit` и `--offset`. Формат `--display toml` требует `--id`.
+
+## Пример [#example]
+
+```sh
+nanocl cargo history global.docs-web --limit 5
+```
+
+[Обновление образа Cargo](/ru/open-source/nanocl/get-started/update-a-cargo) · [`nanocl cargo`](/ru/open-source/nanocl/references/cli/nanocl-cargo) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands)

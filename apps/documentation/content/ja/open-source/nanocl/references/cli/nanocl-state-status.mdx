@@ -1,0 +1,38 @@
+---
+title: "nanocl state status"
+description: "Statefile の実行中のプロセス、健全性、最近の失敗を表示する。"
+timestamp: 1798729204000
+---
+
+# nanocl state status
+
+Statefile の実行中のプロセス、健全性、最近の失敗を表示する。
+
+## 書式 [#usage]
+
+```text
+nanocl state status [OPTIONS] [-- <ARGS>...]
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `[ARGS]...` | `--` の後に渡す Statefile 引数 |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `-s, --source <SOURCE>` | Statefile のパスまたは URL |
+| `--watch` | Ctrl+C まで 2 秒ごとに更新 |
+| `--wide` | 全列と正確な失敗時刻を表示 |
+| `-h, --help` | ヘルプを表示 |
+
+## 例 [#example]
+
+```sh
+nanocl state status -s Statefile.yml --watch
+```
+
+[Statefile によるデプロイを確認する](/ja/open-source/nanocl/operations/statefiles) · [`nanocl state`](/ja/open-source/nanocl/references/cli/nanocl-state) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

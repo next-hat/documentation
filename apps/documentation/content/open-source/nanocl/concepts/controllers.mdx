@@ -1,0 +1,28 @@
+---
+title: "Resources and controllers"
+description: "Find the controller that consumes a Resource and check whether the configured service responds."
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# Resources and controllers
+
+A Resource has a name, a versioned `Kind` and a `Data` payload. The daemon stores the declaration. Each controller interprets the kinds it supports and configures its own service.
+
+<ConceptFlow kind="controllers" locale="en" caption="Two independent controller schemas" />
+
+## Check both versions [#versions]
+
+`ApiVersion: v0.19` selects the Statefile format. The [proxy schema](/open-source/nanocl/references/objects/resource#proxy-rule) uses `ncproxy.io/rule/v0.16`. The [DNS schema](/open-source/nanocl/references/objects/resource#dns-rule) uses `ncdns.io/rule/v0.11`. Match each kind to its installed controller.
+
+## Check the effect [#verify]
+
+After the [local HTTP exercise](/open-source/nanocl/get-started/local-http), inspect the saved rule and then request the page on the proxy host. The second test also checks the backend.
+
+```sh
+nanocl resource inspect docs-web.test
+curl --noproxy '*' -i --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+```
+
+[Deployment lifecycle](/open-source/nanocl/concepts/lifecycle)

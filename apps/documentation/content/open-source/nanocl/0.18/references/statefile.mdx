@@ -1,0 +1,27 @@
+---
+title: "Statefile v0.18"
+description: "Check the Cargo and container fields in the Nanocl v0.18 Statefile schema."
+timestamp: 1798742296000
+---
+
+import ApiSchema from '@/components/api_schema'
+
+# Statefile v0.18
+
+Use `Namespace` to select the Cargo namespace. Each `Cargoes` entry has a `Name` and a `Containers` list. Give each container a distinct `Name` and specify the image. Expand the v0.18 schema to inspect nested fields.
+
+```yaml filename="docs-018.yml"
+ApiVersion: v0.18
+Namespace: global
+Cargoes:
+- Name: docs-018
+  Containers:
+  - Name: web
+    Image: nginx:alpine
+```
+
+[First deployment](/open-source/nanocl/0.18/get-started/statefile) · [CargoSpec](/open-source/nanocl/0.18/references/api/v0.18#schema/CargoSpec)
+
+## Statefile fields [#schema]
+
+<ApiSchema version="0.18" pointer="#/components/schemas/Statefile" />

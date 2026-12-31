@@ -1,0 +1,42 @@
+---
+title: "nanocl vm resize"
+description: "Augmenter CPU, mémoire ou disque de démarrage sans redémarrage de la VM."
+timestamp: 1798729204000
+---
+
+# nanocl vm resize
+
+Augmenter CPU, mémoire ou disque de démarrage sans redémarrage de la VM.
+
+## Syntaxe [#usage]
+
+```text
+nanocl vm resize <--cpu <CPU>|--memory <MEMORY>|--disk-size <BYTES>> <KEY>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<KEY>` | Clé canonique de la VM |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `--cpu <CPU>` | Nombre total de vCPU, limité à `MaxCpu` |
+| `--memory <MEMORY>` | Mémoire totale en Mio, limitée à `MaxMemory`. Augmentation par paliers de 128 Mio |
+| `--disk-size <BYTES>` | Taille totale du disque en octets. Agrandir séparément les partitions et systèmes de fichiers de l’invité |
+| `-h, --help` | Afficher l’aide |
+
+> Indiquez les totaux souhaités. Vérifiez les plafonds avant la demande, puis `Persistent` et le système invité après la modification.
+
+## Exemple [#example]
+
+```sh
+nanocl vm resources global.desktop
+nanocl vm resize global.desktop --cpu 4 --memory 2048
+nanocl vm resources global.desktop
+```
+
+[Agrandir une VM en cours d’exécution](/fr/open-source/nanocl/operations/vm-resize) · [`nanocl vm`](/fr/open-source/nanocl/references/cli/nanocl-vm) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands)

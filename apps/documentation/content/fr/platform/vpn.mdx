@@ -2,6 +2,7 @@
 title: Réseau privé
 description: Choisissez les routes d’un sous-réseau privé, enregistrez une passerelle Linux et vérifiez la connexion WireGuard.
 keywords: [VPN, WireGuard, sous-réseau privé, passerelle, AllowedIPs]
+timestamp: 1798728342000
 ---
 
 # Connecter un appareil avec WireGuard
@@ -10,14 +11,23 @@ Activez le [réseau privé](https://next-hat.com/products/vpn) dans votre [espac
 
 ## Choisir les routes [#routes]
 
-Pour accéder au serveur de compilation `10.20.8.12`, créez un réseau avec le sous-réseau `10.20.0.0/16`. Ce tunnel partiel laisse le reste du trafic IPv4 sur la connexion habituelle. Choisissez un tunnel intégral (`AllowedIPs = 0.0.0.0/0`) uniquement si tout le trafic IPv4 doit passer par la passerelle.
+Dans **VPN → Create network**, nommez le réseau et choisissez **Only selected IPv4 destinations and VPN DNS** pour joindre le serveur de compilation `10.20.8.12`.
+
+- **Tunnel CIDR** — `10.80.0.0/24` fournit les adresses des appareils VPN. Sélectionnez une plage libre.
+- **Destination CIDRs** — `10.20.0.0/16` contient le serveur de compilation. Le reste du trafic IPv4 conserve son chemin habituel.
+
+![Formulaire Create network avec des plages distinctes pour le tunnel et les destinations privées.](/img/platform/vpn.png)
+
+Choisissez **All IPv4 traffic, including internet traffic** seulement si la passerelle doit prendre en charge toutes les destinations IPv4 (`AllowedIPs = 0.0.0.0/0`).
 
 ## Connecter l’appareil [#enroll]
 
-1. Enregistrez la passerelle et associez son agent à l’aide du jeton à usage unique. Attendez que la console indique qu’elle est prête.
-2. Ajoutez l’appareil. Conservez son profil en lieu sûr et importez-le dans le [client WireGuard](https://www.wireguard.com/install/).
+1. Dans **Gateways → Create Gateway**, enregistrez la passerelle Linux. Choisissez **Generate enrollment token** et suivez les instructions de l’agent sur cet hôte. Attendez que la passerelle soit saine, synchronisée et joignable par son adresse publique.
+2. Dans **Devices → Connect device**, remplissez **Device name**. Choisissez **Create profile → Download .conf**. Conservez ce fichier privé dès sa création et importez-le dans [WireGuard](https://www.wireguard.com/install/).
 3. Activez le tunnel et ouvrez le service privé.
 
 ## Vérifier la route [#verify]
 
 Vérifiez que la dernière négociation est récente et que les compteurs de transfert augmentent. Si la négociation réussit mais que le service reste inaccessible, vérifiez que la destination appartient au sous-réseau choisi et que la passerelle peut la joindre.
+
+[Edge, VPN et Registry](/fr/platform/references/network#vpn)

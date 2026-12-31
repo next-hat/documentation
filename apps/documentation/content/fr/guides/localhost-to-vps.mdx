@@ -1,0 +1,182 @@
+---
+title: "De localhost au VPS"
+description: "Construisez une interface et une API Node.js, transférez les deux images Docker par SSH, vérifiez la version sur Ubuntu et activez HTTPS avec Nginx."
+timestamp: 1798738991000
+---
+
+# De localhost au VPS
+
+Une seule adresse sert la page sur `/` et l’API JSON sur `/api`. Vous utiliserez les deux mêmes images en local et sur le VPS. Nginx sur l’hôte gère HTTPS. Seul le frontend publie un port, limité à la boucle locale.
+
+## Préparer les deux machines [#prepare]
+
+Utilisez deux machines Linux de même architecture avec Bash, curl, gzip et [Docker Engine 28 ou ultérieur](https://docs.docker.com/engine/network/port-publishing/). Sur votre poste, partez d’un dossier vide. Réservez `docs-api`, `docs-web`, le réseau `docs-stack`, les deux tags `v1` et le port `18080` sur chaque machine.
+
+Utilisez un VPS Ubuntu vierge avec un [accès SSH](/fr/guides/server-access#verify). Le compte de transfert doit pouvoir exécuter Docker. Faites configurer Nginx sur l’hôte par un administrateur. Remplacez `origin.example.net` par l’adresse du VPS et `app.example.com` par un nom public libre que vous contrôlez.
+
+## Construire les deux images en local [#build]
+
+Créez une API qui identifie la version. Tout chemin autre que `/api` renvoie `404`, ce qui permet de repérer une réécriture involontaire.
+
+```sh
+mkdir api web
+cat > api/server.js <<'JS'
+const http = require('node:http')
+http.createServer((request, response) => {
+  if (request.url !== '/api') {
+    response.writeHead(404)
+    return response.end()
+  }
+  response.setHeader('Content-Type', 'application/json')
+  response.end(JSON.stringify({ release: 'v1' }) + '\n')
+}).listen(3000, '0.0.0.0')
+JS
+cat > api/Dockerfile <<'DOCKER'
+FROM node:24-alpine
+COPY server.js /app/server.js
+USER node
+CMD ["node", "/app/server.js"]
+DOCKER
+```
+
+Le navigateur appelle une URL relative. Dans le frontend, [Nginx transmet le chemin intact](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass) à `docs-api`. Le [réseau Docker dédié](https://docs.docker.com/engine/network/drivers/bridge/) résout ce nom même si l’IP change sur le VPS.
+
+```sh
+cat > web/index.html <<'HTML'
+<!doctype html>
+<meta charset="utf-8">
+<title>docs-web</title>
+<h1>docs-web · <span id="release">…</span></h1>
+<script>
+  const output = document.querySelector('#release')
+  fetch('/api').then(res => res.json())
+    .then(data => { output.textContent = data.release })
+    .catch(() => { output.textContent = 'API error' })
+</script>
+HTML
+cat > web/default.conf <<'NGINX'
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    location = /api {
+        proxy_pass http://docs-api:3000;
+    }
+}
+NGINX
+cat > web/Dockerfile <<'DOCKER'
+FROM nginx:alpine
+COPY default.conf /etc/nginx/conf.d/default.conf
+COPY index.html /usr/share/nginx/html/index.html
+DOCKER
+docker build -t docs-api:v1 api && docker build -t docs-web:v1 web
+```
+
+## Tester le trajet par le frontend [#test]
+
+Enregistrez ce script dans `start-docs.sh`. Il lance l’API avant le serveur web et s’arrête en cas de conflit de nom ou de port.
+
+```sh
+#!/bin/sh
+set -eu
+docker network create docs-stack
+docker run -d --name docs-api --network docs-stack docs-api:v1
+docker run -d --name docs-web --network docs-stack \
+  -p 127.0.0.1:18080:80 docs-web:v1
+docker network inspect docs-stack
+curl --retry 5 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18080/api
+```
+
+```sh
+sh start-docs.sh
+```
+
+Vérifiez la présence des deux conteneurs dans le réseau et de `{"release":"v1"}` sur la dernière ligne. Ouvrez [la page locale](http://127.0.0.1:18080/) et vérifiez qu’elle affiche **docs-web · v1**.
+
+## Transférer les images testées par SSH [#transfer]
+
+Sur votre poste, [exportez les deux images avec leurs tags](https://docs.docker.com/reference/cli/docker/image/save/) dans une seule archive. Créez un répertoire neuf sur le VPS pour cette version. S’il existe déjà, vérifiez son contenu avant toute copie.
+
+```bash
+(
+  set -eo pipefail
+  docker image save docs-api:v1 docs-web:v1 | gzip > docs-stack-v1.tar.gz
+  sha256sum docs-stack-v1.tar.gz start-docs.sh > SHA256SUMS
+  ssh -i "$HOME/.ssh/docs_vps" deploy@origin.example.net 'mkdir docs-stack-v1'
+  scp -i "$HOME/.ssh/docs_vps" docs-stack-v1.tar.gz start-docs.sh SHA256SUMS \
+    deploy@origin.example.net:docs-stack-v1/
+)
+```
+
+```sh
+ssh -i "$HOME/.ssh/docs_vps" deploy@origin.example.net
+```
+
+Sur le VPS, vérifiez les deux fichiers, [importez l’archive](https://docs.docker.com/reference/cli/docker/image/load/) et exécutez le même script. Attendez la même réponse JSON avant de poursuivre.
+
+```sh
+cd "$HOME/docs-stack-v1" && sha256sum -c SHA256SUMS &&
+  docker image load -i docs-stack-v1.tar.gz && sh start-docs.sh
+```
+
+## Relier le nom public [#domain]
+
+Avec le compte administrateur du VPS, vérifiez que les ports `80` et `443` sont disponibles pour Nginx. Autorisez le trafic web entrant sur ces ports et conservez l’accès SSH. Installez Nginx et créez un nouveau fichier de site.
+
+```sh
+sudo apt update && sudo apt install nginx
+sudoedit /etc/nginx/sites-available/docs-stack
+```
+
+```nginx
+server {
+    listen 80;
+    listen [::]:80;
+    server_name app.example.com;
+
+    location / {
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass http://127.0.0.1:18080;
+    }
+}
+```
+
+Activez le site une seule fois. Validez la configuration avant de recharger Nginx. La requête avec l’en-tête Host teste ce bloc avant de publier le DNS.
+
+```sh
+sudo ln -s /etc/nginx/sites-available/docs-stack /etc/nginx/sites-enabled/docs-stack
+sudo nginx -t && sudo systemctl reload nginx
+curl -fsS -H 'Host: app.example.com' http://127.0.0.1/api
+```
+
+## Activer HTTPS et tester le renouvellement [#https]
+
+Pointez l’enregistrement `A` de `app.example.com` vers l’IPv4 du VPS. Ajoutez `AAAA` seulement si IPv6 fonctionne. Depuis un autre réseau, vérifiez `curl -fsS http://app.example.com/api`. Dès que la version s’affiche, sauvegardez la configuration Nginx et [installez Certbot avec le module Nginx](https://certbot.eff.org/instructions?ws=nginx&os=snap). Sur le VPS, lancez ces commandes.
+
+```sh
+sudo certbot --nginx -d app.example.com
+sudo certbot renew --dry-run
+```
+
+Sur votre poste, exécutez `curl -fsS https://app.example.com/api` et ouvrez `https://app.example.com/`. Vérifiez la présence de `v1` des deux côtés. Pour la version suivante, utilisez de nouveaux tags et conservez l’ancienne archive jusqu’à validation de ces deux tests.
+
+## Localiser une erreur [#errors]
+
+| Symptôme | Vérification |
+| --- | --- |
+| `exec format error` | Comparez `uname -m` sur les deux hôtes. |
+| `18080/api` · `502` | Consultez `docker logs docs-api` et `docker network inspect docs-stack`. Si vous avez remplacé `docs-api`, redémarrez `docs-web` pour que Nginx résolve sa nouvelle adresse. |
+| `404` · `/api` | Dans les deux fichiers, vérifiez que `proxy_pass` se termine sans barre oblique. |
+| Certbot | Vérifiez le DNS public et le port `80` depuis l’extérieur du VPS. |
+
+## Nettoyer [#cleanup]
+
+Pour retirer le site de test, supprimez ses entrées DNS et attendez l’expiration des réponses en cache. Sur le VPS, désactivez uniquement ce site, lancez `sudo nginx -t && sudo systemctl reload nginx` et retirez tout certificat dédié avec [Certbot](https://eff-certbot.readthedocs.io/en/stable/using.html#deleting-certificates). Sur chaque machine, réservez ces commandes aux deux conteneurs de test et à leur réseau.
+
+```sh
+docker stop docs-web docs-api
+docker rm docs-web docs-api
+docker network rm docs-stack
+```
+
+[Frontend et backend](/fr/open-source/nanocl/recipes/frontend-backend) · [Déployer une image privée](/fr/guides/private-deployment)

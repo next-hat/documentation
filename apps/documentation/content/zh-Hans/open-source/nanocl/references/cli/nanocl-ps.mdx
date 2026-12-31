@@ -1,0 +1,40 @@
+---
+title: "nanocl ps"
+description: "列出运行时进程。"
+timestamp: 1798745556000
+---
+
+# nanocl ps
+
+列出运行时进程。
+
+## 用法 [#usage]
+
+```text
+nanocl ps [OPTIONS]
+```
+
+## 选项 [#options]
+
+| 选项 | 说明 |
+| --- | --- |
+| `-q, --quiet` | 只显示键 |
+| `--wide` | 显示完整列和精确时间 |
+| `-l, --limit <LIMIT>` | 最多返回条数，默认 100 |
+| `-o, --offset <OFFSET>` | 跳过的结果数 |
+| `--filters <FILTERS>` | 0.19 不接受此参数，请使用命令专用筛选选项 |
+| `-n, --namespace <NAMESPACE>` | 按命名空间筛选 |
+| `-k, --kind <KIND>` | 按对象类型筛选 |
+| `-a, --all` | 包含已停止的进程 |
+| `-h, --help` | 显示帮助 |
+
+## 示例 [#example]
+
+```sh
+nanocl ps --namespace global --kind cargo --wide
+nanocl ps --namespace global --kind cargo --quiet
+```
+
+使用 `NAME` 列定位容器。添加 `--quiet` 可以列出完整的进程 ID。使用之前部署时记录的名称前，请先确认 `STATUS`。
+
+[进程操作](/zh-Hans/open-source/nanocl/configuration/process-operations) · [`nanocl`](/zh-Hans/open-source/nanocl/references/cli/nanocl) · [命令索引](/zh-Hans/open-source/nanocl/references/cli/commands)

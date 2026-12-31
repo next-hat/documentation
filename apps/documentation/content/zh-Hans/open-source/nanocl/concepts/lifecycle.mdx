@@ -1,0 +1,23 @@
+---
+title: "部署生命周期"
+description: "分别判断计划是否有变化、副本是否健康、客户端请求是否成功。"
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# 部署生命周期
+
+计划比较文件与已保存的配置。应用后，守护进程仍需启动进程并检查健康状态。最后从实际客户端发出请求。
+
+<ConceptFlow kind="lifecycle" locale="zh-Hans" caption="Statefile 部署的三个步骤" />
+
+## 副本何时就绪？ [#ready]
+
+配置了探针的必要容器必须通过健康检查。没有探针时，运行中的进程可能在应用接收请求之前就被视为就绪。请添加[健康检查](/zh-Hans/open-source/nanocl/configuration/health-checks)来验证服务。
+
+## 更新期间 [#rollout]
+
+固定的主机端口可能要求先停止旧进程。请预留中断时间。检查新副本，比较[保存的修订](/zh-Hans/open-source/nanocl/get-started/update-a-cargo)并确认响应。
+
+[检查部署](/zh-Hans/open-source/nanocl/operations/statefiles#status) · [Cargo](/zh-Hans/open-source/nanocl/troubleshooting/cargo)

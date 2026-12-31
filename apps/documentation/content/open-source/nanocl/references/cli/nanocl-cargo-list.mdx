@@ -1,0 +1,35 @@
+---
+title: "nanocl cargo list"
+description: "List Cargoes."
+timestamp: 1798729204000
+---
+
+# nanocl cargo list
+
+List Cargoes.
+
+## Usage [#usage]
+
+```text
+nanocl cargo list [OPTIONS]
+```
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-n, --namespace <NAMESPACE>` | Limit results to one namespace. The default includes all namespaces |
+| `-q, --quiet` | Show only keys |
+| `--wide` | Show all columns and exact timestamps |
+| `-l, --limit <LIMIT>` | Maximum results, 100 by default |
+| `-o, --offset <OFFSET>` | Number of results to skip |
+| `--filters <FILTERS>` | Rejected in 0.19. Use the command’s specific filters |
+| `-h, --help` | Print help |
+
+## Example [#example]
+
+```sh
+nanocl cargo list --namespace global --wide
+```
+
+[Run your first Cargo](/open-source/nanocl/get-started/run-a-cargo) · [`nanocl cargo`](/open-source/nanocl/references/cli/nanocl-cargo) · [Command index](/open-source/nanocl/references/cli/commands)

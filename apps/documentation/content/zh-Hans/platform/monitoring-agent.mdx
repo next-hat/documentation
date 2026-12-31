@@ -1,0 +1,58 @@
+---
+title: "安装监控代理"
+description: "通过原生或 Docker 代理注册一台 Linux 主机，验证首次心跳和指标采样。"
+keywords: ["Monitoring","Linux","Docker","安装监控代理"]
+timestamp: 1798738541000
+---
+
+# 安装监控代理
+
+打开待监控 Linux 主机的终端。在控制台选择接收指标的[工作区](/zh-Hans/platform/organizations)，保留注册说明页面。
+
+## 检查主机 [#prepare]
+
+需要启用 Monitoring、拥有[注册机器的权限](/zh-Hans/platform/organizations#permissions)，并能在 Linux AMD64 或 ARM64 主机上使用 sudo。检查架构、Bash、GNU 工具、util-linux 和 curl。
+
+```sh
+uname -sm
+command -v bash curl sha256sum mktemp flock
+```
+
+主机需要 DNS 解析并能通过出站 HTTPS 访问控制台所示的 API 和下载地址。Docker 还需要访问 `ghcr.io`。监控无需开放入站端口。
+
+| 方式 | 前提条件 | 适用场景 |
+| --- | --- | --- |
+| **Native Linux** | systemd, `useradd`, `groupadd`, `runuser` | 文件系统容量、网络速率和 Ubuntu 缓存更新 |
+| **Docker** | 本机以 root 身份运行的 Docker Engine | CPU、内存及可用的接口字节计数 |
+
+## 连接一台机器 [#enroll]
+
+1. 在 **Monitoring → Machines** 中[注册主机](/zh-Hans/platform/monitoring#enroll)或打开已有记录，找到 **Connect host agent**。
+2. 选择 **Native Linux** 或 **Docker**。从自己的控制台复制 **Installation command**。命令包含当前版本并校验安装程序的校验和。截图仅为示例。
+3. 点击 **Generate token**，在目标主机执行完整命令。仅在终端提示时粘贴令牌。令牌在 15 分钟内有效且只能使用一次。重新生成会使之前未使用的令牌失效。
+
+## 验证 systemd 服务 [#native]
+
+![Native Linux 标签页中的安装程序校验命令和 Generate token 按钮。](/img/platform/agent-native.png)
+
+```sh
+sudo systemctl is-active next-hat-host-agent.service
+sudo journalctl -u next-hat-host-agent.service -n 40 --no-pager
+```
+
+确认服务为 `active`。配置存放在 `/etc/next-hat-host-agent`，私有身份数据存放在 `/var/lib/next-hat-host-agent`。请将身份数据保留在本机。
+
+## 验证 Docker 容器 [#docker]
+
+![Docker 标签页中的安装命令和不可用的主机指标说明。](/img/platform/agent-docker.png)
+
+```sh
+sudo docker ps -a --filter name=next-hat-host-agent
+sudo docker logs --tail 40 next-hat-host-agent
+```
+
+容器应处于运行状态。命名卷 `next-hat-host-agent` 在升级过程中保留身份信息。更换镜像时请保留该卷。
+
+## 等待首次采样 [#first-sample]
+
+状态从 **Awaiting enrollment** 变成 **Awaiting first heartbeat**，再变成 **Connected**。确认 **Last heartbeat** 和 **Last observation** 都在更新。CPU 使用率需要两次采样。如果某个时间戳不再更新，请先[排查原因](/zh-Hans/platform/troubleshooting#heartbeat)，再创建[告警规则](/zh-Hans/platform/alerts)。

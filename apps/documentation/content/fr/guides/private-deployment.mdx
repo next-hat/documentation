@@ -1,0 +1,128 @@
+---
+title: "Déployer une image privée"
+description: "Publiez une image dans Next Hat Registry, déployez-la avec Nanocl 0.19, reliez un domaine avec Edge et supervisez le serveur Linux."
+timestamp: 1798738802000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# Déployer une image privée
+
+Déployez un petit site qui renvoie un identifiant de version. Vous le vérifierez directement sur le serveur, puis via Edge, avant de consulter les métriques de l’hôte dans la Console.
+
+## Préparer le serveur de test [#prepare]
+
+Choisissez un espace où Registry, Edge et Monitoring sont activés. Dans une organisation, un [propriétaire ou administrateur](/fr/platform/organizations#permissions) publie l’image et crée la route. Réservez un nom d’hôte libre et un serveur Linux de test équipé de [Nanocl 0.19](/fr/open-source/nanocl/installation), de Bash et de curl.
+
+> **Test HTTP public.** Une image privée peut servir un site public. Cet exemple publie le port `18083` sur toutes les interfaces IPv4. Limitez les sources autorisées en amont du serveur et servez uniquement le texte de test. Pour de vraies données, [configurez TLS sur le serveur d’origine](/fr/platform/domains#route).
+
+## Publier la version [#push]
+
+Sur la machine de compilation, ouvrez un dossier vide et utilisez Docker pour la même architecture Linux que le serveur. Créez un [identifiant Registry](/fr/platform/registry#login) dédié. Aux invites de [Docker](https://docs.docker.com/reference/cli/docker/login/), saisissez l’adresse e-mail vérifiée du compte et ce secret. Remplacez `team` par l’espace de noms du registre. Utilisez un tag inédit à chaque compilation.
+
+```sh
+docker login cr.next-hat.com
+export DOCS_IMAGE=cr.next-hat.com/team/docs-site:v1
+printf 'docs-v1\n' > index.html
+printf 'FROM nginx:alpine\nCOPY index.html /usr/share/nginx/html/index.html\n' > Dockerfile
+docker build -t "$DOCS_IMAGE" . && docker push "$DOCS_IMAGE"
+```
+
+Dans **Registry → Repositories**, ouvrez `docs-site` et dépliez `v1`. Comparez **Manifest digest** à l’empreinte affichée par `docker push`. En cas d’écart, suspendez le déploiement. La capture montre un tag d’exemple.
+
+![Tag déplié avec l’empreinte du manifeste et l’architecture cible.](/img/platform/manifest.png)
+
+## Autoriser Nanocl à récupérer l’image [#pull-secret]
+
+Sur le serveur d’origine, vérifiez que le contexte cible bien le serveur de test et que les noms `docs.registry` et `docs-release` ainsi que le port `18083` sont libres.
+
+```sh
+nanocl version
+nanocl context list --wide
+nanocl secret list
+nanocl cargo list --namespace global
+ss -ltn "sport = :18083"
+```
+
+Enregistrez `registry-secret.yml` sur ce serveur. Dans le même espace, créez un second identifiant pour les téléchargements. Dans une organisation, un compte Member suffit. La connexion Docker sur votre poste authentifie uniquement ce client.
+
+<StatefileBlock example="recipes/registry-secret" locale="fr" />
+
+Exécutez ce bloc Bash dans un terminal privé. Saisissez l’e-mail du compte de lecture et son secret aux invites. Confirmez uniquement la création du Secret `docs.registry`. Les variables disparaissent à la fin du bloc. Ne consignez jamais le Statefile rendu dans les journaux.
+
+```bash
+(
+  set +x
+  set -e
+  read -r -p 'Registry email: ' DOCS_REGISTRY_USER
+  read -r -s -p 'Registry credential: ' DOCS_REGISTRY_TOKEN
+  printf '\n'
+  test -n "$DOCS_REGISTRY_USER" && test -n "$DOCS_REGISTRY_TOKEN" || exit 1
+  export DOCS_REGISTRY_USER DOCS_REGISTRY_TOKEN
+  nanocl state diff -s registry-secret.yml --summary
+  nanocl state apply -s registry-secret.yml
+)
+```
+
+## Démarrer le site sur le serveur [#deploy]
+
+Enregistrez `site.yml`. Le conteneur `site` référence `docs.registry` via `ImagePullSecret`. Avec `Always`, Nanocl récupère l’image au démarrage. Conservez le tag publié sans le réutiliser.
+
+<StatefileBlock example="recipes/private-deployment" locale="fr" />
+
+Sur le serveur, redéfinissez le nom exact de l’image publiée. Gardez cette variable pour toutes les commandes qui lisent `site.yml`, y compris le nettoyage.
+
+```sh
+export DOCS_IMAGE=cr.next-hat.com/team/docs-site:v1
+nanocl state diff -s site.yml --summary
+```
+
+Continuez si le plan crée uniquement `docs-release`. Attendez qu’une réplique soit saine et vérifiez que le site renvoie `docs-v1` avant de modifier le DNS.
+
+```sh
+nanocl state apply -s site.yml
+nanocl state status -s site.yml
+curl -fsS http://127.0.0.1:18083/
+```
+
+## Publier un nom de test via Edge [#edge]
+
+Dans **Domains**, [validez le domaine parent](/fr/platform/domains#ownership) avec l’enregistrement TXT. Remplacez les deux noms d’exemple. L’origine doit pointer directement vers le serveur accessible pour éviter qu’Edge se renvoie la requête.
+
+| Champ | Route de test |
+| --- | --- |
+| Hostname | `app.example.com` |
+| Origin host or IP | `origin.example.net` |
+| HTTP behavior | Forward to origin |
+| HTTP origin port | `18083` |
+| Enable TLS passthrough | Désactivé pour ce test HTTP |
+
+Cliquez sur **Create route and continue**. Notez les anciennes valeurs DNS, publiez les enregistrements indiqués dans **Traffic DNS** et sélectionnez **Check readiness** après propagation. Depuis une autre machine, vous devez retrouver `docs-v1`.
+
+```sh
+curl -fsS http://app.example.com/
+```
+
+## Vérifier séparément le serveur et la version [#monitor]
+
+Dans **Monitoring → Machines**, ouvrez ou [enregistrez le serveur d’origine](/fr/platform/monitoring#enroll). Au besoin, [installez l’agent](/fr/platform/monitoring-agent) sur cet hôte. Vérifiez que le dernier signe de vie avance et que les mesures de CPU et de mémoire sont récentes. L’agent peut continuer à envoyer ces données même si le site est en panne.
+
+| Symptôme | Premier contrôle |
+| --- | --- |
+| `denied` | [Compte de lecture, espace de noms et Secret](/fr/platform/troubleshooting#access) |
+| `127.0.0.1:18083` · `curl` ✗ | [État de la réplique et journaux du processus](/fr/open-source/nanocl/operations/statefiles) |
+| `docs-v1` → Edge `502` | [Adresse publique de l’origine, pare-feu et port](/fr/platform/domains#route) |
+| **Connected** · **Telemetry unavailable** | [Dernière mesure et métriques disponibles](/fr/platform/troubleshooting#telemetry) |
+
+[Créer une alerte sur l’hôte](/fr/platform/alerts)
+
+## Nettoyer [#cleanup]
+
+Retirez les enregistrements DNS de test ou restaurez les anciennes valeurs. Attendez l’expiration de l’ancien TTL avant de supprimer la route de test et de fermer le port `18083`. Sur le serveur, retirez uniquement le Cargo de test et son Secret dédié.
+
+```sh
+nanocl state remove -s site.yml && nanocl secret remove docs.registry
+unset DOCS_IMAGE
+```
+
+Sur la machine de compilation, exécutez `docker logout cr.next-hat.com` si la connexion était temporaire. Révoquez les deux identifiants de test dans **Registry → Credentials**. L’image reste disponible dans Registry tant que vous conservez son tag.

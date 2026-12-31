@@ -1,0 +1,46 @@
+---
+title: "nanocl state apply"
+description: "创建或更新 Statefile 中的对象。"
+timestamp: 1798729204000
+---
+
+# nanocl state apply
+
+创建或更新 Statefile 中的对象。
+
+## 用法 [#usage]
+
+```text
+nanocl state apply [OPTIONS] [-- <ARGS>...]
+```
+
+## 参数 [#arguments]
+
+| 参数 | 说明 |
+| --- | --- |
+| `[ARGS]...` | 在 `--` 后传入的 Statefile 参数 |
+
+## 选项 [#options]
+
+| 选项 | 说明 |
+| --- | --- |
+| `-s, --source <SOURCE>` | Statefile 路径或 URL |
+| `-f, --follow` | 跟踪已部署 Cargo 的日志 |
+| `-y, --yes` | 跳过确认并显示摘要 |
+| `--json` | 向标准输出逐行写入 JSON 记录。需要 `--yes` |
+| `--wide` | 应用后显示完整进程、版本和镜像 ID |
+| `-r, --reload` | 重新应用未更改的对象，可能替换工作负载或重新运行 Job |
+| `--remove-orphans` | 删除孤立对象。先用 `state diff` 配合同一选项预览 |
+| `-h, --help` | 显示帮助 |
+
+> 自动化使用 `--json` 时需要 `--yes`，不可与 `--follow` 或 `--wide` 同用。
+
+## 示例 [#example]
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state apply -s Statefile.yml
+nanocl state status -s Statefile.yml
+```
+
+[使用 Statefile 部署 Web 服务器](/zh-Hans/open-source/nanocl/get-started/statefile) · [在 CI 中检查部署](/zh-Hans/open-source/nanocl/operations/automation) · [`nanocl state`](/zh-Hans/open-source/nanocl/references/cli/nanocl-state) · [命令索引](/zh-Hans/open-source/nanocl/references/cli/commands)

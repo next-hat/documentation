@@ -1,0 +1,31 @@
+---
+title: "Update a Cargo image"
+description: "Replace the web server and use the revision history to check or undo the change."
+timestamp: 1798739492000
+---
+
+# Update a Cargo image
+
+## Record the current revision [#revision]
+
+Start with [the first Cargo](/open-source/nanocl/get-started/run-a-cargo). Save the revision ID for `nginx:alpine`. The next image serves HTTP on the same port, 80.
+
+```sh
+nanocl cargo history global.docs-web
+nanocl cargo patch global.docs-web --image httpd:alpine
+nanocl cargo inspect global.docs-web
+nanocl ps --namespace global --kind cargo
+```
+
+Check the new image and process. The Cargo key stays the same, but the process ID can change. If an update stalls, check `nanocl cargo logs global.docs-web` and the [readiness conditions](/open-source/nanocl/configuration/health-checks).
+
+## Restore Nginx [#restore]
+
+Replace `REVISION_ID` with the saved ID. Reverting restores configuration. Data in mounted volumes has its own lifecycle.
+
+```sh
+nanocl cargo revert global.docs-web REVISION_ID
+nanocl cargo inspect global.docs-web
+```
+
+[Route HTTP to this Cargo](/open-source/nanocl/get-started/local-http)

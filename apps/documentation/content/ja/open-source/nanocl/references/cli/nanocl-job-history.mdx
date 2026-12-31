@@ -1,0 +1,42 @@
+---
+title: "nanocl job history"
+description: "設定の履歴を表示するか ID でリビジョンを確認する。"
+timestamp: 1798731173000
+---
+
+# nanocl job history
+
+設定の履歴を表示するか ID でリビジョンを確認する。
+
+## 書式 [#usage]
+
+```text
+nanocl job history [OPTIONS] <KEY>
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `<KEY>` | Job 名 |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `--id <UUID>` | ID で 1 件を確認 |
+| `--limit <LIMIT>` | 1 ページ 1～100 件。既定は 50 |
+| `--offset <OFFSET>` | 新しい順で読み飛ばす件数 |
+| `--display <DISPLAY>` | `yaml`、`toml`、`json`。既定では一覧は表、詳細は設定した形式 |
+| `-h, --help` | ヘルプを表示 |
+
+1 件の取得には `--id` を、ページ単位の取得には `--limit` と `--offset` を使います。`--display toml` には `--id` が必要です。
+
+## 例 [#example]
+
+```sh
+nanocl job history docs-check
+nanocl job history docs-check --id SPEC_UUID
+```
+
+[Job の実行と履歴の確認](/ja/open-source/nanocl/operations/jobs) · [`nanocl job`](/ja/open-source/nanocl/references/cli/nanocl-job) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

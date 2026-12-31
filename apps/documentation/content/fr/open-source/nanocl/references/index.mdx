@@ -1,0 +1,27 @@
+---
+title: "Références de Nanocl 0.19"
+description: "Retrouvez une commande, un champ de Statefile ou une opération HTTP pour la version de votre démon."
+timestamp: 1798741864000
+---
+
+# Références de Nanocl 0.19
+
+Retrouvez une commande, un champ de Statefile ou une opération HTTP pour la version de votre démon.
+
+| Je veux… | Référence |
+| --- | --- |
+| Vérifier une commande ou une option | [CLI](/fr/open-source/nanocl/references/cli) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands) |
+| Décrire un déploiement | [Statefile v0.19](/fr/open-source/nanocl/references/statefile) · [c2ncl](/fr/open-source/nanocl/references/c2ncl) |
+| Choisir une charge de travail | [Cargo](/fr/open-source/nanocl/references/objects/cargo) · [Job](/fr/open-source/nanocl/references/objects/job) · [VM](/fr/open-source/nanocl/references/objects/virtual-machine) |
+| Configurer un contrôleur ou partager une valeur | [Resource](/fr/open-source/nanocl/references/objects/resource) · [Secret](/fr/open-source/nanocl/references/objects/secret) |
+| Consulter une requête ou une réponse | [curl](/fr/open-source/nanocl/references/api) · [HTTP v0.19](/fr/open-source/nanocl/references/api/v0.19) · [nanocld](/fr/open-source/nanocl/references/api/overview) |
+
+## Vérifier la version du démon [#version]
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+La première commande indique la version locale de la CLI. La dernière interroge le démon sélectionné. Utilisez sa version d’API pour vos requêtes HTTP. Sur une installation antérieure, consultez les [références 0.18](/fr/open-source/nanocl/0.18/references) avant de modifier vos Statefiles.

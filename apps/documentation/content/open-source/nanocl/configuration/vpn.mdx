@@ -1,0 +1,32 @@
+---
+title: "Reach an internal service over a VPN"
+description: "Combine ncdns and ncproxy on an internal address, then test name resolution and routing from a connected device."
+timestamp: 1798730755000
+---
+
+# Reach an internal service over a VPN
+
+import StatefileBlock from '@/components/statefile_block'
+
+Use an existing VPN with a route to the Nanocl internal gateway and a DNS resolver that can query `ncdns`. If you use Next Hat Platform, [connect your device](/platform/vpn) and check the destination CIDRs first.
+
+## Use the same address for DNS and HTTP [#route]
+
+Save this as `private.yml`. `IpAddress: Internal` resolves the name to the bridge address. `Network: Internal` listens there. A namespace alone does not configure a VPN route.
+
+<StatefileBlock example="advanced/vpn-cargo" />
+
+```sh
+nanocl state diff -s private.yml --summary
+nanocl state apply -s private.yml
+nanocl state status -s private.yml
+```
+
+## Test from the connected Linux device [#check]
+
+```sh
+getent ahostsv4 docs-private.internal
+curl -fsS http://docs-private.internal/
+```
+
+If the name fails, check the DNS resolver and the DNS rule. If the IP is correct but the request times out, check the route to that address. If the proxy returns an error, inspect the [Cargo and rule](/open-source/nanocl/operations/statefiles). Remove the example with `nanocl state remove -s private.yml`.

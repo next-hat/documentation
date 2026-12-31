@@ -1,0 +1,24 @@
+---
+title: "SubStates で Statefile を組み合わせる"
+description: "共通の Web テンプレートに親ファイルから引数を渡します。"
+timestamp: 1798728899000
+---
+
+# SubStates で Statefile を組み合わせる
+
+import StatefileBlock from '@/components/statefile_block'
+
+[引数を使うテンプレート](/ja/open-source/nanocl/configuration/state-args)を `web.yml` に保存し、同じディレクトリに次の `stack.yml` を作成します。`global.docs-preview` が使用中なら名前を変えます。
+
+<StatefileBlock example="advanced/substate" />
+
+`Path` は親ファイルからの相対パスです。引数のない子は `- ./web.yml` だけで指定できます。ここでは親から 2 つの必須引数を渡します。
+
+```sh
+nanocl state diff -s stack.yml --summary
+nanocl state apply -s stack.yml
+nanocl state status -s stack.yml
+nanocl state stats -s stack.yml --no-stream
+```
+
+出力に `global.docs-preview` があることを確認します。終了時は `nanocl state remove -s stack.yml` を実行し、子ファイルの対象を確認してから削除します。

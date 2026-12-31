@@ -1,0 +1,16 @@
+---
+title: "Nanocl 0.18 · HTTP"
+description: "Query the local 0.18 daemon through its socket and open the matching operations."
+timestamp: 1798742296000
+---
+
+# Nanocl 0.18 · HTTP
+
+The Unix socket connects to the local daemon, independently of the selected CLI context. The first request returns HTTP 202. The second reports the version. Run both as an authorized user on the daemon host.
+
+```sh
+curl -sSI --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.18/_ping
+curl -fsS --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.18/version
+```
+
+[OpenAPI v0.18](/open-source/nanocl/0.18/references/api/v0.18) · [`get_version`](/open-source/nanocl/0.18/references/api/v0.18#operation/get_version)

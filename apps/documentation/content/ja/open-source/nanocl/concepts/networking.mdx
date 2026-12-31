@@ -1,0 +1,23 @@
+---
+title: "ネットワークとサービス検出"
+description: "ホストポート、レプリカ内ループバック、DNS レコードの違いを確認します。"
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# ネットワークとサービス検出
+
+2 コンテナ構成では、ホストのポート 18082 宛ての通信が Nginx のポート 80 に届きます。Nginx はレプリカ内の `127.0.0.1:3000` を通して `/api` を Node.js に転送します。
+
+<ConceptFlow kind="networking" locale="ja" caption="/api へのリクエスト経路" />
+
+## localhost が指す場所 [#scope]
+
+同じレプリカのコンテナはネットワーク名前空間を共有します。別のレプリカのループバックは独立しています。`NetworkMode` と `PortBindings` は Cargo に指定します。名前付きブリッジは Docker ホストに属します。同じ Nanocl 名前空間だけではホスト間は接続されません。
+
+## 名前解決 [#dns]
+
+[DNS ルール](/ja/open-source/nanocl/references/objects/resource#dns-rule)は `ncdns` を使うクライアントにアドレスを返します。プロキシルールはキーとポートで転送先を選びます。[curl でルートを確認](/ja/open-source/nanocl/get-started/local-http#verify)してからクライアントの名前解決結果と比較します。
+
+[Nginx + Node.js](/ja/open-source/nanocl/recipes/frontend-backend) · [ストレージと永続化](/ja/open-source/nanocl/concepts/storage)

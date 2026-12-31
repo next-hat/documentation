@@ -1,0 +1,43 @@
+---
+title: "nanocl vm patch"
+description: "ランタイムを置き換えて VM を更新する。"
+timestamp: 1798729204000
+---
+
+# nanocl vm patch
+
+ランタイムを置き換えて VM を更新する。
+
+## 書式 [#usage]
+
+```text
+nanocl vm patch [OPTIONS] <KEY>
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `<KEY>` | VM の完全なキー |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `--user <USER>` | ゲストの既定ユーザー |
+| `--password <PASSWORD>` | ゲストの既定パスワード |
+| `--ssh-key <SSH_KEY>` | ユーザーの SSH 公開鍵 |
+| `--hostname <HOSTNAME>` | ゲストのホスト名 |
+| `--cloud-init <CLOUD_INIT>` | cloud-init の有効化（`true` または `false`） |
+| `--cloud-init-user-data <FILE>` | cloud-init の完全なユーザーデータ。UTF-8 ファイル、最大 64 KiB |
+| `--clear-cloud-init-user-data` | `User`、`Password`、`SshKey` からの自動設定を復元 |
+| `--console <CONSOLE>` | ブラウザーコンソールを有効化（`true` または `false`） |
+| `--cpu <CPU>` | vCPU 数。省略すると現在値を維持 |
+| `--mem <MEMORY>` | メモリ（MiB）。省略すると現在値を維持 |
+| `--max-cpu <MAX_CPU>` | 起動時の vCPU 上限。変更時にランタイムを置換 |
+| `--max-memory <MAX_MEMORY>` | 起動時のメモリ上限（MiB）。変更時にランタイムを置換 |
+| `--kvm` | KVM を有効化 |
+| `--net-iface <NET_IFACE>` | VM のネットワークインターフェース |
+| `-h, --help` | ヘルプを表示 |
+
+[Linux VM を起動する](/ja/open-source/nanocl/configuration/virtual-machine) · [`nanocl vm`](/ja/open-source/nanocl/references/cli/nanocl-vm) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

@@ -1,0 +1,25 @@
+---
+title: "Nanocl Nightly"
+description: "This snapshot follows the development branch at the revision below. It targets the v0.19 API. Later nightly builds may change commands and fields without notice."
+timestamp: 1798745411000
+---
+
+# Nanocl Nightly
+
+This snapshot follows the development branch at the revision below. It targets the v0.19 API. Later nightly builds may change commands and fields without notice.
+
+[0.19.0 Nightly](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0-nightly) · [ca26df87](https://github.com/next-hat/nanocl/tree/ca26df87a22e6c9ffa2b060f73c7b872d83655b0) · [Installation](/open-source/nanocl/nightly/installation) · [First deployment](/open-source/nanocl/nightly/get-started/statefile) · [References](/open-source/nanocl/nightly/references)
+
+## Check the CLI and daemon [#version]
+
+The local CLI version comes from `--version`. Check the context before `nanocl version` contacts the daemon.
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+Keep the CLI revision, daemon `Channel` and `Commit ID` with each test result. Two builds can report 0.19.0 and differ. Reserve a fresh host for nightly and leave the stable cluster untouched.
+
+[HTTP v0.19](/open-source/nanocl/nightly/references/api) · [Stable release 0.19.0](/open-source/nanocl) · [Nanocl 0.18.1](/open-source/nanocl/0.18)

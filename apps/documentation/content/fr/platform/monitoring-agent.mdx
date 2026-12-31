@@ -1,0 +1,58 @@
+---
+title: "Installer l’agent de supervision"
+description: "Enregistrez une machine Linux avec l’agent natif ou Docker et vérifiez le premier signe de vie et le premier relevé."
+keywords: ["Monitoring","Linux","Docker","Installer l’agent de supervision"]
+timestamp: 1798738541000
+---
+
+# Installer l’agent de supervision
+
+Ouvrez un terminal sur la machine Linux à superviser. Dans la Console, sélectionnez [l’espace](/fr/platform/organizations) qui recevra ses métriques. Gardez les instructions d’enregistrement à portée de main.
+
+## Vérifier l’hôte [#prepare]
+
+Il vous faut la supervision activée, le droit [d’enregistrer une machine](/fr/platform/organizations#permissions) et sudo sur un hôte Linux AMD64 ou ARM64. Vérifiez l’architecture, Bash, les utilitaires GNU, util-linux et curl.
+
+```sh
+uname -sm
+command -v bash curl sha256sum mktemp flock
+```
+
+L’agent utilise le DNS et les connexions HTTPS sortantes vers l’API et le serveur de téléchargement indiqués dans la Console. Docker doit aussi joindre `ghcr.io`. La supervision n’exige aucune ouverture de port entrant.
+
+| Méthode | Prérequis | À privilégier pour |
+| --- | --- | --- |
+| **Native Linux** | systemd, `useradd`, `groupadd`, `runuser` | Capacité des disques, débits réseau et mises à jour Ubuntu en cache |
+| **Docker** | Docker Engine local en mode root | Processeur, mémoire et éventuellement compteurs d’octets des interfaces |
+
+## Connecter une machine [#enroll]
+
+1. Dans **Monitoring → Machines**, [enregistrez l’hôte](/fr/platform/monitoring#enroll) ou ouvrez sa fiche existante. Repérez **Connect host agent**.
+2. Choisissez **Native Linux** ou **Docker**. Copiez **Installation command** depuis votre Console. La commande indique la version à utiliser et vérifie la somme de contrôle du programme d’installation. La capture sert d’exemple.
+3. Cliquez sur **Generate token** et exécutez toute la commande sur l’hôte cible. Collez le jeton uniquement à l’invite du terminal. Il est valable 15 minutes pour un seul usage. Un nouveau jeton invalide le précédent encore inutilisé.
+
+## Vérifier le service systemd [#native]
+
+![Onglet Native Linux avec la commande qui vérifie le programme d’installation et le bouton Generate token.](/img/platform/agent-native.png)
+
+```sh
+sudo systemctl is-active next-hat-host-agent.service
+sudo journalctl -u next-hat-host-agent.service -n 40 --no-pager
+```
+
+Vérifiez que le service est `active`. L’installateur place la configuration dans `/etc/next-hat-host-agent` et l’identité privée dans `/var/lib/next-hat-host-agent`. Conservez cette identité sur la machine.
+
+## Vérifier le conteneur Docker [#docker]
+
+![Onglet Docker avec la commande d’installation et les limites de collecte sur l’hôte.](/img/platform/agent-docker.png)
+
+```sh
+sudo docker ps -a --filter name=next-hat-host-agent
+sudo docker logs --tail 40 next-hat-host-agent
+```
+
+Le conteneur doit être en cours d’exécution. Le volume nommé `next-hat-host-agent` conserve son identité entre les mises à niveau. Gardez-le lors du changement d’image.
+
+## Attendre le premier relevé [#first-sample]
+
+L’état passe de **Awaiting enrollment** à **Awaiting first heartbeat**, puis à **Connected**. Vérifiez que **Last heartbeat** et **Last observation** progressent. Le calcul du taux d’utilisation du processeur nécessite deux relevés. Si un horodatage se fige, [diagnostiquez l’interruption](/fr/platform/troubleshooting#heartbeat) avant de créer une [règle d’alerte](/fr/platform/alerts).

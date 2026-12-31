@@ -1,0 +1,50 @@
+---
+title: "Exécuter un Job et lire son historique"
+description: "Exécutez deux étapes dans l’ordre et distinguez les identifiants d’exécution des révisions de configuration."
+timestamp: 1798739492000
+---
+
+# Exécuter un Job et lire son historique
+
+## Définir deux étapes [#steps]
+
+Enregistrez `job.yml`. Les noms des Jobs sont globaux. Vérifiez avec `nanocl job list` que `docs-check` est libre. Chaque étape utilise un nouveau conteneur. Un échec empêche le démarrage de l’étape suivante.
+
+```yaml filename="job.yml"
+ApiVersion: v0.19
+Jobs:
+- Name: docs-check
+  Containers:
+  - Image: alpine:3.22
+    Cmd: ["sh", "-ec", "test -r /etc/os-release"]
+  - Image: alpine:3.22
+    Cmd: ["echo", "checks passed"]
+```
+
+```sh
+nanocl state diff -s job.yml --summary
+nanocl state apply -s job.yml
+nanocl job wait docs-check
+nanocl job runs docs-check
+nanocl job logs docs-check
+```
+
+`Accepted` confirme la prise en charge. Vérifiez que les deux étapes ont renvoyé le code `0`. Si une exécution est active ou `Unknown`, inspectez-la avant de demander son arrêt. Deux exécutions ne peuvent pas se chevaucher.
+
+## Quel identifiant utiliser ? [#identifiers]
+
+Prenez `RUN_UUID` dans `runs` pour consulter le résultat des étapes et `SPEC_UUID` dans `history` pour lire la déclaration enregistrée. Les traces d’exécution survivent à la suppression, mais les journaux Docker peuvent disparaître avec les conteneurs.
+
+```sh
+nanocl job runs docs-check --id RUN_UUID --display json
+nanocl job history docs-check
+nanocl job history docs-check --id SPEC_UUID
+```
+
+## Relancer ou restaurer [#rerun]
+
+- Pour rejouer le même Job, utilisez `nanocl job start docs-check`. Réappliquer le fichier identique le laisse inchangé. Modifier l’image ou la commande, ou utiliser `--reload`, le remplace et le relance. Un [changement de limites](/fr/open-source/nanocl/operations/resize) conserve l’exécution.
+- `nanocl job revert docs-check SPEC_UUID` interrompt le travail en cours et recrée le Job sans le lancer immédiatement. Une planification restaurée peut le lancer plus tard. En cas d’échec, vérifiez le Job avant de réessayer.
+- Retirez l’exemple avec `nanocl state remove -s job.yml`.
+
+[Un Job s’arrête trop tôt](/fr/open-source/nanocl/troubleshooting/job)

@@ -1,0 +1,44 @@
+---
+title: "nanocl job resize"
+description: "Job を置き換えずにステップの制限を変更する。"
+timestamp: 1798729204000
+---
+
+# nanocl job resize
+
+Job を置き換えずにステップの制限を変更する。
+
+## 書式 [#usage]
+
+```text
+nanocl job resize [OPTIONS] <--cpu <CPU>|--memory <MEMORY>|--cpu-shares <CPU_SHARES>|--cpuset-cpus <CPUSET_CPUS>|--pids-limit <PIDS_LIMIT>|--memory-swap <MEMORY_SWAP>> <KEY>
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `<KEY>` | Job 名 |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `--cpu <CPU>` | CPU コア数の割り当て。最小 `0.01` |
+| `--memory <MEMORY>` | メモリ上限（MiB、最小 6）。下げるとプロセスが終了する場合があります |
+| `--cpu-shares <CPU_SHARES>` | CPU の相対ウェイト（2～262144） |
+| `--cpuset-cpus <CPUSET_CPUS>` | 使用可能な CPU。例 `0,2-3` |
+| `--pids-limit <PIDS_LIMIT>` | タスク上限。`-1` で無制限 |
+| `--memory-swap <MEMORY_SWAP>` | メモリとスワップの合計（MiB）。無制限（`-1`）への変更は起動前に実行 |
+| `--step <STEP>` | 0 始まりの番号。複数ステップでは必須 |
+| `-h, --help` | ヘルプを表示 |
+
+> 最初のステップは `0` です。完了済みのステップは再実行されません。
+
+## 例 [#example]
+
+```sh
+nanocl job resize docs-check --step 0 --cpu-shares 512 --pids-limit 64
+```
+
+[コンテナーを置き換えずに制限を変更する](/ja/open-source/nanocl/operations/resize) · [`nanocl job`](/ja/open-source/nanocl/references/cli/nanocl-job) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

@@ -1,0 +1,52 @@
+---
+title: "nanocl"
+description: "Nanocl のワークロード、デプロイ、インストールを管理する。"
+timestamp: 1798729204000
+---
+
+# nanocl
+
+Nanocl のワークロード、デプロイ、インストールを管理する。
+
+## 書式 [#usage]
+
+```text
+nanocl [OPTIONS] <COMMAND>
+```
+
+## サブコマンド [#commands]
+
+| コマンド | 説明 |
+| --- | --- |
+| [`nanocl state`](/ja/open-source/nanocl/references/cli/nanocl-state) | Statefile のプレビュー、適用、監視、削除を行う |
+| [`nanocl cargo`](/ja/open-source/nanocl/references/cli/nanocl-cargo) | Cargo を管理する |
+| [`nanocl job`](/ja/open-source/nanocl/references/cli/nanocl-job) | Job と実行を管理する |
+| [`nanocl vm`](/ja/open-source/nanocl/references/cli/nanocl-vm) | 仮想マシンを管理する |
+| [`nanocl resource`](/ja/open-source/nanocl/references/cli/nanocl-resource) | コントローラーのリソースを管理する |
+| [`nanocl secret`](/ja/open-source/nanocl/references/cli/nanocl-secret) | シークレットを管理する |
+| [`nanocl namespace`](/ja/open-source/nanocl/references/cli/nanocl-namespace) | 名前空間を管理する |
+| [`nanocl context`](/ja/open-source/nanocl/references/cli/nanocl-context) | デーモンのコンテキストを管理する |
+| [`nanocl event`](/ja/open-source/nanocl/references/cli/nanocl-event) | イベントを表示または追跡する |
+| [`nanocl metric`](/ja/open-source/nanocl/references/cli/nanocl-metric) | メトリクスを確認する |
+| [`nanocl node`](/ja/open-source/nanocl/references/cli/nanocl-node) | ノードを管理する（試験的機能） |
+| [`nanocl ps`](/ja/open-source/nanocl/references/cli/nanocl-ps) | プロセス一覧を表示する |
+| [`nanocl inspect`](/ja/open-source/nanocl/references/cli/nanocl-inspect) | プロセスの詳細を確認する |
+| [`nanocl logs`](/ja/open-source/nanocl/references/cli/nanocl-logs) | プロセスログを確認する |
+| [`nanocl stats`](/ja/open-source/nanocl/references/cli/nanocl-stats) | プロセスの使用量を表示する |
+| [`nanocl exec`](/ja/open-source/nanocl/references/cli/nanocl-exec) | プロセス内でコマンドを実行する |
+| [`nanocl kill`](/ja/open-source/nanocl/references/cli/nanocl-kill) | プロセスにシグナルを送る |
+| [`nanocl info`](/ja/open-source/nanocl/references/cli/nanocl-info) | Nanocl ホスト情報を表示する |
+| [`nanocl version`](/ja/open-source/nanocl/references/cli/nanocl-version) | CLI とデーモンのバージョンを表示する |
+| [`nanocl backup`](/ja/open-source/nanocl/references/cli/nanocl-backup) | 現在の構成を Statefile に書き出す |
+| [`nanocl install`](/ja/open-source/nanocl/references/cli/nanocl-install) | Nanocl のローカルコンポーネントを導入する |
+| [`nanocl uninstall`](/ja/open-source/nanocl/references/cli/nanocl-uninstall) | Nanocl コンポーネントをアンインストールする |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `-H, --host <HOST>` | デーモンの接続先。Linux では通常 `unix:///run/nanocl/nanocl.sock` |
+| `-h, --help` | ヘルプを表示。`-h` で要約を表示 |
+| `-V, --version` | CLI のバージョンを表示 |
+
+[コマンド索引](/ja/open-source/nanocl/references/cli/commands)

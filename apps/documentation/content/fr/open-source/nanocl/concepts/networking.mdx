@@ -1,0 +1,23 @@
+---
+title: "Réseau et découverte"
+description: "Distinguez le port de l’hôte, la boucle locale d’une réplique et un enregistrement DNS."
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# Réseau et découverte
+
+Dans la recette à deux conteneurs, une requête sur le port 18082 de l’hôte atteint Nginx sur le port 80. Nginx transmet `/api` à Node.js via `127.0.0.1:3000` dans la réplique.
+
+<ConceptFlow kind="networking" locale="fr" caption="Parcours d’une requête vers /api" />
+
+## Où se trouve localhost ? [#scope]
+
+Les conteneurs d’une réplique partagent un espace réseau. Une seconde réplique a sa propre boucle locale. Placez `NetworkMode` et `PortBindings` sur le Cargo. Un pont nommé appartient à son hôte Docker. Deux hôtes avec le même espace de noms Nanocl ne sont pas reliés pour autant.
+
+## Résolution de noms [#dns]
+
+Une [règle DNS](/fr/open-source/nanocl/references/objects/resource#dns-rule) fournit une adresse aux clients de `ncdns`. Une règle de proxy choisit un service par clé et port. Testez d’abord la [route avec curl](/fr/open-source/nanocl/get-started/local-http#verify), puis comparez l’adresse résolue par votre client.
+
+[Nginx + Node.js](/fr/open-source/nanocl/recipes/frontend-backend) · [Stockage et persistance](/fr/open-source/nanocl/concepts/storage)

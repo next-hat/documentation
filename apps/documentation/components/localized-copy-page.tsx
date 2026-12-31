@@ -1,10 +1,12 @@
 'use client'
 
+import { useRef } from 'react'
 import { Button, Select } from 'nextra/components'
 import { useCopy } from 'nextra/hooks'
 import { ArrowRightIcon, ChatGPTIcon, ClaudeIcon, CopyIcon, LinkArrowIcon } from 'nextra/icons'
 import { useConfig, useThemeConfig } from 'nextra-theme-docs'
 import type { Locale } from '@/lib/locales'
+import { pageMarkdown } from '@/lib/page-markdown'
 
 const labels = {
   en: {
@@ -51,16 +53,22 @@ function Item({ icon: Icon, title, description, isExternal }: {
   </div>
 }
 
-export function LocalizedCopyPage({ sourceCode, locale }: { sourceCode: string; locale: Locale }) {
+export function LocalizedCopyPage({ locale }: { locale: Locale }) {
+  const actions = useRef<HTMLDivElement>(null)
   const { copy, isCopied } = useCopy()
   const { activeThemeContext } = useConfig().normalizePagesResult
   const themeConfig = useThemeConfig()
   const text = labels[locale]
-  if (!themeConfig.copyPageButton || !activeThemeContext.copyPage || !sourceCode) return null
+  if (!themeConfig.copyPageButton || !activeThemeContext.copyPage) return null
 
-  function handleCopy() { copy(sourceCode) }
+  function handleCopy() {
+    const article = actions.current?.closest('main')
+    if (!article) return
+    const markdown = pageMarkdown(article)
+    if (markdown) copy(markdown)
+  }
 
-  return <div data-pagefind-ignore className="float-end inline-flex items-stretch overflow-hidden rounded-md border">
+  return <div ref={actions} data-pagefind-ignore className="float-end inline-flex items-stretch overflow-hidden rounded-md border">
     <Button className={({ hover }) => [
       'x:ps-2 x:pe-1 x:flex x:gap-2 x:text-sm x:font-medium x:items-center',
       isCopied && 'x:opacity-70',

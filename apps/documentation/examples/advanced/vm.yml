@@ -1,12 +1,14 @@
 ApiVersion: $NANOCL_VERSION
-
 Namespace: global
 
-# See all options:
-# https://docs.next-hat.com/references/nanocl/objects/virtual-machine
 VirtualMachines:
-- Name: myvm
-  Image: /var/lib/nanocl/vm/myvm.qcow2
+- Name: desktop
+  Image: /var/lib/nanocl/vm/desktop.qcow2
+  CloudInit: false
+  Console: false
   HostConfig:
     Cpu: 2
-    Memory: 2048
+    Memory: 1024
+    MaxCpu: 4
+    MaxMemory: 4096
+    NetworkMode: vm-private

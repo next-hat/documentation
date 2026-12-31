@@ -1,0 +1,16 @@
+---
+title: "Nanocl 0.18 · HTTP"
+description: "ソケット経由でローカルの 0.18 デーモンに接続し、対応する操作を確認します。"
+timestamp: 1798742296000
+---
+
+# Nanocl 0.18 · HTTP
+
+Unix ソケットは CLI コンテキストに関係なくローカルデーモンに接続します。最初の応答は HTTP 202、次はバージョン情報です。デーモンのホスト上で権限のあるユーザーとして実行します。
+
+```sh
+curl -sSI --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.18/_ping
+curl -fsS --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.18/version
+```
+
+[OpenAPI v0.18](/ja/open-source/nanocl/0.18/references/api/v0.18) · [`get_version`](/ja/open-source/nanocl/0.18/references/api/v0.18#operation/get_version)

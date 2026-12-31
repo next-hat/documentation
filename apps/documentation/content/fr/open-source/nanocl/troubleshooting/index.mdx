@@ -1,0 +1,35 @@
+---
+title: "Dépanner Nanocl"
+description: "Identifiez la première étape en échec pour une connexion au démon, un Cargo, un proxy, une VM ou un Job."
+timestamp: 1798747218000
+---
+
+# Dépanner Nanocl
+
+Commencez par le contexte sélectionné. Remplacez les noms des exemples si vous avez déployé d’autres objets. Gardez les exports de configuration, les identifiants et les journaux bruts confidentiels.
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+Si la CLI affiche sa version et que le démon est inaccessible, comparez le [point d’accès sélectionné](/fr/open-source/nanocl/configuration/contexts#current), les droits sur le socket et l’[écoute du démon](/fr/open-source/nanocl/references/api/overview). Vérifiez les deux versions avant d’inspecter une charge.
+
+| Observation | Contrôle suivant |
+| --- | --- |
+| [Un Cargo ne démarre pas](/fr/open-source/nanocl/troubleshooting/cargo) | Image, initialisation, processus et sonde |
+| [Erreur 502 sur une route HTTP](/fr/open-source/nanocl/troubleshooting/proxy) | Nom d’hôte, règle du contrôleur et port interne |
+| [Une VM est inaccessible](/fr/open-source/nanocl/troubleshooting/vm) | QEMU, disque, DHCP et SSH |
+| [Un Job s’arrête trop tôt](/fr/open-source/nanocl/troubleshooting/job) | Identifiant d’exécution, étape en échec et effets de bord |
+
+## L’installation échoue sur une erreur de l’API Docker [#docker-api]
+
+Si `nanocl install` renvoie `client version 1.53 is too new`, Docker répond. Le moteur sélectionné ne prend pas en charge l’API utilisée par cette version.
+
+```sh
+docker context show
+docker version
+```
+
+Vérifiez le contexte et la section `Server`. Si le serveur ne répond pas, contrôlez le chemin du socket, les droits d’accès et l’état du démon. Docker Engine 29.1 prend en charge l’API jusqu’à la version 1.52. Sur un nouvel hôte de test, [installez Docker Engine](https://docs.docker.com/engine/install/) 29.2 ou ultérieur et [vérifiez à nouveau l’API](/fr/open-source/nanocl/installation/daemon#docker-api) avant de réessayer.

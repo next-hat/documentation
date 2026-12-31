@@ -1,0 +1,86 @@
+---
+title: "PostgreSQL 持久化存储"
+description: "将 PostgreSQL 数据保存到命名卷，检查就绪状态并在重建 Cargo 后读取数据。"
+timestamp: 1798745007000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# PostgreSQL 持久化存储
+
+数据库不向主机发布端口。你将在数据库容器内运行 `psql`，验证重新部署后数据是否仍然存在。
+
+## 创建数据库密钥 [#secret]
+
+在装有 Bash 和 OpenSSL 的 [Linux 测试主机](/zh-Hans/open-source/nanocl/recipes#before)上运行 `nanocl secret list` 和 `docker volume ls`。确认 `docs.pg` 和 `docs-pgdata` 均未被占用。如果卷中已有数据库，镜像会跳过初始化。
+
+在新的 Bash 会话中生成一次密码，保持会话打开直到清理完毕。Statefile 从本地 CLI 环境读取 `DOCS_PG_PASSWORD`。生成失败时请停止。保持跟踪关闭，不要分享渲染后的 Secret。
+
+```bash
+set +x
+DOCS_PG_PASSWORD=$(openssl rand -hex 32) && export DOCS_PG_PASSWORD
+test -n "$DOCS_PG_PASSWORD"
+```
+
+## 挂载数据卷 [#storage]
+
+保存为 `postgresql.yml`。[PostgreSQL 17 镜像](https://github.com/docker-library/docs/blob/master/postgres/README.md#pgdata)将数据保存在 `/var/lib/postgresql/data`。本例请保留该主版本，PostgreSQL 18 的目录结构已有变化。
+
+<StatefileBlock example="recipes/postgresql" locale="zh-Hans" />
+
+## 预览并应用 [#deploy]
+
+```sh
+nanocl context list
+nanocl state diff -s postgresql.yml --summary
+```
+
+计划应仅创建 Secret `docs.pg` 与 Cargo `global.docs-postgres`。若上下文或计划不同，请先[检查目标](/zh-Hans/open-source/nanocl/configuration/contexts)。
+
+```sh
+nanocl state apply -s postgresql.yml
+nanocl state status -s postgresql.yml
+nanocl ps --namespace global --kind cargo --wide
+```
+
+## 验证数据持久化 [#persist]
+
+等到 `nanocl state status` 显示副本健康后，在 `read` 提示处，粘贴 `nanocl ps` 中 `global.docs-postgres` 正在运行的 `db` 容器的完整 `NAME` 值。SQL 客户端使用容器内的本地套接字。
+
+```sh
+read -r db
+nanocl exec "$db" -- psql -X -U postgres -d app -v ON_ERROR_STOP=1 \
+  -c 'CREATE TABLE probe (id integer PRIMARY KEY); INSERT INTO probe VALUES (42);'
+```
+
+仅停止并删除 Cargo。[命名卷](https://docs.docker.com/engine/storage/volumes/) 会保留在 Docker 主机上。请保留 Secret，以便下一步使用。
+
+```sh
+nanocl cargo stop global.docs-postgres &&
+  nanocl cargo remove global.docs-postgres
+```
+
+两条命令都成功后，使用相同的密码再次应用同一文件。查询数据表前，请确认新进程的名称。
+
+```sh
+nanocl state apply -s postgresql.yml
+nanocl state status -s postgresql.yml
+nanocl ps --namespace global --kind cargo --wide
+read -r db
+nanocl exec "$db" -- psql -X -U postgres -d app -Atc 'SELECT id FROM probe;'
+```
+
+应返回 `42`。如果找不到表，先核对主机和卷名，再写入新数据。若启动停滞，查看 `nanocl logs "$db"` 并确认 Secret 存在。只修改 Secret 无法更改已初始化数据库的密码。
+
+## 清理 [#cleanup]
+
+不再需要测试数据库时，删除 Cargo 及其专用 Secret。
+
+```sh
+nanocl state remove -s postgresql.yml
+unset DOCS_PG_PASSWORD
+```
+
+**永久删除。** 仅在测试主机上运行 `docker volume rm docs-pgdata` 以销毁数据库。数据备份应与本地卷分开保存。
+
+[Cargo 无法启动](/zh-Hans/open-source/nanocl/troubleshooting/cargo)

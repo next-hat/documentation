@@ -1,0 +1,32 @@
+---
+title: "A VM is unreachable"
+description: "Check the VM runtime, guest network and local SSH route separately before restarting a guest."
+timestamp: 1798742551000
+---
+
+# A VM is unreachable
+
+In the [desktop example](/open-source/nanocl/configuration/virtual-machine), QEMU can run while Linux is still starting. Inspect the VM on the daemon host before changing the disk or boot configuration.
+
+```sh
+nanocl vm status global.desktop
+nanocl vm inspect global.desktop
+nanocl vm resources global.desktop
+docker network inspect vm-private
+```
+
+| Observation | Next check |
+| --- | --- |
+| QEMU stopped | Check the runtime image, absolute disk path and write access. Keep one writer per disk. |
+| QEMU running | Confirm an IPv4-only bridge, DHCP in the guest and its current address. Replacing the runtime can change it. |
+| `Permission denied` | Verify the guest account, public key and first-boot provisioning. Check whether custom user data replaced the generated account. |
+
+## When using the SSH rule [#ssh]
+
+Only for the proxy variant, check `desktop-ssh`. It must forward local port `5555` to `global.desktop.v` on port `22`. Confirm SSH is running inside Linux. Avoid forcing power off while the disk may be receiving writes.
+
+```sh
+nanocl resource inspect desktop-ssh
+```
+
+[Verify SSH](/open-source/nanocl/configuration/virtual-machine#verify)

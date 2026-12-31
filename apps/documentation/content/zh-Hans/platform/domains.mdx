@@ -1,0 +1,39 @@
+---
+title: "域名与 Edge"
+description: "验证域名，将 HTTPS 流量转发到源站，并在修改 DNS 后检查响应。"
+keywords: [Edge, 域名, DNS, TXT, 所有权, 主机名, 源站, TLS 透传]
+timestamp: 1798738541000
+---
+
+# 通过 Edge 发布主机名
+
+本例通过 Next Hat Edge 发布 `app.example.com`。请换成自己管理的主机名。需要有 Edge 和 DNS 区域的访问权限，以及可从公网访问的源站。组织内由所有者或管理员操作。
+
+## 验证父域名 [#ownership]
+
+1. 在拥有该域名的[工作区](/zh-Hans/platform#workspace)内打开 **Domains → Add domain**。输入 `example.com` 并选择可用的 Edge 目标。
+2. 添加控制台显示的 TXT 记录。如果 DNS 提供商自动补全 `example.com`，只填写相对名称。完整复制记录值。
+3. 选择 **Verify ownership**。保留 TXT 记录以供定期复查。此时流量仍使用原有 DNS 记录。
+
+## 切换 DNS 前配置路由 [#route]
+
+在 **Hostname** 中填写 `app.example.com`。在 **Origin host or IP** 中填写单独的公网地址，例如 `origin.example.net`。如果源站指回该 Edge 路由，请求会形成循环。
+
+- **HTTPS** — 使用 **TLS passthrough** 时，源站必须在 `443` 端口提供对 `app.example.com` 有效的证书。
+- **HTTP** — 转发到提供 HTTP 服务的端口（如 `80`），或在 HTTPS 可用后重定向到 HTTPS。
+
+![Edge 路由配置中的公网主机名、独立源站以及 HTTP 和 HTTPS 设置。](/img/platform/edge.png)
+
+## 切换流量并验证应用 [#verify]
+
+选择 **Create route and continue**。记下现有 DNS 值以便恢复。准备就绪后，为此主机名准确发布 **Traffic DNS** 中的记录。等待 DNS 生效后选择 **Check readiness**。
+
+```sh
+curl -i https://app.example.com/
+```
+
+确认状态码和响应内容符合预期。通配符路由需测试实际子域名。如果路由就绪但 TLS 失败，请检查源站为公网主机名提供的证书。
+
+[部署私有镜像](/zh-Hans/guides/private-deployment) · [故障排查](/zh-Hans/platform/troubleshooting#edge)
+
+[Edge、VPN 和 Registry](/zh-Hans/platform/references/network#edge)

@@ -1,0 +1,46 @@
+---
+title: "Resource"
+description: "Выберите контроллер, адрес прослушивания прокси и настройте запись DNS в Nanocl 0.19."
+timestamp: 1798746195000
+---
+
+# Resource
+
+import ApiSchema from '@/components/api_schema'
+
+Поле `Kind` выбирает контроллер для обработки `Data`. Перед применением ресурса проверьте версию контроллера. Схемы прокси и DNS независимы.
+
+## Правило прокси [#proxy-rule]
+
+`ncproxy.io/rule/v0.16` направляет запросы к цели. В [примере HTTP](/ru/open-source/nanocl/get-started/local-http) `global.docs-web.c` выбирает Cargo, а `Port: 80` — его HTTP-сервис.
+
+Краткая запись `Kind: ncproxy.io/rule` выбирает зарегистрированную версию. Демон хранит тип и версию отдельно. В 0.19 при явном суффиксе `/v0.16` команда `nanocl state diff` может показывать `update` даже после успешного развёртывания. Перед повторным применением сравните поле `Kind` и сохранённую версию, запустив команду без `--summary`.
+
+### Выбор адреса прослушивания [#proxy-rule-network]
+
+| `Network` | Адрес |
+| --- | --- |
+| `Local` | `127.0.0.1` |
+| `Internal` | Внутренний адрес моста |
+| `Public` | Обнаруженный адрес хоста |
+| `All` | Все интерфейсы |
+| `private-api` | Шлюз именованной [сети Docker](/ru/open-source/nanocl/configuration/cargo-networking) |
+
+<ApiSchema locale="ru" example={false} pointer="#/components/schemas/ResourceProxyRule" />
+
+## Правило DNS [#dns-rule]
+
+`ncdns.io/rule/v0.11` задаёт записи для клиентов DNS-контроллера. Чтобы имя указывало на внутренний шлюз, добавьте запись в `Resources`.
+
+```yaml
+Resources:
+- Name: docs-dns
+  Kind: ncdns.io/rule/v0.11
+  Data:
+    Network: Internal
+    Entries:
+    - Name: docs-web.internal
+      IpAddress: Internal
+```
+
+<ApiSchema locale="ru" example={false} pointer="#/components/schemas/ResourceDnsRule" />

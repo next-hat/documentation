@@ -1,0 +1,44 @@
+---
+title: "nanocl vm create"
+description: "VM を作成する。"
+timestamp: 1798729204000
+---
+
+# nanocl vm create
+
+VM を作成する。
+
+## 書式 [#usage]
+
+```text
+nanocl vm create [OPTIONS] <NAME> <IMAGE>
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `<NAME>` | VM 名 |
+| `<IMAGE>` | デーモンホスト上のディスクイメージの絶対パス |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `-n, --namespace <NAMESPACE>` | VM の名前空間。既定は `global` |
+| `--hostname <HOSTNAME>` | ゲストのホスト名 |
+| `--cloud-init <CLOUD_INIT>` | cloud-init を有効化（既定 `true` または `false`） |
+| `--cloud-init-user-data <FILE>` | cloud-init の完全なユーザーデータ。UTF-8 ファイル、最大 64 KiB |
+| `--console <CONSOLE>` | ブラウザーコンソールを有効化（既定 `false` または `true`） |
+| `--cpu <CPU>` | 初期 vCPU 数。既定は 1 |
+| `--mem <MEMORY>` | 初期メモリ（MiB）。既定は 512 |
+| `--max-cpu <MAX_CPU>` | 起動時の vCPU 上限。既定は初期値 |
+| `--max-memory <MAX_MEMORY>` | 起動時のメモリ上限（MiB）。既定は初期値 |
+| `--net-iface <NET_IFACE>` | VM のネットワークインターフェース |
+| `--user <USER>` | ゲストの既定ユーザー |
+| `--password <PASSWORD>` | ゲストの既定パスワード |
+| `--ssh-key <SSH_KEY>` | ユーザーの SSH 公開鍵 |
+| `--kvm` | KVM を有効化 |
+| `-h, --help` | ヘルプを表示 |
+
+[Linux VM を起動する](/ja/open-source/nanocl/configuration/virtual-machine) · [`nanocl vm`](/ja/open-source/nanocl/references/cli/nanocl-vm) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

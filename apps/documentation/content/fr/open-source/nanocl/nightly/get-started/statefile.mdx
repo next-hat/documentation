@@ -1,0 +1,41 @@
+---
+title: "Tester un déploiement nightly"
+description: "Prévisualisez, déployez et inspectez un Cargo Nginx temporaire sur le démon nightly."
+timestamp: 1798742296000
+---
+
+# Tester un déploiement nightly
+
+Sur l’hôte nightly isolé, vérifiez le contexte et la disponibilité de `global.docs-nightly`. Enregistrez `docs-nightly.yml`. Le plan doit prévoir un seul nouveau Cargo et aucune suppression. Arrêtez-vous en cas d’écart.
+
+```yaml filename="docs-nightly.yml"
+ApiVersion: v0.19
+Namespace: global
+Cargoes:
+- Name: docs-nightly
+  Containers:
+  - Name: web
+    Image: nginx:alpine
+```
+
+```sh
+nanocl context list --wide
+nanocl version
+nanocl state diff -s docs-nightly.yml --summary
+```
+
+## Inspecter la réplique [#deploy]
+
+```sh
+nanocl state apply -s docs-nightly.yml
+nanocl state status -s docs-nightly.yml --wide
+nanocl state diff -s docs-nightly.yml --summary
+```
+
+Vérifiez qu’une réplique fonctionne et que le plan est sans changement. Si le second diff indique des modifications, conservez les deux résumés et la révision du démon. Supprimez ensuite uniquement la charge de test.
+
+```sh
+nanocl state remove -s docs-nightly.yml
+```
+
+[Références](/fr/open-source/nanocl/nightly/references)

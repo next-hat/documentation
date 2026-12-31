@@ -1,0 +1,62 @@
+---
+title: "Nanocl 0.18.1 のインストール"
+description: "CLI のリリースを明示し、他の環境用のクライアントを残すためにバイナリを別のディレクトリに置きます。"
+timestamp: 1798747653000
+---
+
+# Nanocl 0.18.1 のインストール
+
+CLI のリリースを明示し、他の環境用のクライアントを残すためにバイナリを別のディレクトリに置きます。
+
+[nanocl-0.18.1](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.18.1)
+
+## Linux CLI · amd64 [#linux]
+
+Linux amd64 の空ディレクトリで対応するアーカイブを取得し、入手元を確認してから展開します。
+
+```sh
+curl -fLO https://github.com/next-hat/nanocl/releases/download/nanocl-0.18.1/nanocl_0.18.1_linux_amd64.tar.gz &&
+echo "2803d571c132817e17af05ce6b9922d7a7cbc4ae0f09b652ff9705f40526166e  nanocl_0.18.1_linux_amd64.tar.gz" | sha256sum -c -
+```
+
+```sh
+tar -xzf nanocl_0.18.1_linux_amd64.tar.gz
+export PATH="$PWD/bin:$PATH"
+nanocl --version
+```
+
+## 新しいホストのデーモン [#daemon]
+
+Docker Engine を導入した新しい Linux テストホストでソケットのグループと 0.18.1 のインストールテンプレートを確認します。グループへの参加は権限のある運用担当者に限定します。デーモンがすでにある場合、この節は不要です。
+
+```sh
+docker version
+getent group nanocl || sudo groupadd nanocl
+sudo usermod -aG nanocl "$USER"
+newgrp nanocl
+```
+
+新しいシェルで `nanocl --version` が引き続き `0.18.1` を示すことを確認してからテンプレートをダウンロードします。
+
+```sh
+getent group nanocl &&
+curl -fL https://raw.githubusercontent.com/next-hat/nanocl/fb3f8e5324ebe86b69f4635dd19d77929b435887/installer.yml -o installer.yml &&
+echo "5689f6434173f8d6b0094b80d446dcc9307bd4ff1d6131b82886199419acea28  installer.yml" | sha256sum -c -
+```
+
+ハッシュ値が一致したら、テンプレートを読んでからインストールを実行します。コンテナはすぐに起動します。
+
+```sh
+cat installer.yml
+```
+
+```sh
+nanocl install --template ./installer.yml
+```
+
+```sh
+nanocl context list
+nanocl version
+```
+
+[初めてのデプロイ](/ja/open-source/nanocl/0.18/get-started/statefile) · [CLI 0.18.1](/ja/open-source/nanocl/0.18/references/cli)

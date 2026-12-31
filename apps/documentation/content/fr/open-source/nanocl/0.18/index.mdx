@@ -1,0 +1,36 @@
+---
+title: "Nanocl 0.18.1"
+description: "Utilisez la CLI de la version 0.18.1 avec un démon 0.18. Ce guide couvre la vérification d’une installation existante et un déploiement sur un hôte jetable."
+timestamp: 1798745411000
+---
+
+# Nanocl 0.18.1
+
+> Ce manuel couvre la version précédente, 0.18. Pour un nouveau cluster, consultez [Nanocl 0.19.0](/fr/open-source/nanocl/installation).
+
+Utilisez la CLI de la version 0.18.1 avec un démon 0.18. Ce guide couvre la vérification d’une installation existante et un déploiement sur un hôte jetable.
+
+[nanocl-0.18.1](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.18.1) · [Installation](/fr/open-source/nanocl/0.18/installation) · [Premier déploiement](/fr/open-source/nanocl/0.18/get-started/statefile) · [Références](/fr/open-source/nanocl/0.18/references)
+
+## Vérifier la CLI et le démon [#version]
+
+L’option `--version` donne la version locale de la CLI. Vérifiez le contexte avant que `nanocl version` contacte le démon.
+
+```sh
+nanocl --version
+nanocl context list
+nanocl version
+```
+
+Cette version prend en charge `state apply`, `state logs` et `state remove`. Les commandes `state diff`, `state status` et `job runs` nécessitent la 0.19.
+
+## Avant une mise à niveau [#backup]
+
+Lancez l’export dans un dossier privé vide. Protégez son contenu, qui peut inclure des secrets. Sauvegardez séparément les données, les volumes et les disques des VM. Le passage à la 0.19 nécessite un nouveau cluster.
+
+```sh
+umask 077
+nanocl backup -o ./nanocl-0.18-backup
+```
+
+[Migrer vers la 0.19](/fr/open-source/nanocl/migrate)

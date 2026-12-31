@@ -1,0 +1,53 @@
+---
+title: "HTTP 路由出现 502 错误"
+description: "定位错误发生的阶段，检查控制器、代理规则和应用端口。"
+timestamp: 1798747653000
+---
+
+# HTTP 路由出现 502 错误
+
+## 应用规则时出错 [#controller]
+
+如果 `nanocl state apply` 返回 `502 Bad Gateway` 和 `ncproxy.io/rule: Connector has been disconnected`，请检查守护进程与代理控制器的连接。主机重启后，守护进程可能已经响应 CLI，而控制器仍在重启。使用标准安装时，在 Docker 主机上执行以下检查。
+
+```sh
+docker inspect --type container --format '{{.State.Status}} {{.RestartCount}}' system.ncproxy.c
+docker logs --timestamps --tail 50 system.ncproxy.c
+```
+
+确认状态保持为 `running`，且重启次数不再增加。如果次数仍在增加，请在日志中查找控制器的首条错误。之前的步骤可能已创建 Cargo。重试前，先执行 `nanocl resource list`，然后使用同一文件再次运行 `nanocl state diff`。
+
+### Nginx 操作中断 [#nginx-recovery]
+
+```text
+nginx fence: Incomplete nginx operation requires operator intervention
+```
+
+这条日志表示 `ncproxy` 无法确认上一次操作是否完成，因此阻止启动以保护配置。请暂停重试部署，保留锁文件和未完成操作的标记。
+
+请在维护窗口内按照 [ncproxy 恢复流程](https://github.com/next-hat/nanocl/blob/9c4ecedb05317ff3801fbcb51554658a9d120d86/bin/ncproxy/readme.md#startup-fencing-and-upgrading) 操作。在确认停机前，核实 `ncproxy` 以及所有共用状态目录或 PID 文件的 Nginx 进程和启动程序都已停止且不会自动重启。应用规则前再次检查控制器状态。
+
+## 请求站点时出错 [#request]
+
+HTTP 502 表明网关已响应。修改 DNS 前先确认是哪一层网关。[本地示例](/zh-Hans/open-source/nanocl/get-started/local-http)需在代理主机执行。`--resolve` 保留主机名，仅本次请求连接回环地址。
+
+```sh
+curl --noproxy '*' -i --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+```
+
+| 现象 | 下一步检查 |
+| --- | --- |
+| `200` | 若只有普通请求失败，请核对 DNS 解析结果和客户端代理设置。 |
+| `Connection refused` | 检查此主机上的 `ncproxy`、监听端口和 `Network: Local`。 |
+| `404` | 核对 `Domain`、请求路径和应用路由。 |
+| `502` | 按下方步骤检查保存的目标、副本及监听端口。 |
+
+## 追踪目标 [#backend]
+
+```sh
+nanocl resource inspect docs-web.test
+nanocl cargo inspect global.docs-web
+nanocl ps --kind cargo --namespace global --wide
+```
+
+规则指向 `global.docs-web.c` 的内部端口 `80`。确认应用正在监听并重复请求。双容器副本可[从 Nginx 测试 Node.js](/zh-Hans/open-source/nanocl/recipes/frontend-backend#debug)。公共 Edge 路由需单独检查 [Platform 源站](/zh-Hans/platform/troubleshooting#edge)。

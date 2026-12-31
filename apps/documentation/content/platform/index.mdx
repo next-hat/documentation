@@ -1,0 +1,59 @@
+---
+title: Next Hat Platform
+description: Choose a workspace, connect a Linux host to Monitoring and find the services available in the Next Hat Console.
+timestamp: 1798738541000
+---
+
+# Next Hat Platform
+
+Use the Console to manage the machines you already run. Start with a workspace, then choose a service below.
+
+## Choose a workspace [#workspace]
+
+Open the [Console](https://next-hat.com/console) and select the personal account or organization that owns the resource. Check the workspace name before creating credentials or registering a machine. Each workspace has its own inventory. The services and actions you can see depend on access and your role.
+
+In **Overview**, check the workspace selector at the top left. The examples in these guides use a fictional organization, **Northstar Operations**.
+
+![Organization overview with the workspace selector, machine counts and service navigation.](/img/platform/overview.png)
+
+[Organizations and roles](/platform/organizations)
+
+## Monitor a Linux host [#monitoring]
+
+Compare the last agent heartbeat with CPU, memory and network measurements. Select the native Linux or Docker agent based on the metrics you need.
+
+[Monitor a Linux host](/platform/monitoring)
+
+[Set up an alert and investigate an incident](/platform/alerts)
+
+[Install the monitoring agent](/platform/monitoring-agent) · [Troubleshooting](/platform/troubleshooting)
+
+## Connect devices [#vpn]
+
+With [private networking](https://next-hat.com/products/vpn), choose a WireGuard gateway and configure each device. Check which networks should pass through the tunnel before selecting split or full routing.
+
+[Connect a device with WireGuard](/platform/vpn)
+
+## Store container images [#registry]
+
+Use the [container registry](https://next-hat.com/products/registry) to push and pull images in a private namespace. Check the namespace and repository before selecting a tag.
+
+Looking for a deployment example? The [Nanocl Registry](https://nr.next-hat.com/) contains reusable [Statefiles](/open-source/nanocl/references/statefile). These describe what to run and can refer to container images.
+
+[Publish and pull a private image](/platform/registry)
+
+[Deploy a private image](/guides/private-deployment)
+
+## Manage Linux workstations [#workstations]
+
+With Workstations enabled, your organization can link directory users to Next Hat accounts and restore their Home profiles on enrolled Linux devices.
+
+[Set up a managed Home](/platform/workstations)
+
+## Route a hostname [#edge]
+
+If Edge is enabled, verify domain ownership with the TXT record shown in the Console. Choose the hostname and origin before changing traffic records. For TLS passthrough, the origin must present the certificate for that hostname.
+
+[Connect a hostname with Edge](/platform/domains)
+
+[Next Hat Platform reference](/platform/references)

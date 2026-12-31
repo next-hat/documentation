@@ -1,0 +1,46 @@
+---
+title: "Install Nanocl 0.19"
+description: "Choose the CLI for your operating system, prepare the Docker host and verify a local or remote daemon."
+timestamp: 1798745411000
+---
+
+# Install Nanocl 0.19
+
+> **Existing cluster?** [Plan the migration from 0.18](/open-source/nanocl/migrate) first. Version 0.19 requires a new cluster.
+
+> **Stable release** · [Nanocl 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · [0.18.1](/open-source/nanocl/0.18/installation) · [Nightly](/open-source/nanocl/nightly/installation)
+
+## 1. Install the CLI [#installation-guides]
+
+Install `nanocl` on the machine where you run commands. Choose **one** installation method. Check the [release assets](https://github.com/next-hat/nanocl/releases) for the version and architecture you need.
+
+| System | Binary | Installation options |
+| --- | --- | --- |
+| [Linux](/open-source/nanocl/installation/linux) | amd64 | `.deb` · `.tar.gz` · Cargo |
+| [macOS](/open-source/nanocl/installation/macos) | Apple Silicon (aarch64) | `.tar.gz` · Cargo |
+| [Windows](/open-source/nanocl/installation/windows) | amd64 | PowerShell · WSL |
+
+## 2. Choose the daemon [#prerequisites]
+
+Nanocl 0.19.0 requires a Linux host with [Docker API 1.53](/open-source/nanocl/installation/daemon#docker-api) support (Docker Engine 29.2 or later).
+
+- **New Linux host.** Install [Docker Engine](https://docs.docker.com/engine/install/) on the host that will run your workloads. Confirm `docker version` returns both client and server information. [Install the daemon and controllers](/open-source/nanocl/installation/daemon) on that host.
+- **Existing 0.19 daemon.** Obtain its endpoint and client configuration from the operator. [Select the context](/open-source/nanocl/configuration/contexts) on your workstation. The CLI alone is enough on this machine.
+
+For Docker Desktop, check the selected Docker context and the [installer options](/open-source/nanocl/references/cli/nanocl-install). The Linux socket and group instructions apply to Docker Engine on Linux.
+
+## 3. Verify both versions [#verify]
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+Check both `Channel` fields for `stable` and both version numbers for `0.19.0`. The CLI and daemon have separate commit IDs.
+
+Check the endpoint and confirm that the CLI and daemon both report 0.19. [Run Nginx on a test host](/open-source/nanocl/get-started/run-a-cargo).
+
+## Release channels [#release-channels]
+
+Use a **stable** release for routine deployments. Try **nightly** builds on an isolated test host. They can introduce incompatible changes.

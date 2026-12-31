@@ -1,0 +1,18 @@
+---
+title: "ncproxy"
+description: "Проверьте каталоги конфигурации и состояния прокси Nanocl 0.19."
+timestamp: 1798729297000
+---
+
+# ncproxy
+
+`ncproxy` преобразует [правила прокси](/ru/open-source/nanocl/references/objects/resource#proxy-rule) в конфигурацию Nginx. Для публикации через контроллер начните с [примера HTTP](/ru/open-source/nanocl/get-started/local-http).
+
+```text
+ncproxy --state-dir <STATE_DIR> [--nginx-dir <NGINX_DIR>]
+```
+
+- `--state-dir` задаёт обязательный каталог состояния.
+- `--nginx-dir` по умолчанию равен `/etc/nginx`.
+
+Параметры `--recover-nginx-fences` и `--acknowledge-nginx-stopped` предназначены для автономного восстановления. Все контроллеры, процессы Nginx и средства запуска с общим состоянием или `/run` должны оставаться остановленными.

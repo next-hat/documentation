@@ -1,0 +1,18 @@
+---
+title: "Job"
+description: "Define a finite sequence of containers and distinguish the Job specification from an individual run."
+timestamp: 1798728749000
+---
+
+# Job
+
+import ApiSchema from '@/components/api_schema'
+
+A Job has a global `Name`. Each run creates fresh containers and executes `Containers` in order. A nonzero exit stops the sequence. A [Cargo](/open-source/nanocl/references/objects/cargo) is a better fit for a long-running service.
+
+- [`job history`](/open-source/nanocl/references/cli/nanocl-job-history) lists configuration revisions. [`job runs`](/open-source/nanocl/references/cli/nanocl-job-runs) lists executions and their results.
+- [Run two steps](/open-source/nanocl/operations/jobs) or [adjust step limits](/open-source/nanocl/operations/resize).
+
+## JobPartial [#schema]
+
+<ApiSchema example={false} pointer="#/components/schemas/JobPartial" />

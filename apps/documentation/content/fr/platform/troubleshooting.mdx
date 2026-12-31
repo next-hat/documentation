@@ -1,0 +1,55 @@
+---
+title: "Dépannage"
+description: "Isolez la première étape en échec si un hôte est hors ligne, une mesure manque, un téléchargement échoue ou une route Edge renvoie une erreur."
+keywords: ["Next Hat Platform","Monitoring","Edge","Registry","Dépannage"]
+timestamp: 1798738541000
+---
+
+# Dépannage
+
+Relevez l’heure, [l’espace sélectionné](/fr/platform/organizations) et la ressource concernée avant de modifier un jeton ou un enregistrement DNS. Partez du symptôme que vous pouvez reproduire.
+
+| Symptôme | Premier contrôle |
+| --- | --- |
+| **Awaiting enrollment** | [Commande et jeton](#enrollment) |
+| **Offline** | [Dernier signe de vie](#heartbeat) |
+| **Connected** · **Telemetry unavailable** | [Dernière mesure](#telemetry) |
+| `403` · `denied` | [Compte, rôle et espace de noms](#access) |
+| Edge · `502` · TLS | [Origine, route et DNS](#edge) |
+
+## La machine ne se connecte pas [#enrollment]
+
+Vérifiez le nom de la machine et l’espace de travail. Si le jeton inutilisé a expiré, sélectionnez **Generate new token** et reprenez [l’enregistrement](/fr/platform/monitoring-agent#enroll). Si la somme de contrôle est incorrecte, interrompez l’installation et recopiez la commande depuis la Console.
+
+**Awaiting first heartbeat** signifie que l’enregistrement a réussi. Vérifiez le [service natif](/fr/platform/monitoring-agent#native) ou le [conteneur Docker](/fr/platform/monitoring-agent#docker). Si l’installation a été interrompue, essayez d’abord l’identité enregistrée. Révoquez l’agent et recommencez l’enregistrement seulement si l’identité locale est inutilisable.
+
+## L’agent est passé hors ligne [#heartbeat]
+
+Après 45 secondes sans signe de vie, un agent auparavant connecté passe à **Offline**. Le serveur peut toujours fonctionner. Ici, **Last observation** indique **Stale**. Le pourcentage de CPU affiché correspond donc à la dernière mesure connue.
+
+![Message Agent offline, mesure périmée et dernière valeur connue du CPU.](/img/platform/agent-offline.png)
+
+Vérifiez que la supervision reste activée. Comparez `date -u` sur le serveur avec les horodatages de la Console. Cherchez dans les journaux de l’agent les erreurs DNS ou de certificat et les connexions HTTPS sortantes bloquées. Après reprise, vérifiez que **Last heartbeat** avance deux fois.
+
+## Agent connecté sans mesures [#telemetry]
+
+Un signe de vie récent prouve que l’agent joint l’API. Un tiret dans **Last observation** indique qu’aucune mesure exploitable n’est disponible. Attendez le second relevé CPU et vérifiez les [métriques disponibles pour votre agent](/fr/platform/monitoring-agent#prepare).
+
+![Signe de vie récent, aucune mesure et message Telemetry unavailable.](/img/platform/telemetry-unavailable.png)
+
+Si une règle affiche **Unknown**, vérifiez la métrique sur la période concernée avant de considérer [l’incident](/fr/platform/alerts#incidents) comme résolu. Une valeur absente ne vaut pas zéro.
+
+## Service ou action indisponible [#access]
+
+Confirmez que le service est activé dans l’espace sélectionné. Vérifiez [votre rôle](/fr/platform/organizations#permissions). Si Docker accepte l’identifiant mais refuse la publication, comparez le préfixe de l’image avec l’espace de noms Registry. Le rôle Member autorise uniquement la récupération. Si Nanocl échoue, [contrôlez le Secret du conteneur](/fr/guides/private-deployment#pull-secret).
+
+## Réponse inattendue d’Edge [#edge]
+
+Pour le [TLS passthrough](/fr/platform/domains#route), remplacez les deux noms d’exemple. Comparez la réponse publique à celle de l’origine en conservant le nom d’hôte public pour HTTP et TLS.
+
+```sh
+curl -i --connect-to app.example.com:443:origin.example.net:443 https://app.example.com/
+curl -i https://app.example.com/
+```
+
+Si le premier appel échoue, vérifiez le port d’écoute et le certificat de l’origine pour `app.example.com`. Si seul le second échoue, contrôlez **Origin host or IP**, le port et **Traffic DNS** dans la [route](/fr/platform/domains#verify). Rétablissez les enregistrements DNS précédents si nécessaire.

@@ -1,0 +1,38 @@
+---
+title: "nanocl state render"
+description: "引数を展開した Statefile を標準出力またはファイルに書き出す。"
+timestamp: 1798729204000
+---
+
+# nanocl state render
+
+引数を展開した Statefile を標準出力またはファイルに書き出す。
+
+## 書式 [#usage]
+
+```text
+nanocl state render [OPTIONS] [-- <ARGS>...]
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `[ARGS]...` | `--` の後に渡す Statefile 引数 |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `-s, --source <SOURCE>` | Statefile のパスまたは URL |
+| `-o, --output <OUTPUT>` | 展開後の出力先パス |
+| `-y, --yes` | 確認を省略 |
+| `-h, --help` | ヘルプを表示 |
+
+## 例 [#example]
+
+```sh
+nanocl state render -s web.yml -- --name docs-preview --image nginx:alpine
+```
+
+[Statefile に引数を渡す](/ja/open-source/nanocl/configuration/state-args) · [`nanocl state`](/ja/open-source/nanocl/references/cli/nanocl-state) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

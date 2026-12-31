@@ -1,0 +1,48 @@
+---
+title: "Démarrer une VM Linux"
+description: "Démarrez un disque existant avec DHCP, choisissez un mode de provisionnement et contrôlez QEMU avant l’arrêt."
+timestamp: 1798739492000
+---
+
+# Démarrer une VM Linux
+
+import StatefileBlock from '@/components/statefile_block'
+
+## Préparer l’hôte et le disque [#prepare]
+
+Utilisez un hôte Linux de test avec le runtime QEMU 0.19 et un réseau Docker local de type bridge nommé `vm-private`. Vérifiez-le avec `docker network inspect vm-private`. S’il manque, créez-le avec `docker network create --driver bridge vm-private`. Le runtime propose l’adresse Docker à l’invité par DHCP. Un remplacement du runtime peut changer cette IP.
+
+Sur l’hôte du démon, réservez un disque inscriptible par VM. Utilisez une copie avec un client DHCP fonctionnel et votre propre compte déjà configuré. Ne partagez jamais un disque inscriptible entre VM actives. Enregistrez `vm.yml` en adaptant le chemin absolu.
+
+Utilisez un pont IPv4 uniquement, avec accès sortant. Vérifiez que le système invité accepte DHCP et que l’hôte peut exécuter l’image QEMU choisie.
+
+<StatefileBlock example="advanced/vm" />
+
+## Choisir le provisionnement avant le premier démarrage [#provisioning]
+
+- `CloudInit: false` démarre le disque préparé sans données d’amorçage. Laissez `Console` désactivé sauf si vous avez besoin de la console web. Son accès relève des droits d’opérateur du démon.
+- Pour une image cloud neuve, utilisez `CloudInit: true` avec `User` et `SshKey`, ou fournissez un `CloudInitUserData` complet avec comptes et clés. Ces données remplacent la configuration générée et restent dans l’historique. N’y placez aucun secret. Un redémarrage ne relance pas forcément les modules de premier démarrage.
+
+## Contrôler QEMU et l’invité [#verify]
+
+```sh
+nanocl state diff -s vm.yml --summary
+nanocl state apply -s vm.yml
+nanocl vm status global.desktop
+nanocl vm inspect global.desktop
+nanocl vm resources global.desktop
+```
+
+QEMU peut tourner pendant que Linux démarre encore. Testez séparément la connexion à l’invité ou son service. Pour un accès SSH local via `ncproxy`, utilisez cette variante complète si SSH écoute sur le port 22.
+
+<StatefileBlock example="advanced/vm-proxy" />
+
+```sh
+ssh -p 5555 YOUR_USER@127.0.0.1
+```
+
+## Arrêter proprement [#shutdown]
+
+[Agrandissez la VM active](/fr/open-source/nanocl/operations/vm-resize) ou exécutez `nanocl vm stop global.desktop --timeout 120`. L’invité doit gérer l’arrêt ACPI. En cas d’expiration, revérifiez `vm status`. `--force` coupe immédiatement l’alimentation et peut perdre des écritures.
+
+[Une VM est inaccessible](/fr/open-source/nanocl/troubleshooting/vm)

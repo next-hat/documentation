@@ -1,0 +1,38 @@
+---
+title: "nanocl state stats"
+description: "Afficher les ressources consommées par les applications du Statefile."
+timestamp: 1798729204000
+---
+
+# nanocl state stats
+
+Afficher les ressources consommées par les applications du Statefile.
+
+## Syntaxe [#usage]
+
+```text
+nanocl state stats [OPTIONS] [-- <ARGS>...]
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `[ARGS]...` | Arguments du Statefile après `--` |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-s, --source <SOURCE>` | Chemin ou URL du Statefile |
+| `--no-stream` | Afficher un seul relevé |
+| `--wide` | Inclure les limites mémoire, les entrées-sorties réseau et disque et le nombre de PID |
+| `-h, --help` | Afficher l’aide |
+
+## Exemple [#example]
+
+```sh
+nanocl state stats -s Statefile.yml --wide --no-stream
+```
+
+[Contrôler un déploiement par Statefile](/fr/open-source/nanocl/operations/statefiles) · [`nanocl state`](/fr/open-source/nanocl/references/cli/nanocl-state) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands)

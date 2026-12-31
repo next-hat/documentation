@@ -1,0 +1,58 @@
+---
+title: "Install the monitoring agent"
+description: "Enroll one Linux machine using the native or Docker agent and verify the first heartbeat and measurement."
+keywords: ["Monitoring","Linux","Docker","Install the monitoring agent"]
+timestamp: 1798738541000
+---
+
+# Install the monitoring agent
+
+Start on the Linux host you want to monitor. In the Console, select the [workspace](/platform/organizations) that should own its metrics. Keep the enrollment instructions open while you switch to the server terminal.
+
+## Check the host [#prepare]
+
+You need Monitoring enabled, permission to [register a machine](/platform/organizations#permissions), and sudo on a Linux AMD64 or ARM64 host. Check the architecture, Bash, GNU utilities, util-linux and curl.
+
+```sh
+uname -sm
+command -v bash curl sha256sum mktemp flock
+```
+
+The agent needs DNS and outbound HTTPS to the API and download host shown in your Console. Docker also needs access to `ghcr.io`. Monitoring requires no inbound port.
+
+| Method | Requirements | Best for |
+| --- | --- | --- |
+| **Native Linux** | systemd, `useradd`, `groupadd`, `runuser` | Filesystem capacity, network rates and cached Ubuntu updates |
+| **Docker** | Local rootful Docker Engine | CPU and memory on a Docker host, plus optional interface byte counters |
+
+## Connect one machine [#enroll]
+
+1. In **Monitoring → Machines**, [register the host](/platform/monitoring#enroll) or open its existing entry. Locate **Connect host agent**.
+2. Choose **Native Linux** or **Docker**. Copy **Installation command** from your Console. It contains the current version and verifies the installer checksum. The screenshot is an example.
+3. Select **Generate token** and run the complete command on the target host. Paste the token only at the terminal prompt. It is valid once for 15 minutes. A replacement cancels an unused token.
+
+## Verify the systemd service [#native]
+
+![Native Linux tab with the verified installer command and Generate token button.](/img/platform/agent-native.png)
+
+```sh
+sudo systemctl is-active next-hat-host-agent.service
+sudo journalctl -u next-hat-host-agent.service -n 40 --no-pager
+```
+
+Look for `active`. The installer stores configuration in `/etc/next-hat-host-agent` and the private identity in `/var/lib/next-hat-host-agent`. Keep the identity on this machine.
+
+## Verify the Docker container [#docker]
+
+![Docker tab with the Docker installer and information about unavailable host metrics.](/img/platform/agent-docker.png)
+
+```sh
+sudo docker ps -a --filter name=next-hat-host-agent
+sudo docker logs --tail 40 next-hat-host-agent
+```
+
+Expect a running container. The named volume `next-hat-host-agent` keeps its identity across upgrades. Preserve the volume when replacing the image.
+
+## Wait for the first sample [#first-sample]
+
+The status changes from **Awaiting enrollment** to **Awaiting first heartbeat**, then **Connected**. Confirm that **Last heartbeat** and **Last observation** both advance. CPU utilization needs two readings. If either timestamp stops advancing, [diagnose the gap](/platform/troubleshooting#heartbeat) before you create an [alert rule](/platform/alerts).

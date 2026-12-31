@@ -1,0 +1,44 @@
+---
+title: "nanocl job resize"
+description: "Изменить лимиты шага без пересоздания задания."
+timestamp: 1798729204000
+---
+
+# nanocl job resize
+
+Изменить лимиты шага без пересоздания задания.
+
+## Синтаксис [#usage]
+
+```text
+nanocl job resize [OPTIONS] <--cpu <CPU>|--memory <MEMORY>|--cpu-shares <CPU_SHARES>|--cpuset-cpus <CPUSET_CPUS>|--pids-limit <PIDS_LIMIT>|--memory-swap <MEMORY_SWAP>> <KEY>
+```
+
+## Аргументы [#arguments]
+
+| Аргумент | Описание |
+| --- | --- |
+| `<KEY>` | Имя задания |
+
+## Параметры [#options]
+
+| Параметр | Описание |
+| --- | --- |
+| `--cpu <CPU>` | Квота в ядрах, минимум `0.01` |
+| `--memory <MEMORY>` | ОЗУ в МиБ, минимум 6. Снижение может завершить процессы |
+| `--cpu-shares <CPU_SHARES>` | Относительный вес CPU, 2–262144 |
+| `--cpuset-cpus <CPUSET_CPUS>` | Доступные CPU, например `0,2-3` |
+| `--pids-limit <PIDS_LIMIT>` | Максимум задач, `-1` без ограничения |
+| `--memory-swap <MEMORY_SWAP>` | ОЗУ и подкачка в МиБ. Снять ограничение (`-1`) можно до запуска |
+| `--step <STEP>` | Номер с нуля, обязателен для нескольких шагов |
+| `-h, --help` | Показать справку |
+
+> Первый шаг имеет индекс `0`. Завершённый шаг не повторяется.
+
+## Пример [#example]
+
+```sh
+nanocl job resize docs-check --step 0 --cpu-shares 512 --pids-limit 64
+```
+
+[Изменение лимитов без замены контейнеров](/ru/open-source/nanocl/operations/resize) · [`nanocl job`](/ru/open-source/nanocl/references/cli/nanocl-job) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands)

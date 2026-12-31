@@ -1,0 +1,31 @@
+---
+title: "Cargo のイメージを更新する"
+description: "Web サーバーを入れ替え、履歴から変更を確認または取り消します。"
+timestamp: 1798739492000
+---
+
+# Cargo のイメージを更新する
+
+## 現在のリビジョンを控える [#revision]
+
+[最初の Cargo](/ja/open-source/nanocl/get-started/run-a-cargo) で `nginx:alpine` のリビジョン ID を控えます。次のイメージも HTTP のポート 80 を使用します。
+
+```sh
+nanocl cargo history global.docs-web
+nanocl cargo patch global.docs-web --image httpd:alpine
+nanocl cargo inspect global.docs-web
+nanocl ps --namespace global --kind cargo
+```
+
+イメージとプロセスを確認します。Cargo キーは同じですが、プロセス ID は変わる場合があります。更新が進まない場合は `nanocl cargo logs global.docs-web` と[準備完了条件](/ja/open-source/nanocl/configuration/health-checks)を確認します。
+
+## Nginx に戻す [#restore]
+
+`REVISION_ID` を控えた ID に置き換えます。復元対象は構成です。マウントしたボリュームのデータは別に管理します。
+
+```sh
+nanocl cargo revert global.docs-web REVISION_ID
+nanocl cargo inspect global.docs-web
+```
+
+[Cargo に HTTP を転送する](/ja/open-source/nanocl/get-started/local-http)

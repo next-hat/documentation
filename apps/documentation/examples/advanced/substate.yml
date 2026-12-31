@@ -1,33 +1,8 @@
 ApiVersion: $NANOCL_VERSION
-
-Namespace: global
-
 SubStates:
-# You can require substates from remote urls
-- https://my-domain/remote-statefile.yml
-# Or from local files
-- ./sub_child.yml
-# If your substate have arguments, you can pass them like this
-- Path: ./sub_child.yml
+- Path: ./web.yml
   Args:
-  - Name: my-arg
-    Value: my-value
-
-Cargoes:
-- Name: my-cargo
-  Containers:
-  - Name: web
-    Image: ghcr.io/next-hat/nanocl-get-started:latest
-
-Resources:
-- Name: deploy-example.com
-  Kind: ncproxy.io/rule/$NCPROXY_VERSION
-  Data:
-    Rules:
-    - Domain: deploy-example.com
-      Network: All
-      Locations:
-      - Path: /
-        Target:
-          Key: global.my-cargo.c
-          Port: 9000
+  - Name: name
+    Value: docs-preview
+  - Name: image
+    Value: nginx:alpine

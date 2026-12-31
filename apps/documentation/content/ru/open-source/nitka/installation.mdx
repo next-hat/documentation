@@ -1,0 +1,33 @@
+---
+title: "Установка Nitka на Linux"
+description: "Подготовьте тестовый хост Linux и бинарный файл Nitka от поставщика или соберите его из доступных вам исходников. Все примеры запускайте от одного обычного пользователя."
+timestamp: 1798741957000
+---
+
+# Установка Nitka на Linux
+
+Подготовьте тестовый хост Linux и бинарный файл Nitka от поставщика или соберите его из доступных вам исходников. Все примеры запускайте от одного обычного пользователя.
+
+## Проверка установленного файла [#binary]
+
+```sh
+command -v nitka
+nitka --version
+nitka --help
+```
+
+Если показаны путь, версия и параметры, переходите к [локальному маршруту](/ru/open-source/nitka/configuration).
+
+## Сборка из исходников [#source]
+
+В корне репозитория понадобятся rustup, компиляторы C/C++, CMake, заголовки OpenSSL, Perl, Git и pkg-config. Первая сборка загружает зафиксированные зависимости. Пример использует пользовательский сеанс systemd.
+
+```sh
+systemd-run --user --scope -p CPUQuota=300% -- env CARGO_BUILD_JOBS=1 cargo build --locked --bin nitka
+export PATH="$PWD/target/debug:$PATH"
+nitka --version
+```
+
+Отладочная сборка добавлена в `PATH` текущего сеанса. Интерпретатор KCL встроен. Оставьте терминал открытым для проверки.
+
+[Проверка локального маршрута HTTP](/ru/open-source/nitka/configuration) · [Справочники Nitka](/ru/open-source/nitka/references)

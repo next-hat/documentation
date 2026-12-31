@@ -1,0 +1,17 @@
+---
+title: "Виртуальная машина"
+description: "Настройте загрузочный диск, ограничения QEMU, cloud-init и консоль ВМ Nanocl 0.19."
+timestamp: 1798728749000
+---
+
+# Виртуальная машина
+
+import ApiSchema from '@/components/api_schema'
+
+- [Загрузите ВМ](/ru/open-source/nanocl/configuration/virtual-machine) с отдельного доступного для записи образа. Гость использует DHCP через локальный мост Docker IPv4. Для смены диска или MAC-адреса создайте новую ВМ.
+- Для [увеличения ресурсов на ходу](/ru/open-source/nanocl/operations/vm-resize) задайте `HostConfig.MaxCpu` и `HostConfig.MaxMemory` до загрузки. Откат конфигурации не возвращает содержимое диска.
+- `CloudInitUserData` заменяет создаваемую конфигурацию и сохраняется в истории. Ограничение UTF-8 — 64 КиБ. Проверьте поддержку модулей cloud-init в гостевой ОС.
+
+## VmSpecPartial [#schema]
+
+<ApiSchema locale="ru" example={false} pointer="#/components/schemas/VmSpecPartial" />

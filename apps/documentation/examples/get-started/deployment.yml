@@ -1,26 +1,21 @@
 ApiVersion: $NANOCL_VERSION
-
 Namespace: global
 
-# See all options:
-# https://docs.next-hat.com/references/nanocl/objects/cargo
 Cargoes:
-- Name: my-cargo
+- Name: docs-web
   Containers:
-  - Name: web
-    Image: ghcr.io/next-hat/nanocl-get-started:latest
+  - Name: docs-web
+    Image: nginx:alpine
 
-# See all options:
-# https://docs.next-hat.com/references/nanocl/objects/resource
 Resources:
-- Name: deploy-example.com
-  Kind: ncproxy.io/rule/$NCPROXY_VERSION
+- Name: docs-web.test
+  Kind: ncproxy.io/rule
   Data:
     Rules:
-    - Domain: deploy-example.com
-      Network: All
+    - Domain: docs-web.test
+      Network: Local
       Locations:
       - Path: /
         Target:
-          Key: global.my-cargo.c
-          Port: 9000
+          Key: global.docs-web.c
+          Port: 80

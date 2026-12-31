@@ -1,0 +1,30 @@
+---
+title: "Agent and alert states"
+description: "A heartbeat confirms contact with the agent. An observation contains measurements. A missing measurement must stay blank when calculating usage."
+timestamp: 1798741864000
+---
+
+# Agent and alert states
+
+A heartbeat confirms contact with the agent. An observation contains measurements. A missing measurement must stay blank when calculating usage.
+
+| Console | Meaning |
+| --- | --- |
+| Awaiting enrollment | The inventory entry exists. Complete enrollment on the host. |
+| Awaiting first heartbeat | Enrollment succeeded. The first check-in is pending. |
+| Connected · Telemetry unavailable | Compare **Last heartbeat** and **Last observation**. CPU usage requires two samples. |
+| Offline | Check the agent process and outbound HTTPS on the host. |
+| Condition firing | The alert condition still holds. |
+| Unknown | The current evaluation is inconclusive. Check recent samples before closing an incident. |
+
+## Agent capabilities [#agents]
+
+[Native Linux](/platform/monitoring-agent#native) · `next-hat-host-agent.service` · `/etc/next-hat-host-agent` · `/var/lib/next-hat-host-agent`
+
+Both agents report CPU and memory. Choose the native agent for filesystems, network rates and cached APT updates on supported Ubuntu hosts.
+
+[Docker](/platform/monitoring-agent#docker) · `next-hat-host-agent`
+
+The named volume preserves the agent identity. Interface byte counters require the optional host file mount.
+
+[Monitoring](/platform/monitoring#verify) · [Incidents](/platform/alerts#incidents) · [Diagnostics](/platform/troubleshooting#heartbeat)

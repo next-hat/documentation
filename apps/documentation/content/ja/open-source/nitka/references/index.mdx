@@ -1,0 +1,34 @@
+---
+title: "Nitka リファレンス"
+description: "設定のルートを 1 つ選びます。検証はオフラインで行われます。成功後に起動したリスナーへリクエストを送ってください。"
+timestamp: 1798741957000
+---
+
+# Nitka リファレンス
+
+設定のルートを 1 つ選びます。検証はオフラインで行われます。成功後に起動したリスナーへリクエストを送ってください。
+
+## CLI [#cli]
+
+| オプションまたはコマンド | 動作 |
+| --- | --- |
+| `--config FILE` | `.k`、`.yaml`、`.yml` ファイルを指定します。 |
+| `--config-dir DIR` | ディレクトリに `config.k`、`config.yaml`、`config.yml` のうち 1 つだけを置きます。 |
+| `--state-dir PATH` | 状態を永続化する非公開ディレクトリの絶対パス。起動時に必要です。 |
+| `--check-config` | 静的ツリー全体、または管理モードの起動設定だけを検証します。 |
+| `--check-sources` | 管理対象のソースの構文、スキーマ、重複を公開せずに検証します。 |
+| `init-config --dir DIR --format kcl` | 新規ディレクトリに静的設定のひな形を作成します。`yaml` も選べます。 |
+| `openapi --output FILE` | Linux で管理 API を出力します。`--check` を付けると既存ファイルと比較するだけです。 |
+
+## 設定モード [#modes]
+
+[静的な例](/ja/open-source/nitka/configuration#start)では `http.server` が待ち受け、`server_name` がホスト選択、`location.proxy_pass` が名前付き `http.upstream` の指定を担います。`http.include`、`tls.include`、`stream.include` はルートからの相対パスで断片を読み込みます。
+
+ルートの `includes` に絶対パスのディレクトリを指定すると管理モードになります。起動設定はその外に置き、`includes` と従来の `yaml_sources` は一方だけを使います。検証は別々に実行します。ソース検証だけでは公開の成否や保存状態への全参照は確認できません。
+
+```sh
+nitka --config config.k --check-config
+nitka --config config.k --check-sources
+```
+
+[ルート障害の切り分け](/ja/open-source/nitka/troubleshooting)

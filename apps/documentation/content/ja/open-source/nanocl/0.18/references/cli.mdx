@@ -1,0 +1,28 @@
+---
+title: "Nanocl CLI 0.18.1"
+description: "リリース済みの 0.18.1 コマンドでコンテキスト、Cargo、Job、Statefile を確認します。"
+timestamp: 1798742296000
+---
+
+# Nanocl CLI 0.18.1
+
+0.18.1 バイナリの `--help` でオプションを確認します。0.19 の例の `--wide` や `--json` を古いコマンドに追加しないでください。
+
+```sh
+nanocl --version
+nanocl context list
+nanocl state --help
+nanocl job --help
+```
+
+| コマンド | 目的 |
+| --- | --- |
+| `nanocl context use NAME` | 保存済みの接続先を選択します。 |
+| `nanocl cargo list --namespace global` | `global` の Cargo を一覧表示します。 |
+| `nanocl cargo inspect global.docs-018` | キーで Cargo を確認します。 |
+| `nanocl job inspect NAME` | Job の詳細を確認します。 |
+| `nanocl state apply -s FILE` | 宣言したオブジェクトを作成または更新します。 |
+| `nanocl state logs -s FILE -t 20` | 直近のログ 20 行を読みます。 |
+| `nanocl state remove -s FILE` | 確認後に対象を削除します。 |
+
+[初めてのデプロイ](/ja/open-source/nanocl/0.18/get-started/statefile) · [Nanocl 0.18](/ja/open-source/nanocl/0.18/references)

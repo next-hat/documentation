@@ -1,0 +1,34 @@
+---
+title: "nanocl backup"
+description: "将当前配置导出为 Statefile。"
+timestamp: 1798729204000
+---
+
+# nanocl backup
+
+将当前配置导出为 Statefile。
+
+## 用法 [#usage]
+
+```text
+nanocl backup [OPTIONS]
+```
+
+## 选项 [#options]
+
+| 选项 | 说明 |
+| --- | --- |
+| `-o, --output-dir <OUTPUT_DIR>` | 输出目录，默认为当前目录 |
+| `-y, --yes` | 跳过确认 |
+| `-h, --help` | 显示帮助 |
+
+> 另行备份应用数据、卷和虚拟机磁盘。导出文件可能包含密钥，请妥善保护。
+
+## 示例 [#example]
+
+```sh
+umask 077
+nanocl backup -o ./nanocl-backup
+```
+
+[从 Nanocl 0.18 迁移到 0.19](/zh-Hans/open-source/nanocl/migrate) · [`nanocl`](/zh-Hans/open-source/nanocl/references/cli/nanocl) · [命令索引](/zh-Hans/open-source/nanocl/references/cli/commands)

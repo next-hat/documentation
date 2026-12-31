@@ -1,0 +1,31 @@
+---
+title: "ルート障害の切り分け"
+description: "設定エラー、待ち受けポート、配信元の問題を切り分けます。"
+timestamp: 1798741957000
+---
+
+# ルート障害の切り分け
+
+[HTTP の例](/ja/open-source/nitka/configuration)と同じ設定ファイル、2 つのポート、プロキシの実行ユーザーで確認します。
+
+## 検証が失敗する [#config]
+
+```sh
+nitka --config config.k --check-config
+```
+
+ルートが複数ある場合は 1 ファイルを明示します。管理モードでは[オフライン検証](/ja/open-source/nitka/references#modes)を両方実行し、指摘されたファイル、リソース名、重複を確認します。
+
+## リクエストが失敗する [#request]
+
+```sh
+curl --noproxy '*' -i http://127.0.0.1:18081/hello
+curl --noproxy '*' -i -H 'Host: app.example.test' http://127.0.0.1:18080/hello
+```
+
+| 結果 | 次の確認 |
+| --- | --- |
+| `18081 ≠ 200` | 配信元のプロセスと `hello` ファイル。 |
+| `18080 · ECONNREFUSED` | 起動ログ、待ち受けアドレス、ポートの競合。 |
+| `18080 · 404` | `Host` とパスを `server_name`、`location` と照合します。 |
+| `18080 · 502` | プロキシホストから `proxy_pass` と配信元アドレス、ポートを確認します。 |

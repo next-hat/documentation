@@ -1,0 +1,49 @@
+---
+title: "使用 Statefile 部署 Web 服务器"
+description: "预览、部署、验证并移除 Nginx Cargo 和本地代理规则。"
+timestamp: 1798747218000
+---
+
+# 使用 Statefile 部署 Web 服务器
+
+import StatefileBlock from '@/components/statefile_block'
+
+## 定义两个对象 [#objects]
+
+在已安装 [Nanocl 和 ncproxy](/zh-Hans/open-source/nanocl/installation/daemon) 的 Linux 测试主机上，将以下内容保存到空目录中的 `Statefile.yml`。本练习可以独立完成。
+
+<StatefileBlock example="get-started/deployment" locale="zh-Hans" />
+
+`Kind: ncproxy.io/rule` 使用[已注册的代理版本](/zh-Hans/open-source/nanocl/references/objects/resource#proxy-rule)。标准安装的 Nanocl 0.19 注册的是 `v0.16`。
+
+## 查看计划 [#preview]
+
+```sh
+nanocl context list
+nanocl state diff -s Statefile.yml --summary
+```
+
+计划应创建两个对象。若计划更新已有对象，请先停下并确认所有者。Statefile 可以修改当前上下文中的现有资源。
+
+## 应用并验证 [#deploy]
+
+```sh
+nanocl state apply -s Statefile.yml
+nanocl state status -s Statefile.yml
+curl --noproxy '*' -fsS --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+nanocl state diff -s Statefile.yml --summary
+```
+
+确认执行后，检查副本是否运行，并在代理主机上查看 Nginx 欢迎页。最后应显示 `No changes.` 差异只针对配置，仍需单独[检查运行状态](/zh-Hans/open-source/nanocl/operations/statefiles)。
+
+如果应用规则时返回 `502`，请[检查代理控制器](/zh-Hans/open-source/nanocl/troubleshooting/proxy#controller)。如果 `curl` 报错，请[跟踪 HTTP 请求](/zh-Hans/open-source/nanocl/troubleshooting/proxy#request)。
+
+## 清理 [#cleanup]
+
+保留文件以便继续学习[资源限制](/zh-Hans/open-source/nanocl/operations/resize)。完成后请先核对删除目标，再确认操作。
+
+```sh
+nanocl state remove -s Statefile.yml
+```
+
+[Nanocl 故障排查](/zh-Hans/open-source/nanocl/troubleshooting)

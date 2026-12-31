@@ -1,0 +1,36 @@
+---
+title: "单节点架构"
+description: "跟踪客户端请求在守护进程、状态存储、Docker 和控制器之间的路径。"
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# 单节点架构
+
+<ConceptFlow kind="architecture" locale="zh-Hans" caption="守护进程在单个节点上协调的工作" />
+
+本指南采用单节点环境。具名 Docker 网络属于主机。请提前规划部署位置和资源容量。
+
+`nanocl` 客户端将 API 请求发送到 `nanocld`。守护进程在 `nstore` 保存目标和已观察状态，管理 Docker 进程，并发布供代理和 DNS 控制器消费的事件。
+
+默认安装包含：
+
+- **nanocld / ndaemon**：API 和工作负载控制器。
+- **nstore**：基于 CockroachDB 持久化的控制平面状态。
+- **nmetrics**：`metrsd` 主机指标服务。
+- **ncproxy**：代理控制器，Nginx 数据平面内嵌在同一服务容器中，不再单独管理 `nproxy`。
+- **ncdns**：DNS 控制器，dnsmasq 数据平面内嵌在同一服务容器中，不再单独管理 `ndns`。
+- **ncvpnkit**：Docker Desktop 网络控制器，仅在该环境安装。
+
+## 确定主机 [#scope]
+
+变更工作负载前先确认选中的守护进程。Docker 命令使用自己的上下文。若资源清单不同，请核对两个端点。
+
+```sh
+nanocl context list --wide
+nanocl version
+docker context show
+```
+
+[守护进程上下文](/zh-Hans/open-source/nanocl/configuration/contexts) · [如何选择 Cargo、Job 或 VM](/zh-Hans/open-source/nanocl/concepts/workloads)

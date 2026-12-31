@@ -1,0 +1,29 @@
+---
+title: "ストレージと永続化"
+description: "コンテナの交換、サービス移動、VM 復元の前に永続データの場所を確認します。"
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# ストレージと永続化
+
+Statefile はストレージの接続方法を定義します。データベースの行はマウント先のボリュームにあります。同じホスト上で Cargo を作り直すとき、ボリューム名とパスが同じならデータを再利用できます。
+
+<ConceptFlow kind="storage" locale="ja" caption="PostgreSQL 17 の書き込み先" />
+
+## 保存するもの [#paths]
+
+- `HostConfig.Binds` · `docs-pgdata:/var/lib/postgresql/data` — Docker ホストの名前付きボリュームをバックアップします。
+- `HostConfig.Binds` · `/srv/app:/app/data` — 元のディレクトリと権限を保存します。
+- `VirtualMachines[].Image` — ゲストディスクの整合性のあるコピーを保存します。同じ書き込み可能ファイルで 2 台を起動しないでください。
+
+## ボリュームを確認する [#verify]
+
+[PostgreSQL の例](/ja/open-source/nanocl/recipes/postgresql#persist)を終えたらホスト上でボリュームを確認します。本番トラフィックを移す前に別のボリュームへ復元して既知の行を確認します。
+
+```sh
+docker volume inspect docs-pgdata
+```
+
+[バックアップ](/ja/open-source/nanocl/migrate#backup) · [リソースとコントローラー](/ja/open-source/nanocl/concepts/controllers)

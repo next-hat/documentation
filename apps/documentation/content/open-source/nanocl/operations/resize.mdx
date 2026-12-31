@@ -1,0 +1,67 @@
+---
+title: "Change container limits in place"
+description: "Update CPU, RAM and swap for a Cargo or Job, then check the saved revision and the running containers."
+timestamp: 1798745556000
+---
+
+# Change container limits in place
+
+## Check current usage [#usage]
+
+Use the [Nginx example](/open-source/nanocl/get-started/statefile). Record the process IDs and memory use. **Lowering the memory limit can kill processes.** Live changes require all Cargo replicas or the active Job to be local to the daemon.
+
+```sh
+nanocl ps --wide
+nanocl ps --namespace global --kind cargo --quiet
+nanocl state stats -s Statefile.yml --wide --no-stream
+```
+
+## Choose one method [#methods]
+
+For a managed deployment, add `HostConfig` to the named entry in `Containers`. Keep the rest of the file intact. This fragment sets half a core, 256 MiB of RAM and 512 MiB of RAM plus swap.
+
+```yaml
+Containers:
+- Name: docs-web
+  Image: nginx:alpine
+  HostConfig:
+    NanoCpus: 500000000
+    Memory: 268435456
+    MemorySwap: 536870912
+```
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state apply -s Statefile.yml
+```
+
+For a direct change, choose the relevant command below and update your source file to match. The [Job example](/open-source/nanocl/operations/jobs) uses zero-based step numbers. A finished step stays finished.
+
+```sh
+nanocl cargo resize global.docs-web --container docs-web --cpu 0.5 --memory 256 --memory-swap 512
+nanocl job resize docs-check --step 0 --cpu-shares 512 --pids-limit 64
+```
+
+| Statefile | CLI | Unit or range |
+| --- | --- | --- |
+| `NanoCpus` | `--cpu` | 1 CPU = 1 000 000 000 (min. 0.01 CPU) |
+| `Memory` | `--memory` | bytes → MiB |
+| `MemorySwap` | `--memory-swap` | bytes → MiB (RAM + swap) |
+| `CpuShares` | `--cpu-shares` | 2–262144 |
+| `CpusetCpus` | `--cpuset-cpus` | `0,2-3` |
+| `PidsLimit` | `--pids-limit` | Positive count or `-1` for unlimited |
+
+Set `Memory` to at least 6 MiB. `MemorySwap` includes RAM. Equal limits disable swap. Raise both together if RAM would exceed the current total. Only switch to unlimited swap (`-1`) on a stopped Cargo or before the Job step starts.
+
+## Verify before retrying [#verify]
+
+```sh
+nanocl cargo inspect global.docs-web
+nanocl ps --wide
+nanocl ps --namespace global --kind cargo --quiet
+nanocl state stats -s Statefile.yml --wide --no-stream
+```
+
+Only these six limits qualify. Running application containers keep their IDs. Removing an explicit limit by omission requires `--reload`, which can replace workloads and rerun Jobs. Preview it first.
+
+A timeout can leave Docker partly updated. Wait for the operation to settle, compare the saved revision with `docker inspect CONTAINER_ID` on the owning host and check `nanocl job runs docs-check` for a Job. Correct the affected limits explicitly.

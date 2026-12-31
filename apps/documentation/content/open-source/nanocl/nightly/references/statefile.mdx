@@ -1,0 +1,17 @@
+---
+title: "Statefile · Nightly"
+description: "Read the Statefile schema used by the nightly snapshot and locate Cargo network fields."
+timestamp: 1798743696000
+---
+
+import ApiSchema from '@/components/api_schema'
+
+# Statefile · Nightly
+
+This snapshot uses `ApiVersion: v0.19`. Set `NetworkMode` and `PortBindings` on the Cargo. A container’s `HostConfig` holds its own mounts and limits. Confirm the daemon revision before reusing a manifest on a newer nightly.
+
+[ca26df87](https://github.com/next-hat/nanocl/tree/ca26df87a22e6c9ffa2b060f73c7b872d83655b0) · [First deployment](/open-source/nanocl/nightly/get-started/statefile)
+
+## Statefile fields [#schema]
+
+<ApiSchema version="0.19" pointer="#/components/schemas/Statefile" />

@@ -2,6 +2,7 @@
 title: Supervision de l’infrastructure
 description: Choisissez un agent Linux ou Docker, enregistrez une machine et distinguez une mesure absente d’une perte de contact avec l’agent.
 keywords: [Monitoring, Linux, supervision, agent, métriques, processeur, Docker]
+timestamp: 1798738541000
 ---
 
 # Superviser un hôte Linux
@@ -10,7 +11,7 @@ Une fois la supervision activée dans votre [espace de travail](/fr/platform#wor
 
 ## Choisir un agent [#agents]
 
-Les [deux modes d’installation](https://next-hat.com/products/machines) permettent de suivre le processeur et la mémoire. L’agent natif mesure aussi l’espace utilisé par système de fichiers et consulte le cache APT sur les versions compatibles d’Ubuntu. Pour suivre le trafic de l’hôte depuis Docker, activez le montage réseau facultatif.
+Les deux méthodes mesurent le CPU et la mémoire. Choisissez **Native Linux** pour l’espace disque, les débits réseau ou les mises à jour APT en cache sur les versions compatibles d’Ubuntu. L’agent **Docker** peut lire les compteurs d’octets des interfaces si le fichier de l’hôte est monté.
 
 ## Enregistrer l’hôte [#enroll]
 
@@ -18,8 +19,22 @@ Les [deux modes d’installation](https://next-hat.com/products/machines) permet
 2. Ouvrez la fiche de la machine et suivez les instructions d’enrôlement. Utilisez le jeton généré sur cet hôte. Générer un nouveau jeton remplace le précédent s’il est inutilisé.
 3. Vérifiez le dernier signe de vie de l’agent et l’historique du processeur et de la mémoire. Une interruption de la courbe indique une absence de mesure.
 
-Si les alertes sont activées, définissez une condition dans **Alert rules**, consultez les déclenchements dans **Incidents** et vérifiez les paramètres d’envoi dans **Email notifications**.
+![Formulaire Register machine avec le nom, l’hébergeur et le lieu. Seul le nom est obligatoire.](/img/platform/register.png)
+
+[Installer l’agent de supervision](/fr/platform/monitoring-agent)
 
 ## Interpréter une interruption [#verify]
 
 Comparez l’heure du dernier signe de vie à celle de la dernière mesure. Si l’agent a répondu récemment mais qu’une seule courbe présente des interruptions, vérifiez qu’il collecte cette mesure. Une mesure absente ne signifie pas que l’utilisation était nulle.
+
+![Paris host a des mesures récentes, Lyon gateway est connecté sans télémétrie et Archive worker est hors ligne.](/img/platform/machines.png)
+
+| **État** | Vérification |
+| --- | --- |
+| **Awaiting enrollment** | Exécutez les instructions d’enrôlement sur l’hôte concerné. |
+| **Connected** · **Telemetry unavailable** | Contrôlez la collecte et l’heure de la dernière mesure. |
+| **Offline** | Contrôlez l’agent et la connexion HTTPS sortante. L’hôte peut encore fonctionner. |
+
+[Configurer une alerte et traiter un incident](/fr/platform/alerts) · [Dépannage](/fr/platform/troubleshooting)
+
+[États de l’agent et des alertes](/fr/platform/references/monitoring)

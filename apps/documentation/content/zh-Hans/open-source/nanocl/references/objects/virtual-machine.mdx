@@ -1,0 +1,17 @@
+---
+title: "虚拟机"
+description: "配置 Nanocl 0.19 虚拟机的启动磁盘、QEMU 限制、cloud-init 和控制台访问。"
+timestamp: 1798728749000
+---
+
+# 虚拟机
+
+import ApiSchema from '@/components/api_schema'
+
+- 使用专属可写镜像[启动虚拟机](/zh-Hans/open-source/nanocl/configuration/virtual-machine)。客户机在本地 IPv4 Docker 网桥上使用 DHCP。更换磁盘或 MAC 地址需要新建虚拟机。
+- 启动前设置 `HostConfig.MaxCpu` 和 `HostConfig.MaxMemory` 才能[在线扩容](/zh-Hans/open-source/nanocl/operations/vm-resize)。回退配置不会恢复磁盘内容。
+- `CloudInitUserData` 取代自动生成的初始化配置并保留在历史中。UTF-8 上限为 64 KiB。请确认客户机中的 cloud-init 支持所用模块。
+
+## VmSpecPartial [#schema]
+
+<ApiSchema locale="zh-Hans" example={false} pointer="#/components/schemas/VmSpecPartial" />

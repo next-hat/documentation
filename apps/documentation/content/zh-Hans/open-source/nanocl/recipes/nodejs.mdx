@@ -1,0 +1,55 @@
+---
+title: "运行 Node.js HTTP 服务"
+description: "无需 Dockerfile 即可启动 Node.js API，将其发布到 localhost 并验证健康检查。"
+timestamp: 1798744990000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# 运行 Node.js HTTP 服务
+
+服务在 `/api` 返回 JSON，在 `/health` 响应健康检查。从 Linux 主机本地访问发布的端口。
+
+## 选择监听地址 [#service]
+
+在端口 `18081` 空闲的 [Linux 测试主机](/zh-Hans/open-source/nanocl/recipes#before)上保存 `nodejs.yml`。[Node.js](https://nodejs.org/docs/latest-v24.x/api/http.html) 在容器内监听 `0.0.0.0:3000` 以接收 Docker 转发的请求。Cargo 仅在主机的 `127.0.0.1:18081` 发布端口。
+
+<StatefileBlock example="recipes/nodejs" locale="zh-Hans" />
+
+## 预览并应用 [#deploy]
+
+```sh
+nanocl context list
+nanocl state diff -s nodejs.yml --summary
+```
+
+计划应只新建一个 Cargo。如果上下文或变更不符，先[检查目标](/zh-Hans/open-source/nanocl/configuration/contexts)，确认后再继续。
+
+```sh
+nanocl state apply -s nodejs.yml
+nanocl state status -s nodejs.yml
+```
+
+## 验证结果 [#verify]
+
+发送请求前，等待 `nanocl state status` 显示副本健康。若探针检查失败，请[查看容器日志](/zh-Hans/open-source/nanocl/troubleshooting/cargo#first)。
+
+```sh
+curl -fsS http://127.0.0.1:18081/health
+curl -fsS http://127.0.0.1:18081/api
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:18081/missing
+```
+
+预期依次返回 `ok`、`{"version":"v1"}` 和 `404`。在 `nodejs.yml` 中将 `v1` 改成 `v2`，重新预览并应用。此时应只显示一项更新。副本健康后，确认 `/api` 返回 `v2`。
+
+如果健康检查成功但 curl 失败，请在守护进程所在主机上运行 curl，并检查主机端口。使用[固定端口](/zh-Hans/open-source/nanocl/configuration/cargo-networking)时，替换容器可能短暂中断流量。
+
+## 清理 [#cleanup]
+
+```sh
+nanocl state remove -s nodejs.yml
+```
+
+接下来，[在 API 前部署 Nginx](/zh-Hans/open-source/nanocl/recipes/frontend-backend)。
+
+[Cargo 无法启动](/zh-Hans/open-source/nanocl/troubleshooting/cargo)

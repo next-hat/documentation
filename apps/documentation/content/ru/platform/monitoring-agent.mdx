@@ -1,0 +1,58 @@
+---
+title: "Установка агента мониторинга"
+description: "Подключите одну машину Linux через системный агент или Docker и проверьте первый сигнал и первые метрики."
+keywords: ["Monitoring","Linux","Docker","Установка агента мониторинга"]
+timestamp: 1798738541000
+---
+
+# Установка агента мониторинга
+
+Откройте терминал нужного хоста Linux. В консоли выберите [рабочую область](/ru/platform/organizations), куда будут поступать метрики, и оставьте инструкции по регистрации открытыми.
+
+## Проверка хоста [#prepare]
+
+Нужен включённый Monitoring, право [регистрировать машину](/ru/platform/organizations#permissions) и sudo на хосте Linux AMD64 или ARM64. Проверьте архитектуру, Bash, утилиты GNU, util-linux и curl.
+
+```sh
+uname -sm
+command -v bash curl sha256sum mktemp flock
+```
+
+Хосту нужны DNS и исходящие HTTPS-соединения с API и сервером загрузки из консоли. Для Docker также нужен доступ к `ghcr.io`. Открывать входящие порты не требуется.
+
+| Способ | Требования | Когда выбирать |
+| --- | --- | --- |
+| **Native Linux** | systemd, `useradd`, `groupadd`, `runuser` | Ёмкость дисков, скорость сети и кеш обновлений Ubuntu |
+| **Docker** | Локальный Docker Engine от root | Процессор, память и доступные счётчики байтов интерфейсов |
+
+## Подключение машины [#enroll]
+
+1. В **Monitoring → Machines** [зарегистрируйте хост](/ru/platform/monitoring#enroll) или откройте его карточку. Найдите **Connect host agent**.
+2. Выберите **Native Linux** или **Docker**. Скопируйте **Installation command** из своей консоли. Команда содержит версию и проверяет контрольную сумму установщика. На снимке приведён пример.
+3. Нажмите **Generate token** и выполните полную команду на целевом хосте. Вставьте токен только по запросу терминала. Он действует 15 минут и используется один раз. Новый токен отменяет предыдущий неиспользованный.
+
+## Проверка службы systemd [#native]
+
+![Вкладка Native Linux с проверкой установщика и кнопкой Generate token.](/img/platform/agent-native.png)
+
+```sh
+sudo systemctl is-active next-hat-host-agent.service
+sudo journalctl -u next-hat-host-agent.service -n 40 --no-pager
+```
+
+Ожидайте `active`. Конфигурация находится в `/etc/next-hat-host-agent`, а закрытые данные агента — в `/var/lib/next-hat-host-agent`. Оставьте их на этом хосте.
+
+## Проверка контейнера Docker [#docker]
+
+![Вкладка Docker с командой установки и ограничениями сбора метрик хоста.](/img/platform/agent-docker.png)
+
+```sh
+sudo docker ps -a --filter name=next-hat-host-agent
+sudo docker logs --tail 40 next-hat-host-agent
+```
+
+Контейнер должен работать. Именованный том `next-hat-host-agent` хранит данные идентификации между обновлениями. Сохраните том при замене образа.
+
+## Ожидание первых метрик [#first-sample]
+
+Статус меняется с **Awaiting enrollment** на **Awaiting first heartbeat**, затем на **Connected**. Убедитесь, что время **Last heartbeat** и **Last observation** обновляется. Для расчёта загрузки процессора нужны два замера. Если время не меняется, [найдите причину](/ru/platform/troubleshooting#heartbeat) перед созданием [правила оповещения](/ru/platform/alerts).

@@ -1,0 +1,59 @@
+---
+title: Next Hat Platform
+description: 选择工作区、将 Linux 主机接入监控，并了解 Next Hat 控制台中可用的服务。
+timestamp: 1798738541000
+---
+
+# Next Hat Platform
+
+通过 Next Hat 控制台管理现有机器。先选择工作区，再选择要配置的服务。
+
+## 选择工作区 [#workspace]
+
+打开[控制台](https://next-hat.com/console)，选择资源所属的个人账户或组织。创建凭据或注册机器前，请确认工作区名称。每个工作区都有独立的资源清单。可用的服务和操作取决于你的权限和角色。
+
+在 **Overview** 左上角查看工作区选择器。指南截图使用虚构组织 **Northstar Operations**。
+
+![组织概览中的工作区选择器、机器数量和服务导航。](/img/platform/overview.png)
+
+[组织与角色](/zh-Hans/platform/organizations)
+
+## 监控 Linux 主机 [#monitoring]
+
+对比代理最近一次心跳和 CPU、内存及网络数据。根据所需指标选择 Linux 原生代理或 Docker 代理。
+
+[监控 Linux 主机](/zh-Hans/platform/monitoring)
+
+[设置告警并排查事件](/zh-Hans/platform/alerts)
+
+[安装监控代理](/zh-Hans/platform/monitoring-agent) · [故障排查](/zh-Hans/platform/troubleshooting)
+
+## 连接设备 [#vpn]
+
+在[专用网络](https://next-hat.com/products/vpn)中选择 WireGuard 网关并配置各台设备。选择分流隧道或全隧道之前，先确定哪些网络需要通过隧道访问。
+
+[通过 WireGuard 连接设备](/zh-Hans/platform/vpn)
+
+## 存储容器镜像 [#registry]
+
+使用[容器镜像仓库](https://next-hat.com/products/registry)在私有命名空间中推送和拉取镜像。选择标签前，先确认命名空间和仓库。
+
+如果需要部署示例，请访问 [Nanocl Registry](https://nr.next-hat.com/)。其中可复用的 [Statefile](/zh-Hans/open-source/nanocl/references/statefile) 描述要运行的工作负载，可引用容器镜像。
+
+[推送和拉取私有容器镜像](/zh-Hans/platform/registry)
+
+[部署私有镜像](/zh-Hans/guides/private-deployment)
+
+## 管理 Linux 工作站 [#workstations]
+
+通过 Workstations，组织可以将目录用户关联到 Next Hat 账户，并在已注册的 Linux 设备上恢复其 Home 配置文件。
+
+[设置托管的 Home 配置文件](/zh-Hans/platform/workstations)
+
+## 按主机名路由 [#edge]
+
+如果已启用 Edge，请使用控制台显示的 TXT 记录验证域名所有权。更改流量记录之前，先选择主机名和源站。使用 TLS 透传时，源站必须提供与主机名对应的证书。
+
+[通过 Edge 发布主机名](/zh-Hans/platform/domains)
+
+[Next Hat Platform 参考](/zh-Hans/platform/references)

@@ -1,0 +1,49 @@
+---
+title: "Веб-сервер из Statefile"
+description: "Проверьте план, разверните и удалите Cargo с Nginx вместе с правилом локального прокси."
+timestamp: 1798747218000
+---
+
+# Веб-сервер из Statefile
+
+import StatefileBlock from '@/components/statefile_block'
+
+## Описание объектов [#objects]
+
+На тестовом узле Linux с [Nanocl и ncproxy](/ru/open-source/nanocl/installation/daemon) сохраните `Statefile.yml` в пустом каталоге. Упражнение можно выполнять отдельно.
+
+<StatefileBlock example="get-started/deployment" locale="ru" />
+
+Поле `Kind: ncproxy.io/rule` выбирает [зарегистрированную версию прокси](/ru/open-source/nanocl/references/objects/resource#proxy-rule). При стандартной установке Nanocl 0.19 это `v0.16`.
+
+## Проверка плана [#preview]
+
+```sh
+nanocl context list
+nanocl state diff -s Statefile.yml --summary
+```
+
+План должен показать создание двух объектов. Если планируется обновление, остановитесь и проверьте владельца. Statefile может изменить существующие ресурсы выбранного контекста.
+
+## Применение и проверка [#deploy]
+
+```sh
+nanocl state apply -s Statefile.yml
+nanocl state status -s Statefile.yml
+curl --noproxy '*' -fsS --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+nanocl state diff -s Statefile.yml --summary
+```
+
+Подтвердите действие. Проверьте работающую реплику и страницу Nginx на узле прокси. В конце ожидается `No changes.` Сравнение касается конфигурации. [Состояние процессов](/ru/open-source/nanocl/operations/statefiles) проверяйте отдельно.
+
+Если ошибка `502` возникла при применении правила, [проверьте контроллер](/ru/open-source/nanocl/troubleshooting/proxy#controller). Если ошибка возникла в `curl`, [проследите путь HTTP-запроса](/ru/open-source/nanocl/troubleshooting/proxy#request).
+
+## Удаление [#cleanup]
+
+Сохраните файл для [руководства по лимитам](/ru/open-source/nanocl/operations/resize). В конце проверьте список объектов перед подтверждением удаления.
+
+```sh
+nanocl state remove -s Statefile.yml
+```
+
+[Диагностика Nanocl](/ru/open-source/nanocl/troubleshooting)

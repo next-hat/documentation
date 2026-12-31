@@ -1,0 +1,33 @@
+---
+title: "Linux に Nitka をインストールする"
+description: "テスト用 Linux ホストで、配布元から入手した Nitka バイナリを使うか、手元のソースからビルドします。例はすべて同じ一般ユーザーで実行します。"
+timestamp: 1798741957000
+---
+
+# Linux に Nitka をインストールする
+
+テスト用 Linux ホストで、配布元から入手した Nitka バイナリを使うか、手元のソースからビルドします。例はすべて同じ一般ユーザーで実行します。
+
+## インストール済みバイナリを確認する [#binary]
+
+```sh
+command -v nitka
+nitka --version
+nitka --help
+```
+
+パス、バージョン、オプション一覧が表示されたら、[ローカルルートのテスト](/ja/open-source/nitka/configuration)に進みます。
+
+## ソースからビルドする [#source]
+
+リポジトリのルートで rustup、C/C++ ツールチェーン、CMake、OpenSSL 開発ヘッダー、Perl、Git、pkg-config を用意します。初回ビルドで固定バージョンの依存関係を取得します。この例では systemd ユーザーセッションを使います。
+
+```sh
+systemd-run --user --scope -p CPUQuota=300% -- env CARGO_BUILD_JOBS=1 cargo build --locked --bin nitka
+export PATH="$PWD/target/debug:$PATH"
+nitka --version
+```
+
+このシェルの `PATH` にデバッグ版が追加されました。KCL 評価器は内蔵されています。テストにはこの端末を使います。
+
+[ローカル HTTP ルートのテスト](/ja/open-source/nitka/configuration) · [Nitka リファレンス](/ja/open-source/nitka/references)

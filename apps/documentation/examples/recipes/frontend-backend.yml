@@ -1,0 +1,54 @@
+ApiVersion: $NANOCL_VERSION
+Namespace: global
+Cargoes:
+- Name: docs-stack
+  PortBindings:
+    80/tcp:
+    - HostIp: 127.0.0.1
+      HostPort: "18082"
+  Containers:
+  - Name: api
+    Image: node:24-alpine
+    User: node
+    Cmd:
+    - node
+    - -e
+    - |
+      const http = require('node:http')
+      http.createServer((req, res) => {
+        res.setHeader('Content-Type', 'application/json')
+        res.end(JSON.stringify({version: 'v1'}) + '\n')
+      }).listen(3000, '127.0.0.1')
+  - Name: web
+    Image: nginx:alpine
+    Cmd:
+    - /bin/sh
+    - -ec
+    - |
+      cat > /etc/nginx/conf.d/default.conf <<'NGINX'
+      server {
+        listen 80;
+        root /usr/share/nginx/html;
+        location = /api {
+          proxy_pass http://127.0.0.1:3000;
+        }
+      }
+      NGINX
+      cat > /usr/share/nginx/html/index.html <<'HTML'
+      <!doctype html>
+      <title>Nanocl</title>
+      <h1>API <span id="version">…</span></h1>
+      <script>
+        fetch('/api').then(r => r.json()).then(data => {
+          document.getElementById('version').textContent = data.version
+        })
+      </script>
+      HTML
+      nginx -t
+      exec nginx -g 'daemon off;'
+    Healthcheck:
+      Test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/api"]
+      Interval: 5000000000
+      Timeout: 3000000000
+      Retries: 4
+      StartPeriod: 10000000000

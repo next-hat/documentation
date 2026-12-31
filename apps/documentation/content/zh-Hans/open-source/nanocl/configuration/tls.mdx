@@ -1,0 +1,40 @@
+---
+title: "使用 TLS 密钥提供 HTTPS"
+description: "从已有 PEM 文件创建 TLS 密钥，并在代理主机上测试 HTTPS 路由。"
+timestamp: 1798728899000
+---
+
+# 使用 TLS 密钥提供 HTTPS
+
+import StatefileBlock from '@/components/statefile_block'
+
+## 在测试环境中创建密钥 [#secret]
+
+将 `app.example.com` 替换为自己管理的主机名。在 CLI 所在机器准备受信任的 PEM 证书链和匹配的私钥。确认 `cert.docs`、`docs-tls` 和路由名称未被占用。
+
+```sh
+nanocl secret create cert.docs tls \
+  --certificate-path ./fullchain.pem \
+  --certificate-key-path ./privkey.pem
+```
+
+CLI 在本地读取文件并将内容发送到所选守护进程。不要把私钥放进部署文件或共享日志。
+
+## 在 ncproxy 中引用密钥 [#proxy]
+
+替换主机名后保存为 `https.yml`。`Network: Local` 仅监听代理主机本地，`Ssl` 按名称引用密钥。Nginx 在 80 端口接收 HTTP。
+
+<StatefileBlock example="advanced/secret-tls-cargo" />
+
+```sh
+nanocl state diff -s https.yml --summary
+nanocl state apply -s https.yml
+curl -fsS --resolve app.example.com:443:127.0.0.1 https://app.example.com/
+```
+
+在代理主机上执行 `curl`，应看到 Nginx 页面。若验证失败，请检查主机名、证书链和信任库。先移除路由和 Cargo，再删除测试密钥。
+
+```sh
+nanocl state remove -s https.yml
+nanocl secret remove cert.docs
+```

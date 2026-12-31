@@ -1,0 +1,39 @@
+---
+title: "nanocl cargo patch"
+description: "Обновить Cargo по полному ключу."
+timestamp: 1798729204000
+---
+
+# nanocl cargo patch
+
+Обновить Cargo по полному ключу.
+
+## Синтаксис [#usage]
+
+```text
+nanocl cargo patch [OPTIONS] <KEY>
+```
+
+## Аргументы [#arguments]
+
+| Аргумент | Описание |
+| --- | --- |
+| `<KEY>` | Ключ изменяемого Cargo, например `global.docs-web` |
+
+## Параметры [#options]
+
+| Параметр | Описание |
+| --- | --- |
+| `--container <CONTAINER>` | Имя контейнера приложения |
+| `-i, --image <IMAGE>` | Новый образ |
+| `-e, --env <ENV>` | Новые переменные окружения |
+| `-v, --volume <VOLUMES>` | Новые тома |
+| `-h, --help` | Показать справку |
+
+## Пример [#example]
+
+```sh
+nanocl cargo patch global.docs-web --container docs-web --image httpd:alpine
+```
+
+[Обновление образа Cargo](/ru/open-source/nanocl/get-started/update-a-cargo) · [`nanocl cargo`](/ru/open-source/nanocl/references/cli/nanocl-cargo) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands)

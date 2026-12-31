@@ -1,0 +1,42 @@
+---
+title: "nanocl vm resize"
+description: "无需重启即可增加 CPU、内存或启动盘容量。"
+timestamp: 1798729204000
+---
+
+# nanocl vm resize
+
+无需重启即可增加 CPU、内存或启动盘容量。
+
+## 用法 [#usage]
+
+```text
+nanocl vm resize <--cpu <CPU>|--memory <MEMORY>|--disk-size <BYTES>> <KEY>
+```
+
+## 参数 [#arguments]
+
+| 参数 | 说明 |
+| --- | --- |
+| `<KEY>` | 虚拟机完整键 |
+
+## 选项 [#options]
+
+| 选项 | 说明 |
+| --- | --- |
+| `--cpu <CPU>` | vCPU 总数，上限为 `MaxCpu` |
+| `--memory <MEMORY>` | 总内存（MiB），上限为 `MaxMemory`，增量为 128 MiB 的倍数 |
+| `--disk-size <BYTES>` | 启动盘总字节数。需另外扩展客户机分区和文件系统 |
+| `-h, --help` | 显示帮助 |
+
+> 参数为目标总量。先检查上限，调整后核实 `Persistent` 和客户机状态。
+
+## 示例 [#example]
+
+```sh
+nanocl vm resources global.desktop
+nanocl vm resize global.desktop --cpu 4 --memory 2048
+nanocl vm resources global.desktop
+```
+
+[在线扩容虚拟机](/zh-Hans/open-source/nanocl/operations/vm-resize) · [`nanocl vm`](/zh-Hans/open-source/nanocl/references/cli/nanocl-vm) · [命令索引](/zh-Hans/open-source/nanocl/references/cli/commands)

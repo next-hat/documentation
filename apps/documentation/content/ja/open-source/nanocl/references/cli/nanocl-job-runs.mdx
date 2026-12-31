@@ -1,0 +1,42 @@
+---
+title: "nanocl job runs"
+description: "実行履歴または個々のステップを表示する。Docker ログは保存されません。"
+timestamp: 1798731173000
+---
+
+# nanocl job runs
+
+実行履歴または個々のステップを表示する。Docker ログは保存されません。
+
+## 書式 [#usage]
+
+```text
+nanocl job runs [OPTIONS] <KEY>
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `<KEY>` | Job 名 |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `--id <UUID>` | ID で 1 件を確認 |
+| `--limit <LIMIT>` | 1 ページ 1～100 件。既定は 50 |
+| `--offset <OFFSET>` | 新しい順で読み飛ばす件数 |
+| `--display <DISPLAY>` | `yaml`、`toml`、`json`。既定では一覧は表、詳細は設定した形式 |
+| `-h, --help` | ヘルプを表示 |
+
+1 件の取得には `--id` を、ページ単位の取得には `--limit` と `--offset` を使います。`--display toml` には `--id` が必要です。
+
+## 例 [#example]
+
+```sh
+nanocl job runs docs-check --limit 10
+nanocl job runs docs-check --id RUN_UUID --display json
+```
+
+[Job の実行と履歴の確認](/ja/open-source/nanocl/operations/jobs) · [`nanocl job`](/ja/open-source/nanocl/references/cli/nanocl-job) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

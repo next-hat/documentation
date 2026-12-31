@@ -1,0 +1,55 @@
+---
+title: "Node.js の HTTP サービスを起動する"
+description: "Dockerfile を書かずに Node.js API を起動し、localhost 経由の接続とヘルスチェックを確認します。"
+timestamp: 1798744990000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# Node.js の HTTP サービスを起動する
+
+`/api` は JSON を返し、`/health` はヘルスチェックに応答します。公開したポートには Linux ホスト上から接続します。
+
+## 待ち受けアドレスを決める [#service]
+
+ポート `18081` が空いている[検証用 Linux ホスト](/ja/open-source/nanocl/recipes#before)で `nodejs.yml` を保存します。[Node.js](https://nodejs.org/docs/latest-v24.x/api/http.html) は Docker から転送されるリクエストをコンテナ内の `0.0.0.0:3000` で受け付けます。Cargo はホストの `127.0.0.1:18081` にのみ公開します。
+
+<StatefileBlock example="recipes/nodejs" locale="ja" />
+
+## 変更を確認して適用する [#deploy]
+
+```sh
+nanocl context list
+nanocl state diff -s nodejs.yml --summary
+```
+
+新しい Cargo が 1 つ表示されることを確認します。コンテキストや変更内容が違う場合は[接続先を確認](/ja/open-source/nanocl/configuration/contexts)してから進めてください。
+
+```sh
+nanocl state apply -s nodejs.yml
+nanocl state status -s nodejs.yml
+```
+
+## 結果を確認する [#verify]
+
+リクエストを送る前に、`nanocl state status` でレプリカが正常になるまで待ちます。プローブが失敗する場合は、[コンテナのログを確認](/ja/open-source/nanocl/troubleshooting/cargo#first)してください。
+
+```sh
+curl -fsS http://127.0.0.1:18081/health
+curl -fsS http://127.0.0.1:18081/api
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:18081/missing
+```
+
+順に `ok`、`{"version":"v1"}`、`404` が返ります。`nodejs.yml` で `v1` を `v2` に変更し、プレビューと適用を繰り返します。今度は更新が 1 件です。レプリカが正常になったら `/api` が `v2` を返すことを確認します。
+
+ヘルスチェックが成功して curl が失敗する場合はデーモンのホストで curl を実行し、公開ポートを確認します。[固定ポート](/ja/open-source/nanocl/configuration/cargo-networking)では置き換え中に一時的に接続できないことがあります。
+
+## 後片付け [#cleanup]
+
+```sh
+nanocl state remove -s nodejs.yml
+```
+
+次は [API の手前に Nginx を配置](/ja/open-source/nanocl/recipes/frontend-backend)します。
+
+[Cargo が起動しない](/ja/open-source/nanocl/troubleshooting/cargo)

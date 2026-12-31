@@ -1,0 +1,36 @@
+---
+title: "Grow a running VM"
+description: "Reserve CPU and RAM at boot, request new totals, and verify QEMU, persistence and guest capacity."
+timestamp: 1798739492000
+---
+
+# Grow a running VM
+
+## Check the ceilings [#limits]
+
+The [desktop VM](/open-source/nanocl/configuration/virtual-machine) starts with 2 vCPUs and 1024 MiB. `MaxCpu: 4` and `MaxMemory: 4096` reserve room for growth. Omitting either sets that ceiling to its initial allocation. Raising ceilings later requires runtime replacement and downtime.
+
+```sh
+nanocl vm status global.desktop
+nanocl vm resources global.desktop
+```
+
+If `vm resources` fails, check the runtime image. A custom `HostConfig.Runtime` needs the labels `io.nanocl.vm-runtime-api=0.19`, `io.nanocl.vm-qmp=1` and `io.nanocl.vm-resize=1`. Pulling an image leaves the running VM unchanged. Plan downtime to replace an older runtime.
+
+## Set the new totals [#targets]
+
+Check host capacity first. Change only `HostConfig.Cpu` to `4` and `HostConfig.Memory` to `2048` in `vm.yml`. Keep both maxima. Memory increases must be multiples of 128 MiB.
+
+```sh
+nanocl state diff -s vm.yml --summary
+nanocl state apply -s vm.yml
+nanocl vm resources global.desktop
+```
+
+The direct equivalent is `nanocl vm resize global.desktop --cpu 4 --memory 2048`. Both options specify totals. `vm patch` and `--reload` replace the runtime. Never use them as a blind retry.
+
+## Confirm persistence [#persist]
+
+Look for `Cpu: 4`, `Memory: 2048` and `Persistent: true`. After an error, reread `vm resources`. If QEMU reached the requested totals but persistence failed, retry the same totals before restarting. Check `lscpu` and `free -m` inside Linux. The guest may need to bring new devices online.
+
+Disk growth is separate. `--disk-size` takes the new total in bytes, aligned to 512 bytes. Back up the disk first. Only plain raw or qcow2 disks without backing files or internal snapshots qualify. Grow the guest partition and filesystem separately.

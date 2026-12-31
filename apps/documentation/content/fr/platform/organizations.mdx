@@ -1,0 +1,49 @@
+---
+title: "Organisations et rôles"
+description: "Choisissez un espace de travail, invitez un collègue et vérifiez les droits des membres, administrateurs et propriétaires."
+keywords: ["Next Hat Platform","Console","Registry","Organisations et rôles"]
+timestamp: 1798738541000
+---
+
+# Organisations et rôles
+
+Avant d’enregistrer un serveur ou de créer un identifiant Registry, vérifiez l’espace sélectionné dans la [Console](https://next-hat.com/console). Votre espace personnel et votre organisation ont chacun leur inventaire.
+
+## Sélectionner l’organisation [#workspace]
+
+Ouvrez le sélecteur en haut à gauche. Choisissez l’organisation, puis vérifiez son nom et votre rôle au-dessus de **Overview**. Dans cet exemple, l’opérateur est **admin** de **Northstar Operations**. Les machines, les dépôts et les paramètres affichés changent avec l’espace sélectionné.
+
+![Le sélecteur affiche Northstar Operations et le rôle admin.](/img/platform/overview.png)
+
+Si l’organisation manque, vérifiez quel compte a accepté l’invitation. Demandez à un propriétaire de contrôler votre adhésion. Dans cette version, la création d’un espace est réservée à l’administration de la Plateforme. Un administrateur d’organisation peut inviter des personnes dans un espace existant.
+
+## Choisir les droits nécessaires [#permissions]
+
+Ces droits supposent que le service est activé dans l’organisation. Par exemple, le rôle **Member** suffit pour un compte de déploiement qui ne fait que télécharger des images.
+
+| Action | Member | Admin | Owner |
+| --- | --- | --- | --- |
+| Consulter les machines supervisées | Oui | Oui | Oui |
+| Enregistrer une machine ou modifier une route Edge | Non | Oui | Oui |
+| Télécharger une image privée | Oui | Oui | Oui |
+| Publier des images ou supprimer des tags | Non | Oui | Oui |
+| Inviter un membre ou un administrateur | Non | Oui | Oui |
+| Accorder le rôle Owner | Non | Non | Oui |
+
+## Inviter un collègue [#invite]
+
+1. Dans l’organisation sélectionnée, ouvrez **Identity → Members → Invite member**.
+2. Indiquez l’adresse du compte qui acceptera l’invitation. Choisissez le rôle dans **Role**. Ouvrez **Link expires in** pour modifier la durée par défaut de sept jours.
+3. Sélectionnez **Create invitation link**. Copiez le lien avant de fermer la fenêtre et transmettez-le en privé à la personne invitée. La Console ne l’affiche qu’une fois.
+
+![Formulaire d’invitation pour alex@example.com avec le rôle Member et une validité de sept jours.](/img/platform/invite.png)
+
+La personne invitée doit se connecter avec l’adresse indiquée et accepter l’invitation. Recherchez son adresse dans **Members** pour vérifier le rôle. En cas d’erreur, utilisez **Revoke invitation** sur l’invitation en attente avant d’en créer une autre.
+
+## Modifier ou retirer un accès [#review]
+
+Dans les actions du membre, choisissez **Change role**. Un Admin peut promouvoir un Member au rôle Admin. Faites intervenir un Owner pour gérer un autre Admin ou Owner. Conservez au moins un Owner actif.
+
+**Disable member** et **Remove from organization** concernent cette organisation. Le compte et ses autres adhésions restent en place. Vérifiez séparément les groupes Identity et les accès SSO. Si un service reste indisponible, [contrôlez l’espace et le rôle](/fr/platform/troubleshooting#access).
+
+[Rôles et identifiants](/fr/platform/references/access)

@@ -1,0 +1,63 @@
+---
+title: "Установка и проверка демона"
+description: "Установите компоненты на новом хосте Linux, выберите сокет Docker и проверьте контекст Nanocl."
+timestamp: 1798745411000
+---
+
+# Установка и проверка демона
+
+Следуйте инструкции на **новом хосте Linux** после [установки CLI](/ru/open-source/nanocl/installation/linux). Для удалённого демона выберите [контекст](/ru/open-source/nanocl/configuration/contexts). При наличии старого кластера начните с [руководства по миграции](/ru/open-source/nanocl/migrate).
+
+## Проверьте версию API сервера Docker [#docker-api]
+
+Установщик Nanocl 0.19.0 использует Docker API 1.53. На узле Linux, где будет работать Nanocl, проверьте максимальную версию API, которую поддерживает **сервер**.
+
+```sh
+docker version --format '{{.Server.APIVersion}}'
+```
+
+Ожидается `1.53` или выше ([Docker Engine 29.2 или новее](https://docs.docker.com/reference/api/engine/)). Если значение меньше или команда завершается ошибкой, сначала [проверьте адрес и версию Docker](/ru/open-source/nanocl/troubleshooting#docker-api).
+
+## Подготовьте группу для локального сокета [#group]
+
+Убедитесь, что CLI версии 0.19, а Docker отвечает. Установщику нужна существующая группа Unix, по умолчанию `nanocl`. Её участники управляют нагрузкой на этом демоне. Добавляйте только уполномоченных операторов.
+
+```sh
+nanocl --version
+docker version
+getent group nanocl || sudo groupadd nanocl
+sudo usermod -aG nanocl "$USER"
+newgrp nanocl
+```
+
+## Установите компоненты [#install]
+
+В пустом каталоге скачайте шаблон для этой сборки CLI. Проверьте контрольную сумму, образы, точки монтирования и сокет Docker. Команда установки сразу запускает компоненты.
+
+```sh
+curl -fL https://raw.githubusercontent.com/next-hat/nanocl/9c4ecedb05317ff3801fbcb51554658a9d120d86/installer.yml -o installer.yml &&
+echo "45a16e324fa0265dce5ce4604fceaadbb3421682f6bc421601abb2ed0cf4e917  installer.yml" | sha256sum -c -
+```
+
+```sh
+cat installer.yml
+```
+
+```sh
+nanocl install --template ./installer.yml
+```
+
+CLI определяет адрес Docker. Для другого сокета или своей группы передайте `--docker-host unix:///var/run/docker.sock` или `--group GROUP` [команде установки](/ru/open-source/nanocl/references/cli/nanocl-install), подставив свои значения.
+
+## Проверьте выбранный демон [#verify]
+
+```sh
+nanocl context list
+nanocl version
+nanocl ps
+nanocl metric list --wide --limit 5
+```
+
+После новой установки дождитесь свежей метрики `nanocl.io/metrs` от нужного узла. Если список остаётся пустым, [проверьте ресурсы узла](/ru/open-source/nanocl/troubleshooting/cargo#placement).
+
+Проверьте активный адрес (обычно `unix:///run/nanocl/nanocl.sock` в Linux) и обе версии. Если работает только `nanocl --version`, проверьте контекст, доступ к сокету и вывод установщика. На новом хосте список процессов может быть пустым. [Запустите первый Cargo](/ru/open-source/nanocl/get-started/run-a-cargo).

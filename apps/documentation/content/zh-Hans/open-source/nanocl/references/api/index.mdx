@@ -1,0 +1,29 @@
+---
+title: "用 curl 查询 Nanocl 守护进程"
+description: "检查 Unix 套接字，读取守护进程版本，并在 API 参考中找到对应的 HTTP 操作。"
+timestamp: 1798733070000
+---
+
+# 用 curl 查询 Nanocl 守护进程
+
+在运行 [Nanocl 0.19](/zh-Hans/open-source/nanocl/installation/daemon) 的 Linux 主机上，用有权访问套接字的账户发送以下两个请求。即使 CLI 选中了远程上下文，这些命令也会连接到本机。
+
+## 检查连接 [#ping]
+
+```sh
+curl -sSI --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/_ping
+```
+
+`-I` 发送 `HEAD` 请求。应返回 `202 Accepted` 和 `x-api-version` 响应头。这表示 API 可以响应。请另行[检查工作负载状态](/zh-Hans/open-source/nanocl/operations/statefiles)。
+
+## 读取构建信息 [#version]
+
+```sh
+curl -fsS --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/version
+```
+
+JSON 响应中的 `Version`、`Arch`、`Channel` 和 `CommitId` 标识守护进程的构建版本。在 [v0.19 参考](/zh-Hans/open-source/nanocl/references/api/v0.19) 中搜索 `get_version` 查看响应模式。参考文档显示 `GET /version`。发送请求时，请加上 `/v0.19` 前缀。
+
+如果 curl 无法打开套接字，请检查[守护进程的监听地址](/zh-Hans/open-source/nanocl/references/api/overview)和账户权限。如果响应提示不支持该版本，请查看 `x-api-version`，在侧栏选择对应版本的参考文档。
+
+<a href="/specs/nanocld/0.19.yaml" download className="mt-6 inline-block text-primary underline underline-offset-4 hover:no-underline">下载 OpenAPI v0.19 规范（YAML）</a>

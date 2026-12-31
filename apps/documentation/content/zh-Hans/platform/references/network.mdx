@@ -1,0 +1,32 @@
+---
+title: "Edge、VPN 和 Registry"
+description: "核对公用主机名与 Edge 路由的对应关系，选择 WireGuard 目标，按摘要指定镜像。"
+timestamp: 1798741864000
+---
+
+# Edge、VPN 和 Registry
+
+核对公用主机名与 Edge 路由的对应关系，选择 WireGuard 目标，按摘要指定镜像。
+
+## Edge [#edge]
+
+| 控制台 | 含义 |
+| --- | --- |
+| TXT | 证明对父域的控制权。保留该记录以供后续验证。 |
+| Hostname | 客户端使用的公用名称，例如 `app.example.com`。 |
+| Origin host or IP | 可公开访问的独立源站地址。解析回同一 Edge 路由会形成循环。 |
+| TLS passthrough | 源站在 443 端口提供公用主机名的证书。 |
+| Traffic DNS | 控制台提供的记录，用于将客户端引向 [Edge](/zh-Hans/platform/domains#verify)。 |
+
+## WireGuard [#vpn]
+
+`Tunnel CIDR` 为对等方分配地址。`Destination CIDRs` 选择目标子网。例如 `10.20.0.0/16` 包含 `10.20.8.12`。设置 `AllowedIPs = 0.0.0.0/0` 后，所有 IPv4 流量都经过[网关](/zh-Hans/platform/vpn#routes)。
+
+## Registry [#registry]
+
+```text
+cr.next-hat.com/<namespace>/<repository>:<tag>
+cr.next-hat.com/<namespace>/<repository>@sha256:<digest>
+```
+
+标签可能指向其他镜像。要复现部署，请在 `@` 后粘贴完整的[清单摘要](/zh-Hans/platform/registry#verify)，包括 `sha256:`。

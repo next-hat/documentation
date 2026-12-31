@@ -1,0 +1,43 @@
+---
+title: "nanocl vm patch"
+description: "Update a VM by replacing its runtime."
+timestamp: 1798729204000
+---
+
+# nanocl vm patch
+
+Update a VM by replacing its runtime.
+
+## Usage [#usage]
+
+```text
+nanocl vm patch [OPTIONS] <KEY>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<KEY>` | Canonical VM key |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `--user <USER>` | Default guest user |
+| `--password <PASSWORD>` | Default guest password |
+| `--ssh-key <SSH_KEY>` | User’s SSH public key |
+| `--hostname <HOSTNAME>` | Guest hostname |
+| `--cloud-init <CLOUD_INIT>` | Enable cloud-init (`true` or `false`) |
+| `--cloud-init-user-data <FILE>` | Complete cloud-init user data as a UTF-8 file, at most 64 KiB |
+| `--clear-cloud-init-user-data` | Restore generated `User`, `Password` and `SshKey` provisioning |
+| `--console <CONSOLE>` | Enable the browser console (`true` or `false`) |
+| `--cpu <CPU>` | vCPU count, omitted to keep the current value |
+| `--mem <MEMORY>` | RAM in MiB, omitted to keep the current value |
+| `--max-cpu <MAX_CPU>` | Boot-time vCPU ceiling. A change replaces the runtime |
+| `--max-memory <MAX_MEMORY>` | Boot-time RAM ceiling in MiB. A change replaces the runtime |
+| `--kvm` | Enable KVM acceleration |
+| `--net-iface <NET_IFACE>` | VM network interface |
+| `-h, --help` | Print help |
+
+[Boot a Linux VM](/open-source/nanocl/configuration/virtual-machine) · [`nanocl vm`](/open-source/nanocl/references/cli/nanocl-vm) · [Command index](/open-source/nanocl/references/cli/commands)

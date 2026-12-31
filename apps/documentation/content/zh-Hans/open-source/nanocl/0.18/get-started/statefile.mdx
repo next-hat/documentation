@@ -1,0 +1,45 @@
+---
+title: "用 Nanocl 0.18 部署 Nginx"
+description: "用 v0.18 Statefile 启动 Nginx，不发布主机端口。检查进程后移除测试 Cargo。"
+timestamp: 1798742296000
+---
+
+# 用 Nanocl 0.18 部署 Nginx
+
+在隔离的 0.18 守护进程上确认 `global.docs-018` 未使用。保存为 `docs-018.yml`。
+
+```sh
+nanocl context list
+nanocl version
+nanocl cargo list --namespace global
+```
+
+```yaml filename="docs-018.yml"
+ApiVersion: v0.18
+Namespace: global
+Cargoes:
+- Name: docs-018
+  Containers:
+  - Name: web
+    Image: nginx:alpine
+```
+
+## 应用并检查 [#deploy]
+
+核对创建提示。进程列表中应有一个运行中的 Web 容器。未发布主机端口。没有请求时日志可能为空。
+
+```sh
+nanocl state apply -s docs-018.yml
+nanocl cargo inspect global.docs-018
+nanocl ps
+nanocl state logs -s docs-018.yml -t 20
+```
+
+## 移除示例 [#cleanup]
+
+```sh
+nanocl state remove -s docs-018.yml
+nanocl cargo list --namespace global
+```
+
+[Statefile 字段](/zh-Hans/open-source/nanocl/0.18/references/statefile) · [CLI 0.18.1](/zh-Hans/open-source/nanocl/0.18/references/cli)

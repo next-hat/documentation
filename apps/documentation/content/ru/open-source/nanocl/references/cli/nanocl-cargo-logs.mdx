@@ -1,0 +1,34 @@
+---
+title: "nanocl cargo logs"
+description: "Показать журналы Cargo."
+timestamp: 1798729204000
+---
+
+# nanocl cargo logs
+
+Показать журналы Cargo.
+
+## Синтаксис [#usage]
+
+```text
+nanocl cargo logs [OPTIONS] <KEY>
+```
+
+## Аргументы [#arguments]
+
+| Аргумент | Описание |
+| --- | --- |
+| `<KEY>` | Ключ Cargo для чтения журналов |
+
+## Параметры [#options]
+
+| Параметр | Описание |
+| --- | --- |
+| `-s <SINCE>` | Начало в формате Unix |
+| `-u <UNTIL>` | Конец в формате Unix |
+| `-t <TAIL>` | Число последних строк или `all` |
+| `--timestamps` | Добавить время |
+| `-f` | Следить за новыми строками |
+| `-h, --help` | Показать справку |
+
+[Операции с процессами](/ru/open-source/nanocl/configuration/process-operations) · [`nanocl cargo`](/ru/open-source/nanocl/references/cli/nanocl-cargo) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands)

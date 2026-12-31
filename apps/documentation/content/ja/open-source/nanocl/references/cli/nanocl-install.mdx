@@ -1,0 +1,36 @@
+---
+title: "nanocl install"
+description: "Nanocl のローカルコンポーネントを導入する。"
+timestamp: 1798729204000
+---
+
+# nanocl install
+
+Nanocl のローカルコンポーネントを導入する。
+
+## 書式 [#usage]
+
+```text
+nanocl install [OPTIONS]
+```
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `--docker-host <DOCKER_HOST>` | Docker 接続先。通常は `unix:///var/run/docker.sock` |
+| `--docker-desktop` | Docker Desktop を選択。Docker の `desktop-linux` から自動検出 |
+| `--state-dir <STATE_DIR>` | 状態ディレクトリ。既定は `/var/lib/nanocl` |
+| `--conf-dir <CONF_DIR>` | 設定ディレクトリ。既定は `/etc/nanocl` |
+| `--gateway <GATEWAY>` | ゲートウェイアドレス。既定は自動検出 |
+| `--advertise-addr <ADVERTISE_ADDR>` | デーモンのアドレス。既定は自動検出 |
+| `--daemon-hosts <DAEMON_HOSTS>` | デーモンのアドレス。既定は自動検出 |
+| `--group <GROUP>` | ソケットのグループ。既定は `nanocl` |
+| `--hostname <HOSTNAME>` | デーモンのホスト名。既定は自動検出 |
+| `-t, --template <TEMPLATE>` | インストールテンプレート。既定は自動検出 |
+| `-p, --force-pull` | コンポーネントのイメージを再取得 |
+| `-f` | インストール後にログを追跡 |
+| `--json` | 標準出力に JSON を 1 行ずつ出力 |
+| `-h, --help` | ヘルプを表示 |
+
+[デーモンをインストールして確認する](/ja/open-source/nanocl/installation/daemon) · [CI でデプロイを検証する](/ja/open-source/nanocl/operations/automation) · [`nanocl`](/ja/open-source/nanocl/references/cli/nanocl) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

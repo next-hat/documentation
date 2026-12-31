@@ -1,0 +1,26 @@
+---
+title: "Nanocl CLI · Nightly"
+description: "运行自动化脚本前，请将本地帮助与链接中的命令对照。记录构建客户端的 Git 修订号，仅靠版本号无法区分 nightly 构建。"
+timestamp: 1798743696000
+---
+
+# Nanocl CLI · Nightly
+
+运行自动化脚本前，请将本地帮助与链接中的命令对照。记录构建客户端的 Git 修订号，仅靠版本号无法区分 nightly 构建。
+
+[ca26df87](https://github.com/next-hat/nanocl/tree/ca26df87a22e6c9ffa2b060f73c7b872d83655b0)
+
+```sh
+nanocl --version
+nanocl state diff --help
+nanocl state apply --help
+nanocl job runs --help
+```
+
+| 命令 | 用途 |
+| --- | --- |
+| [`state diff --json`](/zh-Hans/open-source/nanocl/references/cli/nanocl-state-diff) | 单个 JSON 文档 |
+| [`state apply --yes --json`](/zh-Hans/open-source/nanocl/references/cli/nanocl-state-apply) | 每行一条记录，自动确认 |
+| [`job runs`](/zh-Hans/open-source/nanocl/references/cli/nanocl-job-runs) | Job 运行记录 |
+
+[首次部署](/zh-Hans/open-source/nanocl/nightly/get-started/statefile) · [CLI 0.19](/zh-Hans/open-source/nanocl/references/cli/commands)

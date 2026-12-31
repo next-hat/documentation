@@ -1,0 +1,51 @@
+---
+title: "ローカル HTTP ルートのテスト"
+description: "静的 KCL のリスナーとローカル配信元を設定し、curl で応答を検証します。"
+timestamp: 1798741957000
+---
+
+# ローカル HTTP ルートのテスト
+
+`app.example.test` 宛てのリクエストをローカル Web サーバーに転送します。静的 KCL の例では両方のプロセスをループバックに限定し、DNS 設定は変更しません。
+
+## 1. 配信元を用意する [#upstream]
+
+[Nitka](/ja/open-source/nitka/installation)、Python 3、curl、空きポート 18080 と 18081 を用意します。別の端末で新規ディレクトリのテストファイルだけを配信します。
+
+```sh
+www=$(mktemp -d)
+printf 'nitka-ok\n' > "$www/hello"
+python3 -m http.server 18081 --bind 127.0.0.1 --directory "$www"
+```
+
+## 2. 設定を検証して Nitka を起動する [#start]
+
+Nitka を使える端末で新しい非公開ディレクトリに `config.k` を保存し、そこでコマンドを実行します。
+
+```text filename="config.k"
+http = {
+    upstream = [{name = "demo", server = [{address = "127.0.0.1:18081"}]}]
+    server = [{
+        name = "demo"
+        server_name = ["app.example.test"]
+        listen = [{address = "127.0.0.1:18080"}]
+        location = [{path = "/", proxy_pass = "demo"}]
+    }]
+}
+```
+
+```sh
+mkdir -m 700 state
+nitka --config config.k --check-config && nitka --config config.k --state-dir "$PWD/state"
+```
+
+## 3. 応答を比較する [#verify]
+
+```sh
+curl --noproxy '*' -fsS http://127.0.0.1:18081/hello
+curl --noproxy '*' -fsS -H 'Host: app.example.test' http://127.0.0.1:18080/hello
+```
+
+3 番目の端末で確認します。両方とも `nitka-ok` が返れば成功です。2 番目のリクエストでホスト名の一致と配信元の選択を検証します。各端末で Ctrl+C を押して終了します。
+
+[ルート障害の切り分け](/ja/open-source/nitka/troubleshooting) · [Nitka リファレンス](/ja/open-source/nitka/references)

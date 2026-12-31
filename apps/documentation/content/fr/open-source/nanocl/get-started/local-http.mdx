@@ -1,0 +1,46 @@
+---
+title: "Accéder à un Cargo en HTTP local"
+description: "Testez un nom d’hôte sur le serveur proxy sans modifier le DNS ni ouvrir de port public."
+timestamp: 1798747218000
+---
+
+# Accéder à un Cargo en HTTP local
+
+import StatefileBlock from '@/components/statefile_block'
+
+## Enregistrer la règle [#rule]
+
+Sur un hôte Linux de test, vérifiez que `ncproxy` tourne et que [Nginx écoute sur le port 80](/fr/open-source/nanocl/get-started/run-a-cargo). Consultez `nanocl resource list` pour éviter de remplacer une règle existante. Enregistrez le fichier sous `proxy.yml`.
+
+<StatefileBlock example="get-started/proxy" locale="fr" />
+
+Avec `Kind: ncproxy.io/rule`, Nanocl utilise la [version enregistrée du proxy](/fr/open-source/nanocl/references/objects/resource#proxy-rule). L’installation standard de Nanocl 0.19 enregistre `v0.16`.
+
+`Local` limite l’écoute à `127.0.0.1`. Le suffixe `.c` désigne un Cargo. `Target.Port` correspond au port dans la réplique.
+
+## Vérifier la route [#verify]
+
+```sh
+nanocl state diff -s proxy.yml --summary
+nanocl state apply -s proxy.yml
+nanocl resource inspect docs-web.test
+curl --noproxy '*' -fsS --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+```
+
+Lancez `curl` sur l’hôte du proxy. Vous devez retrouver la page Nginx. Sinon, contrôlez le nom d’hôte, la clé de la cible et [l’état du Cargo](/fr/open-source/nanocl/configuration/health-checks).
+
+Si la règle échoue avec le code `502`, [vérifiez le contrôleur](/fr/open-source/nanocl/troubleshooting/proxy#controller). Si `curl` échoue, [suivez la requête HTTP](/fr/open-source/nanocl/troubleshooting/proxy#request).
+
+## Terminer l’exercice [#cleanup]
+
+Supprimez uniquement les deux objets de cet exercice. [L’exercice suivant](/fr/open-source/nanocl/get-started/statefile) les recrée à partir d’un seul fichier.
+
+Arrêtez le Cargo avant de le supprimer. Une réplique en cours d’exécution empêche la suppression normale.
+
+```sh
+nanocl state remove -s proxy.yml
+nanocl cargo stop global.docs-web &&
+  nanocl cargo remove global.docs-web
+```
+
+[Un domaine renvoie une erreur 502](/fr/open-source/nanocl/troubleshooting/proxy)

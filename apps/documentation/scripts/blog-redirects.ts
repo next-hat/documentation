@@ -1,5 +1,13 @@
-// One inventory for Next dev, static preview and the production Nginx map.
-import inventory from '../../../scripts/migrate-content.inventory.json' with { type: 'json' }
+// Blog posts moved to the Platform. Keep the same URLs for Next dev, preview and Nginx.
+export const blogArticles = [
+  '/blog/nanocl-0.14',
+  '/blog/nanocl-0.15',
+  '/blog/nanocl-0.16',
+  '/blog/automating-deployment-with-github-actions-and-nanocl',
+  '/blog/your-own-private-internet-with-nanocl-and-wireguard',
+  '/blog/nanocl-0.17',
+  '/blog/nanocl-0.18'
+]
 
 const routes = new Map([
   ['/blog', '/blog'],
@@ -12,7 +20,7 @@ const routes = new Map([
   ['/blog/tags/devops', '/blog#guides']
 ])
 
-for (const { route } of inventory.pages.filter(page => page.source.startsWith('blog/'))) {
+for (const route of blogArticles) {
   routes.set(route, route)
   if (route.startsWith('/blog/nanocl-')) routes.set('/blog/tags/' + route.slice('/blog/nanocl-'.length).replace('.', '-'), route)
 }

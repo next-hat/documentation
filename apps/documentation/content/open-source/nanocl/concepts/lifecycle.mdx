@@ -1,0 +1,23 @@
+---
+title: "Deployment lifecycle"
+description: "Separate a clean plan from a healthy replica and a successful client request."
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# Deployment lifecycle
+
+A plan compares the file with the saved configuration. After an apply, the daemon still needs to start processes and check their health. The final test is a request from a real client.
+
+<ConceptFlow kind="lifecycle" locale="en" caption="Three checks for a Statefile deployment" />
+
+## When is a replica ready? [#ready]
+
+An essential container with a probe must become healthy. Without a probe, a running process can count as ready before its application accepts requests. Add a [health check](/open-source/nanocl/configuration/health-checks) that exercises the service.
+
+## During an update [#rollout]
+
+A fixed host port may force the previous process to stop first. Plan an interruption for that binding. Inspect the new replica, compare the [saved revisions](/open-source/nanocl/get-started/update-a-cargo) and check the response before declaring success.
+
+[Inspect a deployment](/open-source/nanocl/operations/statefiles#status) · [Cargo](/open-source/nanocl/troubleshooting/cargo)

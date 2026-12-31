@@ -1,35 +1,29 @@
 ApiVersion: $NANOCL_VERSION
-
 Namespace: global
 
-# See all options:
-# https://docs.next-hat.com/references/nanocl/objects/cargo
 Cargoes:
-- Name: deploy-example
+- Name: docs-private
   Containers:
-  - Name: web
-    Image: ghcr.io/next-hat/nanocl-get-started:latest
-    Env:
-    - APP=GET_STARTED1
+  - Name: docs-private
+    Image: nginx:alpine
 
-# See all options:
-# https://docs.next-hat.com/references/nanocl/objects/resource
 Resources:
-- Name: vpn-dns
+- Name: docs-private-dns
   Kind: ncdns.io/rule/$NCDNS_VERSION
   Data:
+    Network: Internal
     Entries:
-    - Name: my-domain.internal
+    - Name: docs-private.internal
       IpAddress: Internal
 
-- Name: my-domain.internal
+- Name: docs-private.internal
   Kind: ncproxy.io/rule/$NCPROXY_VERSION
   Data:
     Rules:
-    - Domain: my-domain.internal
+    - Domain: docs-private.internal
       Network: Internal
       Locations:
       - Path: /
         Target:
-          Key: global.deploy-example.c
-          Port: 9000
+          Key: global.docs-private.c
+          Port: 80

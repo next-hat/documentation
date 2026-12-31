@@ -1,0 +1,31 @@
+---
+title: "Обновление образа Cargo"
+description: "Замените веб-сервер и проверьте или отмените изменение через историю версий."
+timestamp: 1798739492000
+---
+
+# Обновление образа Cargo
+
+## Сохраните номер текущей версии [#revision]
+
+Используйте [первый Cargo](/ru/open-source/nanocl/get-started/run-a-cargo). Запишите ID версии с `nginx:alpine`. Следующий образ также обслуживает HTTP на порту 80.
+
+```sh
+nanocl cargo history global.docs-web
+nanocl cargo patch global.docs-web --image httpd:alpine
+nanocl cargo inspect global.docs-web
+nanocl ps --namespace global --kind cargo
+```
+
+Проверьте образ и процесс. Ключ Cargo сохраняется, а ID процесса может измениться. Если обновление зависло, проверьте `nanocl cargo logs global.docs-web` и [условия готовности](/ru/open-source/nanocl/configuration/health-checks).
+
+## Возврат к Nginx [#restore]
+
+Вместо `REVISION_ID` укажите сохранённый ID. Команда восстанавливает конфигурацию. Данные в смонтированных томах управляются отдельно.
+
+```sh
+nanocl cargo revert global.docs-web REVISION_ID
+nanocl cargo inspect global.docs-web
+```
+
+[Настройте HTTP для Cargo](/ru/open-source/nanocl/get-started/local-http)

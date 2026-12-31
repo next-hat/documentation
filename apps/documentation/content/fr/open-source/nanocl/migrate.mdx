@@ -1,0 +1,71 @@
+---
+title: "Migrer de Nanocl 0.18 vers 0.19"
+description: "Préparez l’arrêt, exportez la configuration, sauvegardez les données applicatives et recréez le cluster avec des Statefiles vérifiés."
+timestamp: 1798747857000
+---
+
+# Migrer de Nanocl 0.18 vers 0.19
+
+> **Prévoyez une interruption de service.** Nanocl 0.19 exige de **recréer le cluster**. Le nouveau démon ne reprend ni la base ni les conteneurs de l’ancienne installation. La mise à niveau progressive et la coexistence des démons 0.18 et 0.19 ne sont pas prises en charge. Utilisez la CLI et le démon 0.19 ensemble.
+
+## 1. Exporter la configuration existante [#backup]
+
+Avec **l’ancienne CLI** encore connectée à 0.18, suspendez les déploiements automatiques. Vérifiez le contexte actif, puis exportez dans un nouveau répertoire privé. Conservez aussi les Statefiles d’origine, leurs arguments et les fichiers de configuration.
+
+```sh
+nanocl context list
+nanocl version
+```
+
+### Vérifier l’inventaire [#inventory]
+
+L’export 0.18.1 peut omettre les pages suivantes. Avec l’ancienne CLI, listez séparément chaque type d’objet. Répétez chaque commande avec `--offset 100`, `--offset 200` et ainsi de suite jusqu’à obtenir une liste vide. Gardez ces listes privées.
+
+```sh
+nanocl namespace list --quiet --limit 100 --offset 0
+nanocl cargo list --quiet --limit 100 --offset 0
+nanocl vm list --quiet --limit 100 --offset 0
+nanocl job list --quiet --limit 100 --offset 0
+nanocl resource list --quiet --limit 100 --offset 0
+nanocl secret list --quiet --limit 100 --offset 0
+```
+
+> **Vérifiez les noms des espaces avant l’export.** La CLI 0.18.1 écrit `<namespace>.yml` à côté de `jobs.yml`, `secrets.yml` et `resources.yml`. En cas de conflit, refusez l’écrasement. Récupérez les définitions manquantes dans vos Statefiles d’origine et vérifiez chaque objet avant d’arrêter l’ancien cluster.
+
+### Exporter dans un nouveau dossier [#export]
+
+```sh
+umask 077
+nanocl backup -o ./nanocl-0.18-backup
+```
+
+- L’export peut contenir des secrets. Comparez les fichiers à votre inventaire. Ils décrivent les objets sans les convertir en 0.19 ni conserver leur historique d’exécution.
+- Suspendez les écritures selon les procédures de chaque application. Sauvegardez séparément bases de données, volumes, répertoires de l’hôte et disques des VM. Testez leur restauration sur des copies isolées avant la bascule.
+
+## 2. Vérifier chaque Statefile [#review]
+
+- Utilisez `ApiVersion: v0.19` dans le [Statefile](/fr/open-source/nanocl/references/statefile). Vérifiez séparément les versions des contrôleurs, notamment `ncproxy.io/rule/v0.16` et `ncdns.io/rule/v0.11`.
+- Recréez les réseaux Docker nommés et vérifiez les chemins de montage. Les [VM](/fr/open-source/nanocl/configuration/virtual-machine) nécessitent un environnement QEMU compatible et un pont Docker IPv4 uniquement avec accès sortant.
+- Isolez les [Jobs](/fr/open-source/nanocl/operations/jobs). Appliquer un nouveau Job peut le lancer. Vérifiez les planifications et le risque d’exécuter deux fois une migration ou d’envoyer deux notifications.
+
+## 3. Recréer et vérifier [#restore]
+
+Avant la recréation, arrêtez les anciens démons et assurez-vous que toutes les opérations en cours sont terminées. Préservez les copies de secours. [Installez 0.19](/fr/open-source/nanocl/installation) avec un stockage de contrôle vierge. Restaurez les données avant de démarrer les applications qui les utilisent.
+
+Appliquez les fichiers vérifiés dans l’ordre des dépendances en commençant par les secrets des applications. Remplacez `Statefile.yml` par le nom de chaque fichier.
+
+```sh
+nanocl context list
+nanocl version
+nanocl state diff -s Statefile.yml --summary
+nanocl state apply -s Statefile.yml
+nanocl state status -s Statefile.yml --wide
+```
+
+Vérifiez les données, les réponses HTTP et les résultats des Jobs avant de basculer le trafic. En cas d’échec, laissez le nouveau cluster hors trafic. Un retour arrière nécessite l’ancien environnement et des données cohérentes. Ne branchez jamais l’ancien démon sur le nouveau stockage.
+
+## 4. Adapter les scripts [#scripts]
+
+En 0.19, `backup` place les fichiers des espaces de noms dans `namespaces/<encoded-name>.yml`. Retirez `--filters` des commandes de liste et de `ps`. Utilisez `--wide` pour les colonnes détaillées et la [sortie structurée](/fr/open-source/nanocl/operations/automation) pour la CI.
+
+En 0.19, consultez les exécutions avec [`nanocl job runs`](/fr/open-source/nanocl/references/cli/nanocl-job-runs) et les configurations enregistrées avec [`nanocl job history`](/fr/open-source/nanocl/references/cli/nanocl-job-history). Ces commandes sont absentes de la [CLI 0.18.1](/fr/open-source/nanocl/0.18/references/cli).

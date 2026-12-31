@@ -1,0 +1,40 @@
+---
+title: "Serve HTTPS with a TLS secret"
+description: "Create a TLS secret from existing PEM files and test an HTTPS route on the proxy host."
+timestamp: 1798728899000
+---
+
+# Serve HTTPS with a TLS secret
+
+import StatefileBlock from '@/components/statefile_block'
+
+## Create the secret on a test deployment [#secret]
+
+Use a hostname you control in place of `app.example.com`. Prepare its trusted PEM certificate chain and matching private key on the CLI machine. Check that the names `cert.docs`, `docs-tls` and the route are free.
+
+```sh
+nanocl secret create cert.docs tls \
+  --certificate-path ./fullchain.pem \
+  --certificate-key-path ./privkey.pem
+```
+
+The CLI reads the files locally and sends their contents to the selected daemon. Keep private keys out of deployment files and shared logs.
+
+## Reference the secret from ncproxy [#proxy]
+
+Save `https.yml` with your hostname. `Network: Local` limits the listener to the proxy host. `Ssl` references the secret by name. Nginx receives HTTP on port 80.
+
+<StatefileBlock example="advanced/secret-tls-cargo" />
+
+```sh
+nanocl state diff -s https.yml --summary
+nanocl state apply -s https.yml
+curl -fsS --resolve app.example.com:443:127.0.0.1 https://app.example.com/
+```
+
+Run `curl` on the proxy host. Expect the Nginx page. If verification fails, check the hostname, certificate chain and trust store. Remove the route and Cargo first, then the test secret.
+
+```sh
+nanocl state remove -s https.yml
+nanocl secret remove cert.docs
+```

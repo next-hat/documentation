@@ -1,0 +1,42 @@
+---
+title: "デプロイレシピ"
+description: "データベース、キャッシュ、HTTP サービス、フロントエンドとバックエンドに適した Nanocl 0.19 の Statefile を選びます。"
+timestamp: 1798746404000
+---
+
+# デプロイレシピ
+
+[CLI とデーモンの 0.19](/ja/open-source/nanocl/installation) を導入した検証用 Linux ホストで、レシピごとに空のディレクトリを用意します。各レシピは単独で実行できます。
+
+**Statefile をコピー** と **ダウンロード** では同じ YAML を取得できます。環境変数 `DOCS_PG_PASSWORD` が必要なのは PostgreSQL だけです。値はファイルに含まれません。
+
+## レシピを選ぶ [#choose]
+
+| レシピ | 確認すること | ホスト側ポート |
+| --- | --- | --- |
+| [PostgreSQL](/ja/open-source/nanocl/recipes/postgresql) | Cargo を作り直してもデータが残る | — |
+| [Redis](/ja/open-source/nanocl/recipes/redis) | 30 秒後にキーが失効する | — |
+| [Node.js](/ja/open-source/nanocl/recipes/nodejs) | API とヘルスチェックが応答する | `127.0.0.1:18081` |
+| [フロントエンドとバックエンド](/ja/open-source/nanocl/recipes/frontend-backend) | 同じレプリカの Nginx から Node.js に接続できる | `127.0.0.1:18082` |
+
+## 始める前に [#before]
+
+```sh
+docker version --format '{{.Server.APIVersion}}'
+nanocl version
+nanocl context list --wide
+nanocl cargo list --namespace global
+nanocl metric list --wide --limit 5
+```
+
+新規インストール後は、対象ノードの新しい `nanocl.io/metrs` が表示されるまで待ちます。一覧が空のままなら、[ノードのリソースを確認](/ja/open-source/nanocl/troubleshooting/cargo#placement)してください。
+
+Docker ホストでコマンドを実行します。接続先が検証用デーモンで、例の名前が未使用であることを確認してください。最初のイメージ取得にはレジストリへの接続が必要です。ドメインや外部プロキシは不要です。
+
+Nanocl 0.19.0 には [Docker API 1.53](/ja/open-source/nanocl/installation/daemon#docker-api) に対応する Linux ホストが必要です（Docker Engine 29.2 以降）。
+
+## 次のステップ [#next]
+
+レプリカが正常にならない場合は[プロセスとログを確認](/ja/open-source/nanocl/operations/statefiles)します。ローカルで動作を確認したら、[プライベートイメージを公開して Edge にホスト名を設定](/ja/guides/private-deployment)します。
+
+[Nanocl のトラブルシューティング](/ja/open-source/nanocl/troubleshooting)

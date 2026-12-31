@@ -1,0 +1,128 @@
+---
+title: "プライベートイメージのデプロイ"
+description: "Next Hat Registry にイメージをプッシュし、Nanocl 0.19 で実行して Edge にホスト名を設定し、Linux サーバーを監視します。"
+timestamp: 1798738802000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# プライベートイメージのデプロイ
+
+リリースを識別できる文字列を返すサイトをデプロイします。オリジンと Edge で同じ文字列を確認し、コンソールでホストのメトリクスを調べます。
+
+## テスト用オリジンを準備する [#prepare]
+
+Registry、Edge、Monitoring が有効なワークスペースを使います。組織では[オーナーまたは管理者](/ja/platform/organizations#permissions)がイメージを公開し、ルートを作成します。未使用のホスト名と [Nanocl 0.19](/ja/open-source/nanocl/installation)、Bash、curl が入ったテスト用 Linux サーバーを用意します。
+
+> **公開 HTTP テスト。** プライベートイメージからでもサイトは公開されます。この例ではすべての IPv4 インターフェースでポート `18083` を公開します。上流のファイアウォールで接続元を制限し、テスト文字列だけを配信します。実際のデータには[オリジンで TLS を設定](/ja/platform/domains#route)してください。
+
+## イメージを公開する [#push]
+
+ビルドマシンで空のディレクトリを開き、サーバーと同じ Linux アーキテクチャ向けに Docker でビルドします。専用の [Registry 認証情報](/ja/platform/registry#login)を作成し、[Docker](https://docs.docker.com/reference/cli/docker/login/) のプロンプトで確認済みメールアドレスと発行されたシークレットを入力します。`team` はレジストリの名前空間に置き換えます。ビルドごとに新しいタグを使います。
+
+```sh
+docker login cr.next-hat.com
+export DOCS_IMAGE=cr.next-hat.com/team/docs-site:v1
+printf 'docs-v1\n' > index.html
+printf 'FROM nginx:alpine\nCOPY index.html /usr/share/nginx/html/index.html\n' > Dockerfile
+docker build -t "$DOCS_IMAGE" . && docker push "$DOCS_IMAGE"
+```
+
+**Registry → Repositories** で `docs-site` を開いて `v1` を展開します。**Manifest digest** を `docker push` の出力と比較します。異なる場合はデプロイを中止してください。画像はタグの表示例です。
+
+![展開されたタグのマニフェストダイジェストと対象アーキテクチャ。](/img/platform/manifest.png)
+
+## Nanocl に取得権限を与える [#pull-secret]
+
+オリジンでコンテキストがテストサーバーを指していること、`docs.registry`、`docs-release` とポート `18083` が未使用であることを確認します。
+
+```sh
+nanocl version
+nanocl context list --wide
+nanocl secret list
+nanocl cargo list --namespace global
+ss -ltn "sport = :18083"
+```
+
+このサーバーに `registry-secret.yml` を保存します。同じワークスペースで取得専用に別の認証情報を作成します。組織の場合は Member で十分です。手元の Docker でのログインはそのクライアントだけに適用されます。
+
+<StatefileBlock example="recipes/registry-secret" locale="ja" />
+
+非公開の端末で次の Bash ブロックを実行し、取得用アカウントのメールアドレスと認証情報を入力します。Secret `docs.registry` の新規作成だけを承認します。変数の有効範囲はこのブロック内です。展開した Statefile をログに残さないでください。
+
+```bash
+(
+  set +x
+  set -e
+  read -r -p 'Registry email: ' DOCS_REGISTRY_USER
+  read -r -s -p 'Registry credential: ' DOCS_REGISTRY_TOKEN
+  printf '\n'
+  test -n "$DOCS_REGISTRY_USER" && test -n "$DOCS_REGISTRY_TOKEN" || exit 1
+  export DOCS_REGISTRY_USER DOCS_REGISTRY_TOKEN
+  nanocl state diff -s registry-secret.yml --summary
+  nanocl state apply -s registry-secret.yml
+)
+```
+
+## オリジンでサイトを起動する [#deploy]
+
+`site.yml` を保存します。`site` コンテナの `ImagePullSecret` が `docs.registry` を参照します。`Always` により Nanocl は起動時にイメージを取得します。公開したタグは別のイメージに付け替えないでください。
+
+<StatefileBlock example="recipes/private-deployment" locale="ja" />
+
+オリジンでも公開したイメージの正確な名前を設定します。後片付けを含む `site.yml` を読むすべてのコマンドにこの変数が必要です。
+
+```sh
+export DOCS_IMAGE=cr.next-hat.com/team/docs-site:v1
+nanocl state diff -s site.yml --summary
+```
+
+計画が `docs-release` の新規作成のみであれば適用します。レプリカが正常になり `docs-v1` が返ることを確認してから DNS を変更します。
+
+```sh
+nanocl state apply -s site.yml
+nanocl state status -s site.yml
+curl -fsS http://127.0.0.1:18083/
+```
+
+## Edge でテスト用ホスト名を公開する [#edge]
+
+**Domains** で TXT レコードを使って[親ドメインを確認](/ja/platform/domains#ownership)します。次の 2 つのホスト名を置き換えます。ループを防ぐため、オリジンは到達可能なサーバーを直接指すようにします。
+
+| 項目 | テストルート |
+| --- | --- |
+| Hostname | `app.example.com` |
+| Origin host or IP | `origin.example.net` |
+| HTTP behavior | Forward to origin |
+| HTTP origin port | `18083` |
+| Enable TLS passthrough | この HTTP テストではオフ |
+
+**Create route and continue** を選びます。既存の DNS 設定を控え、**Traffic DNS** のレコードを公開します。反映後に **Check readiness** を選びます。別のマシンから同じ `docs-v1` が返ることを確認します。
+
+```sh
+curl -fsS http://app.example.com/
+```
+
+## ホストと配信バージョンを個別に確認する [#monitor]
+
+**Monitoring → Machines** でオリジンを開くか[登録](/ja/platform/monitoring#enroll)します。必要に応じてホストに[エージェントをインストール](/ja/platform/monitoring-agent)します。ハートビートの時刻が更新され、CPU とメモリの値が新しいことを確認します。サイトが停止していてもエージェントはホストの測定値を送信できます。
+
+| 症状 | 最初の確認 |
+| --- | --- |
+| `denied` | [取得用アカウント、名前空間、Secret](/ja/platform/troubleshooting#access) |
+| `127.0.0.1:18083` · `curl` ✗ | [レプリカの状態とプロセスログ](/ja/open-source/nanocl/operations/statefiles) |
+| `docs-v1` → Edge `502` | [オリジンの公開アドレス、ファイアウォール、ポート](/ja/platform/domains#route) |
+| **Connected** · **Telemetry unavailable** | [最終測定時刻と対応メトリクス](/ja/platform/troubleshooting#telemetry) |
+
+[ホストのアラートを設定する](/ja/platform/alerts)
+
+## 後片付け [#cleanup]
+
+テスト用 DNS レコードを削除するか元の値に戻します。変更前の TTL が過ぎてからテストルートを削除し、ポート `18083` を閉じます。オリジンではテスト用 Cargo と専用の Secret だけを削除します。
+
+```sh
+nanocl state remove -s site.yml && nanocl secret remove docs.registry
+unset DOCS_IMAGE
+```
+
+一時的なログインであればビルドマシンで `docker logout cr.next-hat.com` を実行します。**Registry → Credentials** でテスト用の認証情報を 2 件とも失効させます。タグを削除するまでイメージは Registry に残ります。

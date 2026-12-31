@@ -1,0 +1,29 @@
+---
+title: "Хранение данных"
+description: "Определите, где хранятся данные, до замены контейнера, переноса сервиса или восстановления ВМ."
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# Хранение данных
+
+Statefile описывает подключение хранилища. Строки базы данных находятся в томе. При повторном создании Cargo на том же хосте сохраните имя тома и путь данных.
+
+<ConceptFlow kind="storage" locale="ru" caption="Куда PostgreSQL 17 записывает данные" />
+
+## Что сохранить [#paths]
+
+- `HostConfig.Binds` · `docs-pgdata:/var/lib/postgresql/data` — Сохраните именованный том на хосте Docker.
+- `HostConfig.Binds` · `/srv/app:/app/data` — Сохраните исходный каталог и права доступа.
+- `VirtualMachines[].Image` — Сохраните согласованную копию диска. Не запускайте две ВМ с одним и тем же доступным для записи файлом.
+
+## Проверка тома [#verify]
+
+После [примера PostgreSQL](/ru/open-source/nanocl/recipes/postgresql#persist) проверьте том на хосте. Перед переключением трафика восстановите резервную копию в отдельный том и прочитайте известную строку.
+
+```sh
+docker volume inspect docs-pgdata
+```
+
+[Резервные копии](/ru/open-source/nanocl/migrate#backup) · [Ресурсы и контроллеры](/ru/open-source/nanocl/concepts/controllers)

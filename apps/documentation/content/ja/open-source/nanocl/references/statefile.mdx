@@ -1,0 +1,37 @@
+---
+title: "Statefile"
+description: "Nanocl 0.19 の Statefile の各セクションとオブジェクトの対応、デーモンのスキーマを確認します。"
+timestamp: 1798728749000
+---
+
+# Statefile
+
+import ApiSchema from '@/components/api_schema'
+
+Statefile は適用する構成を定義します。Nanocl 0.19 では `ApiVersion: v0.19` とします。コントローラーのリソースは `Kind` で別にバージョンを指定します。
+
+```yaml filename="web.yml"
+ApiVersion: v0.19
+Namespace: global
+Cargoes:
+- Name: docs-web
+  Containers:
+  - Name: docs-web
+    Image: nginx:alpine
+```
+
+## セクションの選択 [#sections]
+
+| キー | 用途 |
+| --- | --- |
+| [`Cargoes`](/ja/open-source/nanocl/references/objects/cargo) | 名前空間内で名前付きコンテナを稼働させます。 |
+| [`VirtualMachines`](/ja/open-source/nanocl/references/objects/virtual-machine) | ホスト上のディスクからゲストを起動します。 |
+| [`Jobs`](/ja/open-source/nanocl/references/objects/job) | グローバルな名前でステップを順に実行します。 |
+| [`Resources`](/ja/open-source/nanocl/references/objects/resource) | HTTP ルートなどをコントローラーに設定します。 |
+| [`Secrets`](/ja/open-source/nanocl/references/objects/secret) | 値を参照でワークロードに渡します。 |
+
+パラメーターは [`Args`](/ja/open-source/nanocl/configuration/state-args) に渡し、ファイルは [`SubStates`](/ja/open-source/nanocl/configuration/substate) で組み合わせます。[全体のプレビューとデプロイ例](/ja/open-source/nanocl/get-started/statefile)を参照してください。
+
+## Statefile スキーマ [#schema]
+
+<ApiSchema locale="ja" example={false} pointer="#/components/schemas/Statefile" />

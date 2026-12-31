@@ -1,0 +1,183 @@
+---
+title: "Указатель команд"
+description: "Выберите команду, чтобы увидеть синтаксис, параметры и примеры. Группы содержат списки подкоманд."
+timestamp: 1798729204000
+---
+
+# Указатель команд
+
+Выберите команду, чтобы увидеть синтаксис, параметры и примеры. Группы содержат списки подкоманд.
+
+## nanocl state [#state]
+
+[`nanocl state`](/ru/open-source/nanocl/references/cli/nanocl-state) · Предпросмотр, применение, мониторинг или удаление развёртывания Statefile
+
+| Команда | Описание |
+| --- | --- |
+| [`nanocl state man`](/ru/open-source/nanocl/references/cli/nanocl-state-man) | Показать документацию Statefile |
+| [`nanocl state apply`](/ru/open-source/nanocl/references/cli/nanocl-state-apply) | Создать или обновить объекты из Statefile |
+| [`nanocl state diff`](/ru/open-source/nanocl/references/cli/nanocl-state-diff) | Предпросмотр изменений без изменения состояния демона |
+| [`nanocl state status`](/ru/open-source/nanocl/references/cli/nanocl-state-status) | Показать процессы, состояние и последние сбои для Statefile |
+| [`nanocl state stats`](/ru/open-source/nanocl/references/cli/nanocl-state-stats) | Показать потребление ресурсов приложениями из Statefile |
+| [`nanocl state start`](/ru/open-source/nanocl/references/cli/nanocl-state-start) | Запустить Cargo, ВМ и задания из Statefile |
+| [`nanocl state stop`](/ru/open-source/nanocl/references/cli/nanocl-state-stop) | Остановить Cargo, ВМ и задания из Statefile |
+| [`nanocl state render`](/ru/open-source/nanocl/references/cli/nanocl-state-render) | Вывести Statefile с подставленными аргументами в stdout или файл |
+| [`nanocl state logs`](/ru/open-source/nanocl/references/cli/nanocl-state-logs) | Прочитать журналы развёртывания Statefile |
+| [`nanocl state remove`](/ru/open-source/nanocl/references/cli/nanocl-state-remove) | Удалить объекты из Statefile |
+
+## nanocl cargo [#cargo]
+
+[`nanocl cargo`](/ru/open-source/nanocl/references/cli/nanocl-cargo) · Управление Cargo
+
+| Команда | Описание |
+| --- | --- |
+| [`nanocl cargo resize`](/ru/open-source/nanocl/references/cli/nanocl-cargo-resize) | Изменить лимиты контейнера на всех репликах без пересоздания Cargo |
+| [`nanocl cargo list`](/ru/open-source/nanocl/references/cli/nanocl-cargo-list) | Список Cargo |
+| [`nanocl cargo create`](/ru/open-source/nanocl/references/cli/nanocl-cargo-create) | Создать Cargo |
+| [`nanocl cargo start`](/ru/open-source/nanocl/references/cli/nanocl-cargo-start) | Запустить Cargo по полному ключу |
+| [`nanocl cargo stop`](/ru/open-source/nanocl/references/cli/nanocl-cargo-stop) | Остановить Cargo по полному ключу |
+| [`nanocl cargo restart`](/ru/open-source/nanocl/references/cli/nanocl-cargo-restart) | Перезапустить Cargo по полному ключу |
+| [`nanocl cargo remove`](/ru/open-source/nanocl/references/cli/nanocl-cargo-remove) | Удалить Cargo по полному ключу |
+| [`nanocl cargo inspect`](/ru/open-source/nanocl/references/cli/nanocl-cargo-inspect) | Просмотреть Cargo по полному ключу |
+| [`nanocl cargo patch`](/ru/open-source/nanocl/references/cli/nanocl-cargo-patch) | Обновить Cargo по полному ключу |
+| [`nanocl cargo history`](/ru/open-source/nanocl/references/cli/nanocl-cargo-history) | Список версий Cargo или просмотр конфигурации |
+| [`nanocl cargo revert`](/ru/open-source/nanocl/references/cli/nanocl-cargo-revert) | Восстановить сохранённую конфигурацию Cargo |
+| [`nanocl cargo logs`](/ru/open-source/nanocl/references/cli/nanocl-cargo-logs) | Показать журналы Cargo |
+| [`nanocl cargo run`](/ru/open-source/nanocl/references/cli/nanocl-cargo-run) | Создать и запустить Cargo |
+| [`nanocl cargo stats`](/ru/open-source/nanocl/references/cli/nanocl-cargo-stats) | Использование ресурсов Cargo |
+
+## nanocl job [#job]
+
+[`nanocl job`](/ru/open-source/nanocl/references/cli/nanocl-job) · Управление заданиями и запусками
+
+| Команда | Описание |
+| --- | --- |
+| [`nanocl job resize`](/ru/open-source/nanocl/references/cli/nanocl-job-resize) | Изменить лимиты шага без пересоздания задания |
+| [`nanocl job list`](/ru/open-source/nanocl/references/cli/nanocl-job-list) | Список заданий |
+| [`nanocl job remove`](/ru/open-source/nanocl/references/cli/nanocl-job-remove) | Удалить задания по имени |
+| [`nanocl job inspect`](/ru/open-source/nanocl/references/cli/nanocl-job-inspect) | Просмотреть задание по имени |
+| [`nanocl job history`](/ru/open-source/nanocl/references/cli/nanocl-job-history) | Список версий конфигурации или просмотр по ID |
+| [`nanocl job revert`](/ru/open-source/nanocl/references/cli/nanocl-job-revert) | Восстановить задание и расписание без немедленного запуска |
+| [`nanocl job runs`](/ru/open-source/nanocl/references/cli/nanocl-job-runs) | Список запусков или просмотр шагов запуска. Журналы Docker не архивируются |
+| [`nanocl job logs`](/ru/open-source/nanocl/references/cli/nanocl-job-logs) | Показать журналы задания |
+| [`nanocl job wait`](/ru/open-source/nanocl/references/cli/nanocl-job-wait) | Дождаться завершения запуска и получить результат |
+| [`nanocl job start`](/ru/open-source/nanocl/references/cli/nanocl-job-start) | Начать новый запуск задания |
+| [`nanocl job stop`](/ru/open-source/nanocl/references/cli/nanocl-job-stop) | Остановить текущий запуск задания |
+
+## nanocl vm [#vm]
+
+[`nanocl vm`](/ru/open-source/nanocl/references/cli/nanocl-vm) · Управление виртуальными машинами
+
+| Команда | Описание |
+| --- | --- |
+| [`nanocl vm run`](/ru/open-source/nanocl/references/cli/nanocl-vm-run) | Создать и запустить ВМ |
+| [`nanocl vm create`](/ru/open-source/nanocl/references/cli/nanocl-vm-create) | Создать ВМ |
+| [`nanocl vm list`](/ru/open-source/nanocl/references/cli/nanocl-vm-list) | Список ВМ |
+| [`nanocl vm remove`](/ru/open-source/nanocl/references/cli/nanocl-vm-remove) | Удалить ВМ по полному ключу |
+| [`nanocl vm inspect`](/ru/open-source/nanocl/references/cli/nanocl-vm-inspect) | Просмотреть ВМ по полному ключу |
+| [`nanocl vm history`](/ru/open-source/nanocl/references/cli/nanocl-vm-history) | Список версий ВМ или просмотр конфигурации |
+| [`nanocl vm revert`](/ru/open-source/nanocl/references/cli/nanocl-vm-revert) | Восстановить настройки ВМ без отката данных диска |
+| [`nanocl vm start`](/ru/open-source/nanocl/references/cli/nanocl-vm-start) | Запустить ВМ по полному ключу |
+| [`nanocl vm stop`](/ru/open-source/nanocl/references/cli/nanocl-vm-stop) | Запросить завершение работы гостевой ОС по ключу ВМ |
+| [`nanocl vm restart`](/ru/open-source/nanocl/references/cli/nanocl-vm-restart) | Завершить работу и перезапустить ВМ по ключу |
+| [`nanocl vm status`](/ru/open-source/nanocl/references/cli/nanocl-vm-status) | Проверить фактическое состояние QEMU |
+| [`nanocl vm resize`](/ru/open-source/nanocl/references/cli/nanocl-vm-resize) | Увеличить CPU, память или загрузочный диск без перезапуска ВМ |
+| [`nanocl vm resources`](/ru/open-source/nanocl/references/cli/nanocl-vm-resources) | Проверить ресурсы QEMU и сохранение CPU и памяти после перезапуска |
+| [`nanocl vm attach`](/ru/open-source/nanocl/references/cli/nanocl-vm-attach) | Подключиться к ВМ |
+| [`nanocl vm patch`](/ru/open-source/nanocl/references/cli/nanocl-vm-patch) | Изменить ВМ с заменой среды выполнения |
+
+## nanocl resource [#resource]
+
+[`nanocl resource`](/ru/open-source/nanocl/references/cli/nanocl-resource) · Управление ресурсами контроллеров
+
+| Команда | Описание |
+| --- | --- |
+| [`nanocl resource remove`](/ru/open-source/nanocl/references/cli/nanocl-resource-remove) | Удалить ресурсы |
+| [`nanocl resource list`](/ru/open-source/nanocl/references/cli/nanocl-resource-list) | Список ресурсов |
+| [`nanocl resource inspect`](/ru/open-source/nanocl/references/cli/nanocl-resource-inspect) | Просмотреть ресурс |
+| [`nanocl resource history`](/ru/open-source/nanocl/references/cli/nanocl-resource-history) | Список версий ресурса или просмотр конфигурации |
+| [`nanocl resource revert`](/ru/open-source/nanocl/references/cli/nanocl-resource-revert) | Восстановить настройки ресурса |
+
+## nanocl secret [#secret]
+
+[`nanocl secret`](/ru/open-source/nanocl/references/cli/nanocl-secret) · Управление секретами
+
+| Команда | Описание |
+| --- | --- |
+| [`nanocl secret remove`](/ru/open-source/nanocl/references/cli/nanocl-secret-remove) | Удалить секреты |
+| [`nanocl secret list`](/ru/open-source/nanocl/references/cli/nanocl-secret-list) | Список секретов |
+| [`nanocl secret inspect`](/ru/open-source/nanocl/references/cli/nanocl-secret-inspect) | Просмотреть секрет |
+| [`nanocl secret create`](/ru/open-source/nanocl/references/cli/nanocl-secret-create) | Создать секрет выбранного типа |
+| [`nanocl secret create env`](/ru/open-source/nanocl/references/cli/nanocl-secret-create-env) | Создать секрет окружения (`nanocl.io/env`) |
+| [`nanocl secret create tls`](/ru/open-source/nanocl/references/cli/nanocl-secret-create-tls) | Создать секрет TLS (`nanocl.io/tls`) |
+| [`nanocl secret create container-registry`](/ru/open-source/nanocl/references/cli/nanocl-secret-create-container-registry) | Создать секрет для реестра контейнеров |
+| [`nanocl secret patch`](/ru/open-source/nanocl/references/cli/nanocl-secret-patch) | Обновить данные секрета |
+| [`nanocl secret patch env`](/ru/open-source/nanocl/references/cli/nanocl-secret-patch-env) | Изменить переменные окружения |
+| [`nanocl secret patch tls`](/ru/open-source/nanocl/references/cli/nanocl-secret-patch-tls) | Обновить данные TLS |
+| [`nanocl secret patch container-registry`](/ru/open-source/nanocl/references/cli/nanocl-secret-patch-container-registry) | Обновить учётные данные реестра |
+
+## nanocl namespace [#namespace]
+
+[`nanocl namespace`](/ru/open-source/nanocl/references/cli/nanocl-namespace) · Управление пространствами имён
+
+| Команда | Описание |
+| --- | --- |
+| [`nanocl namespace create`](/ru/open-source/nanocl/references/cli/nanocl-namespace-create) | Создать пространство имён |
+| [`nanocl namespace inspect`](/ru/open-source/nanocl/references/cli/nanocl-namespace-inspect) | Просмотреть пространство имён |
+| [`nanocl namespace remove`](/ru/open-source/nanocl/references/cli/nanocl-namespace-remove) | Удалить пространство имён |
+| [`nanocl namespace list`](/ru/open-source/nanocl/references/cli/nanocl-namespace-list) | Список пространств имён |
+
+## nanocl context [#context]
+
+[`nanocl context`](/ru/open-source/nanocl/references/cli/nanocl-context) · Управление контекстами демона
+
+| Команда | Описание |
+| --- | --- |
+| [`nanocl context list`](/ru/open-source/nanocl/references/cli/nanocl-context-list) | Список контекстов и текущий выбор |
+| [`nanocl context use`](/ru/open-source/nanocl/references/cli/nanocl-context-use) | Выбрать текущий контекст |
+| [`nanocl context from`](/ru/open-source/nanocl/references/cli/nanocl-context-from) | Импортировать контекст из файла |
+
+## nanocl event [#event]
+
+[`nanocl event`](/ru/open-source/nanocl/references/cli/nanocl-event) · Просмотр и отслеживание событий
+
+| Команда | Описание |
+| --- | --- |
+| [`nanocl event list`](/ru/open-source/nanocl/references/cli/nanocl-event-list) | Список событий |
+| [`nanocl event watch`](/ru/open-source/nanocl/references/cli/nanocl-event-watch) | Отслеживать события в реальном времени |
+| [`nanocl event inspect`](/ru/open-source/nanocl/references/cli/nanocl-event-inspect) | Просмотреть событие |
+
+## nanocl metric [#metric]
+
+[`nanocl metric`](/ru/open-source/nanocl/references/cli/nanocl-metric) · Просмотр метрик
+
+| Команда | Описание |
+| --- | --- |
+| [`nanocl metric list`](/ru/open-source/nanocl/references/cli/nanocl-metric-list) | Список метрик |
+| [`nanocl metric inspect`](/ru/open-source/nanocl/references/cli/nanocl-metric-inspect) | Просмотреть метрику |
+
+## nanocl node [#node]
+
+[`nanocl node`](/ru/open-source/nanocl/references/cli/nanocl-node) · Управление узлами (экспериментально)
+
+| Команда | Описание |
+| --- | --- |
+| [`nanocl node list`](/ru/open-source/nanocl/references/cli/nanocl-node-list) | Список узлов |
+
+## Процессы и система [#other]
+
+| Команда | Описание |
+| --- | --- |
+| [`nanocl ps`](/ru/open-source/nanocl/references/cli/nanocl-ps) | Список процессов |
+| [`nanocl inspect`](/ru/open-source/nanocl/references/cli/nanocl-inspect) | Просмотреть процесс |
+| [`nanocl logs`](/ru/open-source/nanocl/references/cli/nanocl-logs) | Прочитать журналы процессов |
+| [`nanocl stats`](/ru/open-source/nanocl/references/cli/nanocl-stats) | Показать потребление ресурсов процессами |
+| [`nanocl exec`](/ru/open-source/nanocl/references/cli/nanocl-exec) | Выполнить команду в процессе |
+| [`nanocl kill`](/ru/open-source/nanocl/references/cli/nanocl-kill) | Отправить сигнал процессу |
+| [`nanocl info`](/ru/open-source/nanocl/references/cli/nanocl-info) | Сведения о хосте Nanocl |
+| [`nanocl version`](/ru/open-source/nanocl/references/cli/nanocl-version) | Показать версии CLI и демона |
+| [`nanocl backup`](/ru/open-source/nanocl/references/cli/nanocl-backup) | Экспортировать конфигурацию в Statefile |
+| [`nanocl install`](/ru/open-source/nanocl/references/cli/nanocl-install) | Установить локальные компоненты Nanocl |
+| [`nanocl uninstall`](/ru/open-source/nanocl/references/cli/nanocl-uninstall) | Удалить компоненты Nanocl |
+
+[nanocld](/ru/open-source/nanocl/references/cli/nanocld) · [ncproxy](/ru/open-source/nanocl/references/cli/ncproxy)

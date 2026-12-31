@@ -1,0 +1,36 @@
+---
+title: "nanocl install"
+description: "Installer les composants locaux de Nanocl."
+timestamp: 1798729204000
+---
+
+# nanocl install
+
+Installer les composants locaux de Nanocl.
+
+## Syntaxe [#usage]
+
+```text
+nanocl install [OPTIONS]
+```
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `--docker-host <DOCKER_HOST>` | Adresse de Docker, généralement `unix:///var/run/docker.sock` |
+| `--docker-desktop` | Choisir Docker Desktop, détecté via le contexte Docker `desktop-linux` |
+| `--state-dir <STATE_DIR>` | Répertoire d’état du démon, `/var/lib/nanocl` par défaut |
+| `--conf-dir <CONF_DIR>` | Répertoire de configuration, `/etc/nanocl` par défaut |
+| `--gateway <GATEWAY>` | Adresse de la passerelle, détectée par défaut |
+| `--advertise-addr <ADVERTISE_ADDR>` | Adresses du démon, détectées par défaut |
+| `--daemon-hosts <DAEMON_HOSTS>` | Adresses du démon, détectées par défaut |
+| `--group <GROUP>` | Groupe du socket, `nanocl` par défaut |
+| `--hostname <HOSTNAME>` | Nom d’hôte du démon, détecté par défaut |
+| `-t, --template <TEMPLATE>` | Modèle d’installation, détecté par défaut |
+| `-p, --force-pull` | Télécharger à nouveau les images des composants |
+| `-f` | Suivre les journaux des conteneurs après installation |
+| `--json` | Écrire un objet JSON par ligne sur la sortie standard |
+| `-h, --help` | Afficher l’aide |
+
+[Installer et vérifier le démon](/fr/open-source/nanocl/installation/daemon) · [Contrôler un déploiement en CI](/fr/open-source/nanocl/operations/automation) · [`nanocl`](/fr/open-source/nanocl/references/cli/nanocl) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands)

@@ -1,0 +1,42 @@
+---
+title: "Cargo, Job ou VM ?"
+description: "Choisissez un service durable, une tâche avec un résultat ou une machine virtuelle avec son propre système."
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# Cargo, Job ou VM ?
+
+Prenez une application web avec une migration de base de données. Le serveur tourne en continu dans un [Cargo](/fr/open-source/nanocl/recipes/nodejs). Lancez la migration une seule fois dans un [Job](/fr/open-source/nanocl/operations/jobs). Choisissez une [VM](/fr/open-source/nanocl/configuration/virtual-machine) pour démarrer un système avec son propre noyau.
+
+<ConceptFlow kind="workloads" locale="fr" caption="Choisir selon la durée de vie et l’isolation" />
+
+## Cargo [#cargo]
+
+Un Cargo est une charge conteneurisée persistante comprenant un ou plusieurs conteneurs
+applicatifs nommés, des conteneurs d’initialisation facultatifs et un nombre de répliques. Consultez
+[Cargos à plusieurs conteneurs](/fr/open-source/nanocl/configuration/multi-container-cargoes).
+
+## Machine virtuelle [#virtual-machine]
+
+Une VM exécute QEMU dans un conteneur géré et utilise un chemin complet
+d’image de disque locale. Un conteneur d’initialisation facultatif peut préparer l’image avant
+le démarrage de l’environnement.
+
+## Job [#job]
+
+Un Job est une tâche conteneurisée finie. Contrairement aux applications Cargo, il doit
+se terminer après avoir accompli son travail.
+
+## Resource [#resource]
+
+Une Resource décrit une configuration prise en charge par un contrôleur. Par exemple,
+`ncproxy` applique les règles de proxy et `ncdns` les règles DNS.
+
+## Secret [#secret]
+
+Un Secret peut contenir des variables d’environnement, des identifiants de registre ou des données TLS.
+Dans un Cargo, déclarez les variables communes sur le Cargo et les variables propres à un conteneur sur celui-ci.
+
+[Réseau et découverte](/fr/open-source/nanocl/concepts/networking)

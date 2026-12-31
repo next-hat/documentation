@@ -2,6 +2,7 @@
 title: インフラ監視
 description: Linux 版と Docker 版からエージェントを選び、ホストを登録して、測定値の欠落と通信の途絶を見分けます。
 keywords: [Monitoring, Linux, 監視, メトリクス, エージェント, CPU, Docker]
+timestamp: 1798738541000
 ---
 
 # Linux ホストを監視する
@@ -10,7 +11,7 @@ keywords: [Monitoring, Linux, 監視, メトリクス, エージェント, CPU, 
 
 ## エージェントを選ぶ [#agents]
 
-[どちらのインストール方法](https://next-hat.com/products/machines)でも CPU とメモリの使用状況を確認できます。ファイルシステムの使用量や、対応する Ubuntu ホストの APT キャッシュにある更新情報が必要な場合は、Linux 版を選びます。Docker 版でホストの通信量を取得するには、オプションのネットワークマウントが必要です。
+どちらも CPU とメモリを計測します。ファイルシステム使用量、通信速度、対応 Ubuntu の APT キャッシュが必要なら **Native Linux** を選びます。**Docker** 版はホストのファイルがマウントされていればインターフェースのバイト数を取得できます。
 
 ## ホストを登録する [#enroll]
 
@@ -18,8 +19,22 @@ keywords: [Monitoring, Linux, 監視, メトリクス, エージェント, CPU, 
 2. マシンの詳細を開き、登録手順に従います。生成されたトークンを対象ホストで使います。新しいトークンを生成すると、未使用のトークンは無効になります。
 3. 最後のハートビートと CPU、メモリの履歴を確認します。グラフの空白は、その期間に観測値がないことを示します。
 
-アラートが利用できる場合は、**Alert rules** で条件を設定し、**Incidents** で発生状況を、**Email notifications** でメールの配信設定を確認します。
+![名前、プロバイダー、場所を入力する Register machine 画面。必須項目は名前のみ。](/img/platform/register.png)
+
+[監視エージェントのインストール](/ja/platform/monitoring-agent)
 
 ## グラフに空白がある場合 [#verify]
 
 最後のハートビートの時刻と最後の測定時刻を比較します。最近のハートビートが届いているのに一つのグラフだけに空白がある場合は、エージェントがその項目を収集しているか確認してください。空白は使用量がゼロという意味ではありません。
+
+![Paris host には測定値があり、Lyon gateway は接続済みで測定値がなく、Archive worker はオフライン。](/img/platform/machines.png)
+
+| **状態** | 確認する項目 |
+| --- | --- |
+| **Awaiting enrollment** | 対象ホストで登録手順を実行します。 |
+| **Connected** · **Telemetry unavailable** | 収集設定と最終観測時刻を確認します。 |
+| **Offline** | エージェントと外向き HTTPS 接続を確認します。ホスト自体は稼働している場合があります。 |
+
+[アラートを設定し、インシデントを調査する](/ja/platform/alerts) · [トラブルシューティング](/ja/platform/troubleshooting)
+
+[エージェントとアラートの状態](/ja/platform/references/monitoring)

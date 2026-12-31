@@ -1,0 +1,43 @@
+---
+title: "Nanocl 0.19"
+description: "选择安装或迁移路径，部署 Web 服务器，并用 Statefile 管理 Cargo、虚拟机和 Job。"
+timestamp: 1798745411000
+---
+
+import License from '@/components/license'
+
+# Nanocl 0.19
+
+[稳定版 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · [Nightly](/zh-Hans/open-source/nanocl/nightly) · [0.18.1](/zh-Hans/open-source/nanocl/0.18)
+
+Nanocl 在自己的基础设施上运行容器和虚拟机。用 YAML 格式的 **Statefile** 描述目标配置，通过 `nanocl state diff` 预览变更，再交给守护进程应用。
+
+> **已在使用 0.18？** 请先[规划迁移](/zh-Hans/open-source/nanocl/migrate)。0.19 要求从 Statefile 重建集群。
+
+## 部署 Web 服务器 [#start]
+
+1. [安装 CLI 和守护进程](/zh-Hans/open-source/nanocl/installation)，在 Cargo 中[启动 Nginx](/zh-Hans/open-source/nanocl/get-started/run-a-cargo)。
+2. [更换镜像并恢复某个版本](/zh-Hans/open-source/nanocl/get-started/update-a-cargo)，然后[配置本地 HTTP 路由](/zh-Hans/open-source/nanocl/get-started/local-http)。
+3. [用 Statefile 部署同一服务](/zh-Hans/open-source/nanocl/get-started/statefile)。已有测试主机时可直接从这里开始。
+
+## 部署示例 [#recipes]
+
+[PostgreSQL](/zh-Hans/open-source/nanocl/recipes/postgresql) · [Redis](/zh-Hans/open-source/nanocl/recipes/redis) · [Node.js](/zh-Hans/open-source/nanocl/recipes/nodejs) · [前端与后端](/zh-Hans/open-source/nanocl/recipes/frontend-backend)
+
+[选择部署示例](/zh-Hans/open-source/nanocl/recipes) · [部署私有镜像](/zh-Hans/guides/private-deployment)
+
+## 部署后的运维 [#operations]
+
+| 任务 | 指南 |
+| --- | --- |
+| 诊断服务异常 | [差异、状态、日志和指标](/zh-Hans/open-source/nanocl/operations/statefiles) |
+| 执行一次性任务 | [Job 步骤、运行记录和历史版本](/zh-Hans/open-source/nanocl/operations/jobs) |
+| 修改 CPU 或内存限制 | [调整 Cargo 或 Job 资源](/zh-Hans/open-source/nanocl/operations/resize) |
+| 管理 Linux 虚拟机 | [启动 VM](/zh-Hans/open-source/nanocl/configuration/virtual-machine) · [增加 CPU、内存或磁盘容量](/zh-Hans/open-source/nanocl/operations/vm-resize) |
+| 从 CI 部署 | [验证 JSON 事件流](/zh-Hans/open-source/nanocl/operations/automation) |
+
+[0.19 的变化](/zh-Hans/open-source/nanocl/changelog) · [CLI](/zh-Hans/open-source/nanocl/references/cli) · [Statefile](/zh-Hans/open-source/nanocl/references/statefile) · [API v0.19](/zh-Hans/open-source/nanocl/references/api/v0.19)
+
+[Nanocl 核心概念](/zh-Hans/open-source/nanocl/concepts) · [故障排查](/zh-Hans/open-source/nanocl/troubleshooting) · [参考](/zh-Hans/open-source/nanocl/references)
+
+<License locale="zh-Hans" />

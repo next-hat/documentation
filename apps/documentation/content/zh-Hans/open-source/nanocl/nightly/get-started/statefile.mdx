@@ -1,0 +1,41 @@
+---
+title: "测试 nightly 部署"
+description: "在 nightly 守护进程上预览、应用并检查临时 Nginx Cargo。"
+timestamp: 1798742296000
+---
+
+# 测试 nightly 部署
+
+在隔离的 nightly 主机上核对上下文，确认 `global.docs-nightly` 未被使用。保存 `docs-nightly.yml`。仅当计划创建一个 Cargo 且不删除任何对象时继续。
+
+```yaml filename="docs-nightly.yml"
+ApiVersion: v0.19
+Namespace: global
+Cargoes:
+- Name: docs-nightly
+  Containers:
+  - Name: web
+    Image: nginx:alpine
+```
+
+```sh
+nanocl context list --wide
+nanocl version
+nanocl state diff -s docs-nightly.yml --summary
+```
+
+## 检查副本 [#deploy]
+
+```sh
+nanocl state apply -s docs-nightly.yml
+nanocl state status -s docs-nightly.yml --wide
+nanocl state diff -s docs-nightly.yml --summary
+```
+
+确认副本正在运行，计划不再有变更。若第二次比较仍有差异，请保存两份摘要和守护进程修订号。完成后仅移除测试负载。
+
+```sh
+nanocl state remove -s docs-nightly.yml
+```
+
+[参考](/zh-Hans/open-source/nanocl/nightly/references)

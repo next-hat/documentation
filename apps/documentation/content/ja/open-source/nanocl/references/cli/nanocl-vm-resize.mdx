@@ -1,0 +1,42 @@
+---
+title: "nanocl vm resize"
+description: "VM を再起動せず CPU、メモリ、起動ディスクを拡張する。"
+timestamp: 1798729204000
+---
+
+# nanocl vm resize
+
+VM を再起動せず CPU、メモリ、起動ディスクを拡張する。
+
+## 書式 [#usage]
+
+```text
+nanocl vm resize <--cpu <CPU>|--memory <MEMORY>|--disk-size <BYTES>> <KEY>
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `<KEY>` | VM の完全なキー |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `--cpu <CPU>` | 合計 vCPU 数。上限は `MaxCpu` |
+| `--memory <MEMORY>` | 合計メモリ（MiB）。上限 `MaxMemory`、128 MiB 単位で追加 |
+| `--disk-size <BYTES>` | 起動ディスクの合計バイト数。ゲストのパーティションとファイルシステムは別途拡張 |
+| `-h, --help` | ヘルプを表示 |
+
+> 値は変更後の合計です。事前に上限を確認し、変更後に `Persistent` とゲストを確認します。
+
+## 例 [#example]
+
+```sh
+nanocl vm resources global.desktop
+nanocl vm resize global.desktop --cpu 4 --memory 2048
+nanocl vm resources global.desktop
+```
+
+[稼働中の VM を拡張する](/ja/open-source/nanocl/operations/vm-resize) · [`nanocl vm`](/ja/open-source/nanocl/references/cli/nanocl-vm) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

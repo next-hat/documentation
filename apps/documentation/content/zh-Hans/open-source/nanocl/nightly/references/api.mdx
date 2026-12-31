@@ -1,0 +1,18 @@
+---
+title: "Nanocl Nightly · HTTP"
+description: "识别 nightly 守护进程，将其 API 与固定版本的 OpenAPI 规范对照。"
+timestamp: 1798743696000
+---
+
+# Nanocl Nightly · HTTP
+
+Unix 套接字直接连接本地守护进程，独立于所选 CLI 上下文。第一个请求应返回 HTTP 202，第二个返回版本信息。在守护进程主机上用授权账户运行。
+
+```sh
+curl -sSI --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/_ping
+curl -fsS --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/version
+```
+
+检查第二个响应中的 `Channel` 和 `CommitId`。使用共用 v0.19 操作列表前先核对快照。构建不一致时请查看对应守护进程修订版的规范。
+
+[快照](https://github.com/next-hat/nanocl/blob/ecdbaaf3da71248418b8316d439ce9ad0fef91aa/bin/nanocld/specs/swagger.yaml) · [OpenAPI v0.19](/zh-Hans/open-source/nanocl/references/api/v0.19) · [CLI Nightly](/zh-Hans/open-source/nanocl/nightly/references/cli)

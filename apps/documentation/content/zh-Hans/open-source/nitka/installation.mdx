@@ -1,0 +1,33 @@
+---
+title: "在 Linux 上安装 Nitka"
+description: "准备一台 Linux 测试机，使用发行方提供的 Nitka 二进制文件，或用已有的源码构建。所有示例都使用同一个普通用户。"
+timestamp: 1798741957000
+---
+
+# 在 Linux 上安装 Nitka
+
+准备一台 Linux 测试机，使用发行方提供的 Nitka 二进制文件，或用已有的源码构建。所有示例都使用同一个普通用户。
+
+## 检查已安装的二进制文件 [#binary]
+
+```sh
+command -v nitka
+nitka --version
+nitka --help
+```
+
+如果显示了路径、版本和可用选项，请直接[测试本地路由](/zh-Hans/open-source/nitka/configuration)。
+
+## 从源码构建 [#source]
+
+在仓库根目录准备 rustup、C/C++ 工具链、CMake、OpenSSL 开发头文件、Perl、Git 和 pkg-config。首次构建会下载锁定的依赖。以下示例使用 systemd 用户会话。
+
+```sh
+systemd-run --user --scope -p CPUQuota=300% -- env CARGO_BUILD_JOBS=1 cargo build --locked --bin nitka
+export PATH="$PWD/target/debug:$PATH"
+nitka --version
+```
+
+调试版已加入当前终端的 `PATH`。Nitka 内置 KCL 求值器。请保留此终端用于本地测试。
+
+[测试本地 HTTP 路由](/zh-Hans/open-source/nitka/configuration) · [Nitka 参考](/zh-Hans/open-source/nitka/references)

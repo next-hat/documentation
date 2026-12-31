@@ -1,0 +1,31 @@
+---
+title: "排查路由故障"
+description: "区分配置错误、监听器不可用与上游故障。"
+timestamp: 1798741957000
+---
+
+# 排查路由故障
+
+使用 [HTTP 示例](/zh-Hans/open-source/nitka/configuration)中的配置文件和两个端口。用与代理相同的用户操作。
+
+## 验证失败 [#config]
+
+```sh
+nitka --config config.k --check-config
+```
+
+入口不明确表示存在多个配置文件。请明确指定一个。托管模式下，使用[两项离线检查](/zh-Hans/open-source/nitka/references#modes)核对报错文件、资源名称和重复定义。
+
+## 请求失败 [#request]
+
+```sh
+curl --noproxy '*' -i http://127.0.0.1:18081/hello
+curl --noproxy '*' -i -H 'Host: app.example.test' http://127.0.0.1:18080/hello
+```
+
+| 结果 | 下一步检查 |
+| --- | --- |
+| `18081 ≠ 200` | 上游进程和 `hello` 文件。 |
+| `18080 · ECONNREFUSED` | 启动日志、监听地址和端口占用。 |
+| `18080 · 404` | 将 `Host` 和路径与 `server_name`、`location` 比较。 |
+| `18080 · 502` | 从代理主机核对 `proxy_pass`、上游地址和端口。 |

@@ -1,0 +1,32 @@
+---
+title: "nanocl state start"
+description: "Запустить Cargo, ВМ и задания из Statefile."
+timestamp: 1798729204000
+---
+
+# nanocl state start
+
+Запустить Cargo, ВМ и задания из Statefile.
+
+## Синтаксис [#usage]
+
+```text
+nanocl state start [OPTIONS] [-- <ARGS>...]
+```
+
+## Аргументы [#arguments]
+
+| Аргумент | Описание |
+| --- | --- |
+| `[ARGS]...` | Аргументы Statefile после `--` |
+
+## Параметры [#options]
+
+| Параметр | Описание |
+| --- | --- |
+| `-s, --source <SOURCE>` | Путь или URL Statefile |
+| `-y, --yes` | Без подтверждения |
+| `--json` | Выводить по одной записи JSON в строке в stdout. Нужен `--yes` |
+| `-h, --help` | Показать справку |
+
+[Проверка развёртывания Statefile](/ru/open-source/nanocl/operations/statefiles) · [Проверка развёртывания в CI](/ru/open-source/nanocl/operations/automation) · [`nanocl state`](/ru/open-source/nanocl/references/cli/nanocl-state) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands)

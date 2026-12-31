@@ -1,0 +1,26 @@
+---
+title: Справочник Cargo — Nanocl
+description: "Поля CargoSpec для реплик, именованных контейнеров, сети, томов и лимитов ресурсов."
+keywords:
+- документация
+- справочники
+- nanocl
+- nanocld
+- cargo
+- спецификация
+- спецификация
+image: /img/logo.webp
+timestamp: 1798728749000
+---
+
+# Cargo
+
+В Nanocl 0.19 `Cargo` — сохраняемая нагрузка с именованными приложениями `Containers`, необязательными упорядоченными `InitContainers` и целым числом `Replicas`. Сеть и порты Cargo описывают общую сетевую границу каждой реплики; конфигурация Docker и секреты контейнеров остаются у каждого именованного контейнера.
+
+Схема OpenAPI ниже — справочник `CargoSpec`. Топология выполнения и примеры описаны в [Cargo с несколькими контейнерами](/ru/open-source/nanocl/configuration/multi-container-cargoes).
+
+[Изменить ресурсы](/ru/open-source/nanocl/operations/resize) · [Проверить состояние](/ru/open-source/nanocl/configuration/health-checks)
+
+import ApiSchema from '@/components/api_schema'
+
+<ApiSchema locale="ru" example={false} pointer="#/components/schemas/CargoSpec" />

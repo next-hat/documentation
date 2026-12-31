@@ -1,0 +1,45 @@
+---
+title: "nanocl vm run"
+description: "Créer et démarrer une VM."
+timestamp: 1798729204000
+---
+
+# nanocl vm run
+
+Créer et démarrer une VM.
+
+## Syntaxe [#usage]
+
+```text
+nanocl vm run [OPTIONS] <NAME> <IMAGE>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<NAME>` | Nom de la VM |
+| `<IMAGE>` | Chemin absolu du disque sur l’hôte du démon |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-n, --namespace <NAMESPACE>` | Espace de noms de la VM, `global` par défaut |
+| `--hostname <HOSTNAME>` | Nom d’hôte du système invité |
+| `--cloud-init <CLOUD_INIT>` | Activer cloud-init (`true` par défaut ou `false`) |
+| `--cloud-init-user-data <FILE>` | Données cloud-init complètes dans un fichier UTF-8 de 64 Kio au maximum |
+| `--console <CONSOLE>` | Activer la console web (`false` par défaut ou `true`) |
+| `--cpu <CPU>` | Nombre initial de vCPU, 1 par défaut |
+| `--mem <MEMORY>` | Mémoire initiale en Mio, 512 par défaut |
+| `--max-cpu <MAX_CPU>` | Plafond de vCPU au démarrage, égal au nombre initial par défaut |
+| `--max-memory <MAX_MEMORY>` | Plafond mémoire en Mio au démarrage, égal à la mémoire initiale par défaut |
+| `--net-iface <NET_IFACE>` | Interface réseau de la VM |
+| `--user <USER>` | Utilisateur par défaut du système invité |
+| `--password <PASSWORD>` | Mot de passe par défaut de l’invité |
+| `--ssh-key <SSH_KEY>` | Clé publique SSH de l’utilisateur |
+| `--kvm` | Activer l’accélération KVM |
+| `-a, --attach` | S’attacher à la VM |
+| `-h, --help` | Afficher l’aide |
+
+[Démarrer une VM Linux](/fr/open-source/nanocl/configuration/virtual-machine) · [`nanocl vm`](/fr/open-source/nanocl/references/cli/nanocl-vm) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands)

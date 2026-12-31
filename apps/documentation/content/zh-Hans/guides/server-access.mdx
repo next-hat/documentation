@@ -1,0 +1,81 @@
+---
+title: "配置 SSH 访问"
+description: "在 Ubuntu 上配置 SSH 密钥，核对主机身份，并在更改登录设置前验证第二个会话。"
+timestamp: 1798738884000
+---
+
+# 配置 SSH 访问
+
+准备一台安装了 [OpenSSH](https://ubuntu.com/server/docs/service-openssh/) 的新 Ubuntu 服务器，并确保可以使用服务商的控制台。将 `origin.example.net` 替换为服务器的直连地址，将 `deploy` 替换为自己的账号。操作期间保持控制台和管理会话打开。
+
+## 在本机创建密钥 [#local]
+
+选择未使用的文件名，并按提示设置密钥口令。只复制 `cat` 输出的那一行。没有 `.pub` 后缀的文件是私钥，请保留在本机。
+
+```sh
+mkdir -p "$HOME/.ssh"
+ssh-keygen -t ed25519 -f "$HOME/.ssh/docs_vps"
+ssh-keygen -lf "$HOME/.ssh/docs_vps.pub"
+cat "$HOME/.ssh/docs_vps.pub"
+```
+
+## 在服务器控制台添加公钥 [#server]
+
+通过服务商控制台另行记下服务器的 ED25519 指纹。仅在 `deploy` 账号不存在时创建它。需要提权的操作请使用已有管理员账号。
+
+```sh
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+sudo adduser deploy
+```
+
+切换到该账号后执行第二段命令。按提示粘贴以 `ssh-ed25519` 开头的完整公钥行。核对新增指纹与本机公钥的指纹一致。
+
+```sh
+sudo -iu deploy
+```
+
+```bash
+(
+  set -e
+  umask 077
+  mkdir -p "$HOME/.ssh"
+  chmod 700 "$HOME/.ssh"
+  read -r -p "Public key: " pub
+  [[ "$pub" == ssh-ed25519\ * ]] || exit 1
+  printf "\n%s\n" "$pub" >> "$HOME/.ssh/authorized_keys"
+  chmod 600 "$HOME/.ssh/authorized_keys"
+  ssh-keygen -lf "$HOME/.ssh/authorized_keys"
+)
+```
+
+## 打开第二个会话 [#verify]
+
+在本机另一终端连接。接受主机密钥前，请与控制台中记录的**服务器**指纹比对。不一致时请停止。连接后运行 `whoami` 应显示 `deploy`。
+
+```sh
+ssh -i "$HOME/.ssh/docs_vps" -o IdentitiesOnly=yes \
+  -o PreferredAuthentications=publickey -o HostKeyAlgorithms=ssh-ed25519 \
+  deploy@origin.example.net
+```
+
+若连接失败，在控制台核对账号、文件所有者和权限，然后查看 `sudo journalctl -u ssh -n 40`。密钥验证成功前，请保留现有访问方式。
+
+## 专用测试主机的可选设置 [#password]
+
+若要在服务器上停用 [SSH 密码登录](https://man.openbsd.org/sshd_config#PasswordAuthentication)，请先测试包括管理员在内的所有必要账号能否使用密钥登录。若服务商托管 SSH，或依赖交互式认证或多因素认证，请跳过此步骤。用管理会话执行 `sudoedit /etc/ssh/sshd_config.d/00-docs-keys.conf` **新建**文件。
+
+```text
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+```
+
+检查语法和[生效配置](https://man.openbsd.org/sshd.8)。在没有 `Match` 规则的标准 Ubuntu 系统中，三项值均应与文件一致。较早读入的指令可能优先。
+
+```sh
+sudo sshd -t && sudo sshd -T | grep -E '^(pubkeyauthentication|passwordauthentication|kbdinteractiveauthentication) '
+```
+
+检查通过后运行 `sudo systemctl reload ssh`，再用新会话测试。若失败，通过控制台将新建文件移出 `sshd_config.d`，用 `sudo sshd -t` 检查后重新加载 SSH。
+
+[从本地部署到 VPS](/zh-Hans/guides/localhost-to-vps) · [监控此服务器](/zh-Hans/platform/monitoring-agent)

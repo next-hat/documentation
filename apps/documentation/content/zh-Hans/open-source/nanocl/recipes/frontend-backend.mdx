@@ -1,0 +1,71 @@
+---
+title: "前端与后端"
+description: "用 Nginx 提供网页，并将 /api 转发到同一 Nanocl 副本内的 Node.js 容器。"
+timestamp: 1798744990000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# 前端与后端
+
+一个 Cargo 运行两个命名容器。Nginx 提供页面并通过[共享网络](/zh-Hans/open-source/nanocl/configuration/multi-container-cargoes)将 `/api` 转发到 Node.js。只有 Nginx 需要发布主机端口。
+
+## 请求路径 [#flow]
+
+| 请求端 | 目标 | 结果 |
+| --- | --- | --- |
+| 浏览器 | `127.0.0.1:18082/` | HTML |
+| `fetch("/api")` | `127.0.0.1:18082/api` | Nginx → Node.js |
+| Nginx | `127.0.0.1:3000/api` | `{"version":"v1"}` |
+
+前两个地址位于[测试主机](/zh-Hans/open-source/nanocl/recipes#before)上，最后一个地址位于副本内部。两个容器共享该回环地址，因此 [Nginx](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass) 无需发布端口 `3000` 即可访问 API。确认主机端口 `18082` 空闲后保存为 `stack.yml`。
+
+<StatefileBlock example="recipes/frontend-backend" locale="zh-Hans" />
+
+## 预览并应用 [#deploy]
+
+```sh
+nanocl context list
+nanocl state diff -s stack.yml --summary
+```
+
+计划应只新建一个 Cargo。如果上下文或变更不符，先[检查目标](/zh-Hans/open-source/nanocl/configuration/contexts)，确认后再继续。
+
+```sh
+nanocl state apply -s stack.yml
+nanocl state status -s stack.yml
+nanocl ps --namespace global --kind cargo --wide
+```
+
+## 验证结果 [#verify]
+
+发送请求前，等待 `nanocl state status` 显示副本健康。若探针检查失败，请[查看容器日志](/zh-Hans/open-source/nanocl/troubleshooting/cargo#first)。
+
+```sh
+curl -fsS http://127.0.0.1:18082/
+curl -fsS http://127.0.0.1:18082/api
+```
+
+第一次响应是 HTML 源码，第二次返回 `{"version":"v1"}`。在同一主机的浏览器中打开 `http://127.0.0.1:18082/`，请求完成后标题会变成 **API v1**。
+
+## 排查 502 响应 [#debug]
+
+如果页面能打开但 `/api` 失败，将 `nanocl ps` 显示的 `web` 进程的准确名称输入 `read`，从该容器直接访问后端。
+
+```sh
+read -r web
+nanocl exec "$web" -- wget -qO- http://127.0.0.1:3000/api
+nanocl exec "$web" -- nginx -t
+```
+
+如果 wget 成功，检查 Nginx 的 location 和上游端口。如果失败，请[查看日志](/zh-Hans/open-source/nanocl/configuration/process-operations)排查 `api`。健康检查通过 Nginx 请求 `/api`，同时验证两个进程。
+
+## 清理 [#cleanup]
+
+```sh
+nanocl state remove -s stack.yml
+```
+
+发布时，将文件打包进镜像，再[从私有仓库部署](/zh-Hans/guides/private-deployment)。
+
+[域名返回 502](/zh-Hans/open-source/nanocl/troubleshooting/proxy)

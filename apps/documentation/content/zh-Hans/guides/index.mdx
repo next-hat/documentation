@@ -1,0 +1,34 @@
+---
+title: "指南"
+description: "选择 VPS 或私有镜像仓库的部署方案，绑定域名并检查主机健康状态。"
+timestamp: 1798739020000
+---
+
+# 指南
+
+根据目标选择指南。前两个流程使用不同的工具，验证测试服务器和公网主机名返回同一版本。
+
+## 部署应用 [#deploy]
+
+| 目标 | 工具 | 验证内容 |
+| --- | --- | --- |
+| [部署私有镜像](/zh-Hans/guides/private-deployment) | Registry · Nanocl · Edge | `docs-v1` · Monitoring |
+| [从本地部署到 VPS](/zh-Hans/guides/localhost-to-vps) | Docker · SSH · Nginx | `/api` · HTTPS |
+| [配置 SSH 访问](/zh-Hans/guides/server-access) | Ubuntu · OpenSSH | 密钥登录第二个会话 |
+| [部署示例](/zh-Hans/open-source/nanocl/recipes) | Nanocl · Statefile | PostgreSQL · Redis · Node.js · 前端和 API |
+
+## 运维服务 [#platform]
+
+开始前，请选择资源所属的 [Next Hat Platform 工作区](/zh-Hans/platform#workspace)。
+
+| 需求 | 指南 |
+| --- | --- |
+| 邀请同事并检查权限 | [组织与角色](/zh-Hans/platform/organizations) |
+| 查看第一批 CPU 指标 | [基础设施监控](/zh-Hans/platform/monitoring) · [安装监控代理](/zh-Hans/platform/monitoring-agent) |
+| 排查事件或指标缺失 | [告警与事件](/zh-Hans/platform/alerts) · [故障排查](/zh-Hans/platform/troubleshooting) |
+| 核对标签或绑定主机名 | [容器镜像仓库](/zh-Hans/platform/registry) · [域名与 Edge](/zh-Hans/platform/domains) |
+| 接入设备或设置托管 Home | [专用网络](/zh-Hans/platform/vpn) · [工作站](/zh-Hans/platform/workstations) |
+
+## 在自己的基础设施上运行 [#self-host]
+
+[Nanocl](/zh-Hans/open-source/nanocl) 运行容器、虚拟机和 Job。[Nitka](/zh-Hans/open-source/nitka) 路由 HTTP、TCP 和 UDP 流量。安装和配置步骤见[开源项目](/zh-Hans/open-source)。

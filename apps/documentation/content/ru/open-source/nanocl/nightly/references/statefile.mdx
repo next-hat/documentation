@@ -1,0 +1,17 @@
+---
+title: "Statefile · Nightly"
+description: "Схема Statefile для снимка nightly и сетевые поля Cargo."
+timestamp: 1798743696000
+---
+
+import ApiSchema from '@/components/api_schema'
+
+# Statefile · Nightly
+
+Снимок использует `ApiVersion: v0.19`. Поля `NetworkMode` и `PortBindings` относятся к Cargo. Подключения и лимиты задаются в `HostConfig` контейнера. Сверьте ревизию демона перед переносом файла в новую ночную сборку.
+
+[ca26df87](https://github.com/next-hat/nanocl/tree/ca26df87a22e6c9ffa2b060f73c7b872d83655b0) · [Первое развёртывание](/ru/open-source/nanocl/nightly/get-started/statefile)
+
+## Поля Statefile [#schema]
+
+<ApiSchema locale="ru" version="0.19" pointer="#/components/schemas/Statefile" />

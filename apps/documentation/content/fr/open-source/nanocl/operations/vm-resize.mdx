@@ -1,0 +1,36 @@
+---
+title: "Agrandir une VM en cours d’exécution"
+description: "Réservez les plafonds au démarrage puis vérifiez les totaux côté QEMU, configuration et système invité."
+timestamp: 1798739492000
+---
+
+# Agrandir une VM en cours d’exécution
+
+## Contrôler les plafonds [#limits]
+
+La [VM desktop](/fr/open-source/nanocl/configuration/virtual-machine) démarre avec 2 vCPU et 1 024 Mio. `MaxCpu: 4` et `MaxMemory: 4096` réservent une marge. Chaque plafond omis vaut l’allocation initiale. Le relever ensuite nécessite un remplacement du runtime et une interruption.
+
+```sh
+nanocl vm status global.desktop
+nanocl vm resources global.desktop
+```
+
+Si `vm resources` échoue, vérifiez l’image du runtime. Une image personnalisée dans `HostConfig.Runtime` doit porter les labels `io.nanocl.vm-runtime-api=0.19`, `io.nanocl.vm-qmp=1` et `io.nanocl.vm-resize=1`. Télécharger l’image laisse la VM active inchangée. Prévoyez une interruption pour remplacer un ancien runtime.
+
+## Définir les nouveaux totaux [#targets]
+
+Vérifiez la capacité de l’hôte. Dans `vm.yml`, passez uniquement `HostConfig.Cpu` à `4` et `HostConfig.Memory` à `2048`. Gardez les deux plafonds. Augmentez la mémoire par multiples de 128 Mio.
+
+```sh
+nanocl state diff -s vm.yml --summary
+nanocl state apply -s vm.yml
+nanocl vm resources global.desktop
+```
+
+La commande directe équivalente est `nanocl vm resize global.desktop --cpu 4 --memory 2048`. Les valeurs sont des totaux. `vm patch` et `--reload` remplacent le runtime. Ne les utilisez pas pour réessayer à l’aveugle.
+
+## Confirmer la persistance [#persist]
+
+Cherchez `Cpu: 4`, `Memory: 2048` et `Persistent: true`. Après une erreur, relisez `vm resources`. Si QEMU a atteint les totaux sans les enregistrer, redemandez ces mêmes totaux avant de redémarrer. Vérifiez `lscpu` et `free -m` dans Linux. L’invité peut devoir activer les nouveaux périphériques.
+
+L’agrandissement du disque est distinct. `--disk-size` attend le total en octets, multiple de 512. Sauvegardez le disque avant toute opération. Utilisez un disque raw ou qcow2 non chiffré, sans image de base ni instantané interne. Étendez séparément la partition et le système de fichiers invité.

@@ -1,0 +1,17 @@
+---
+title: "Statefile · Nightly"
+description: "Consultez le schéma Statefile de l’instantané nightly et les champs réseau du Cargo."
+timestamp: 1798743696000
+---
+
+import ApiSchema from '@/components/api_schema'
+
+# Statefile · Nightly
+
+Cet instantané utilise `ApiVersion: v0.19`. Placez `NetworkMode` et `PortBindings` sur le Cargo. Le `HostConfig` du conteneur porte ses montages et ses limites. Vérifiez la révision du démon avant de réutiliser le fichier sur une nouvelle nightly.
+
+[ca26df87](https://github.com/next-hat/nanocl/tree/ca26df87a22e6c9ffa2b060f73c7b872d83655b0) · [Premier déploiement](/fr/open-source/nanocl/nightly/get-started/statefile)
+
+## Champs du Statefile [#schema]
+
+<ApiSchema locale="fr" version="0.19" pointer="#/components/schemas/Statefile" />

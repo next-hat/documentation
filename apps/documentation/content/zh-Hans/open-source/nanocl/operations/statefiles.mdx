@@ -1,0 +1,49 @@
+---
+title: "检查 Statefile 部署"
+description: "通过 diff、status 和 stats 区分配置变更、进程异常和历史故障。"
+timestamp: 1798728072000
+---
+
+# 检查 Statefile 部署
+
+## 哪些内容会改变？ [#plan]
+
+使用 [Web 示例](/zh-Hans/open-source/nanocl/get-started/statefile)。比较与应用时应使用相同的文件、上下文和[参数](/zh-Hans/open-source/nanocl/configuration/state-args)。
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state diff -s Statefile.yml --no-pager
+```
+
+摘要列出操作和数量。详细差异比较规范化后的配置并隐藏敏感字段，因此只修改敏感字段时输出可能为空。若准备使用 `--reload` 或 `--remove-orphans`，预览时也应带上相同选项。显式留空的区段可能选中范围内该类型的所有孤立对象。
+
+## 服务是否就绪？ [#status]
+
+```sh
+nanocl state status -s Statefile.yml --wide
+nanocl state status -s Statefile.yml --watch
+```
+
+`--watch` 每两秒刷新，按 Ctrl+C 退出。结合实际状态和期望状态查看 `HEALTH`。`PROC` 表示运行中进程数与观测到的进程总数之比，包括初始化容器和沙箱。初始化完成后，即使 Cargo 健康，该比例也可能降低。
+
+## 排查故障 [#diagnose]
+
+```sh
+nanocl state logs -s Statefile.yml -t 50 --timestamps
+nanocl state stats -s Statefile.yml --wide --no-stream
+nanocl event watch --plain
+```
+
+比较时间戳。即使对象已恢复，近期故障仍可能显示至事件发生后 24 小时。这里 `stats` 仅采样一次。`event watch` 跟踪新事件，按 Ctrl+C 退出。若要检查单个容器，请使用[进程命令](/zh-Hans/open-source/nanocl/configuration/process-operations)。
+
+## 暂停示例 [#lifecycle]
+
+```sh
+nanocl state stop -s Statefile.yml
+nanocl state status -s Statefile.yml
+nanocl state start -s Statefile.yml
+```
+
+这些命令针对 Cargo、虚拟机和 Job。后端停止期间代理规则仍然存在。若文件中含 Job，`start` 可能触发新的执行。[请先检查 Job](/zh-Hans/open-source/nanocl/operations/jobs)。
+
+[Nanocl 故障排查](/zh-Hans/open-source/nanocl/troubleshooting)

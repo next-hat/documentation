@@ -1,0 +1,29 @@
+---
+title: "Interroger le démon Nanocl avec curl"
+description: "Vérifiez la socket Unix, lisez la version du démon et retrouvez l’opération HTTP dans la référence de l’API."
+timestamp: 1798733070000
+---
+
+# Interroger le démon Nanocl avec curl
+
+Exécutez ces deux requêtes sur l’hôte Linux qui exécute [Nanocl 0.19](/fr/open-source/nanocl/installation/daemon), avec un compte qui a accès à la socket. Ces commandes contactent l’hôte local même si la CLI utilise un contexte distant.
+
+## Vérifier la connexion [#ping]
+
+```sh
+curl -sSI --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/_ping
+```
+
+`-I` envoie une requête `HEAD`. Attendez la réponse `202 Accepted` et l’en-tête `x-api-version`. Cela confirme que l’API répond. [Contrôlez l’état des applications](/fr/open-source/nanocl/operations/statefiles) séparément.
+
+## Lire les informations de version [#version]
+
+```sh
+curl -fsS --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/version
+```
+
+La réponse JSON identifie le démon par `Version`, `Arch`, `Channel` et `CommitId`. Dans la [référence v0.19](/fr/open-source/nanocl/references/api/v0.19), cherchez `get_version` pour lire le schéma de réponse. La référence affiche `GET /version`. Ajoutez le préfixe `/v0.19` dans la requête.
+
+Si curl ne peut pas ouvrir la socket, vérifiez le [point d’écoute du démon](/fr/open-source/nanocl/references/api/overview) et les droits du compte. Si la réponse indique une version non prise en charge, relevez `x-api-version` et choisissez la référence correspondante dans la barre latérale.
+
+<a href="/specs/nanocld/0.19.yaml" download className="mt-6 inline-block text-primary underline underline-offset-4 hover:no-underline">Télécharger la spécification OpenAPI v0.19 (YAML)</a>

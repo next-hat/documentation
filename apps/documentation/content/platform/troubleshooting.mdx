@@ -1,0 +1,55 @@
+---
+title: "Troubleshooting"
+description: "Find the first failing step when a machine is offline, a metric is missing, a pull fails or an Edge route returns an error."
+keywords: ["Next Hat Platform","Monitoring","Edge","Registry","Troubleshooting"]
+timestamp: 1798738541000
+---
+
+# Troubleshooting
+
+Record the time, the selected [workspace](/platform/organizations) and the affected resource before changing a token or a DNS record. Start with the symptom you can reproduce.
+
+| Symptom | First check |
+| --- | --- |
+| **Awaiting enrollment** | [Installation command and token](#enrollment) |
+| **Offline** | [Last heartbeat](#heartbeat) |
+| **Connected** · **Telemetry unavailable** | [Last observation](#telemetry) |
+| `403` · `denied` | [Account, role and namespace](#access) |
+| Edge · `502` · TLS | [Origin, route and DNS](#edge) |
+
+## The machine never connects [#enrollment]
+
+Check that the machine name and workspace match the target host. If the unused token has expired, select **Generate new token** and repeat the [enrollment step](/platform/monitoring-agent#enroll). If the installer checksum fails, stop and copy a fresh command from the Console.
+
+**Awaiting first heartbeat** means the enrollment was accepted. Check the [native service](/platform/monitoring-agent#native) or [Docker container](/platform/monitoring-agent#docker). If setup was interrupted, try the saved identity first. Revoke the agent and enroll again only if the local identity cannot be used.
+
+## The agent was connected and went offline [#heartbeat]
+
+After 45 seconds without a heartbeat, a previously connected agent is marked **Offline**. The server may still be running. Here **Last observation** is **Stale**, so the displayed CPU value is the last known sample.
+
+![Agent offline notice with a stale observation and an earlier CPU reading.](/img/platform/agent-offline.png)
+
+Confirm Monitoring is still enabled. Compare `date -u` on the host with the timestamps in the Console. Check the agent logs for DNS errors, certificate errors or blocked outbound HTTPS. Once the service is running again, confirm that **Last heartbeat** advances twice.
+
+## Connected with no measurements [#telemetry]
+
+A recent heartbeat proves that the agent can reach the API. A dash in **Last observation** means there is no usable sample yet. Wait for the second CPU reading and check the [metrics available for your agent](/platform/monitoring-agent#prepare).
+
+![Recent heartbeat, no observation and the Telemetry unavailable notice.](/img/platform/telemetry-unavailable.png)
+
+For a rule marked **Unknown**, check the data for that metric and time range before resolving the [incident](/platform/alerts#incidents). A missing value must not be interpreted as zero.
+
+## A service or operation is unavailable [#access]
+
+Confirm that the selected workspace has the service enabled. Check [your role](/platform/organizations#permissions). If Docker login works but the push fails, compare the image prefix with the namespace in **Registry**. A Member can pull only. For a failed Nanocl pull, [verify the container’s registry Secret](/guides/private-deployment#pull-secret).
+
+## Edge returns an unexpected response [#edge]
+
+For [TLS passthrough](/platform/domains#route), replace the two example names below. Compare the public response with a direct origin request that preserves the public hostname and TLS server name.
+
+```sh
+curl -i --connect-to app.example.com:443:origin.example.net:443 https://app.example.com/
+curl -i https://app.example.com/
+```
+
+If the first request fails, check the origin listener and certificate for `app.example.com`. If only the second fails, compare **Origin host or IP**, the port and **Traffic DNS** with the [route](/platform/domains#verify). Restore the prior DNS records if needed.

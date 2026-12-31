@@ -1,0 +1,18 @@
+---
+title: "Job"
+description: "定义按顺序执行的容器，区分 Job 配置与单次运行。"
+timestamp: 1798728749000
+---
+
+# Job
+
+import ApiSchema from '@/components/api_schema'
+
+Job 的 `Name` 全局唯一。每次运行创建新容器并按 `Containers` 顺序执行。非零退出码会中止后续步骤。常驻服务请使用 [Cargo](/zh-Hans/open-source/nanocl/references/objects/cargo)。
+
+- [`job history`](/zh-Hans/open-source/nanocl/references/cli/nanocl-job-history) 列出配置版本，[`job runs`](/zh-Hans/open-source/nanocl/references/cli/nanocl-job-runs) 列出运行记录与结果。
+- [执行两个步骤](/zh-Hans/open-source/nanocl/operations/jobs)或[调整步骤资源限制](/zh-Hans/open-source/nanocl/operations/resize)。
+
+## JobPartial [#schema]
+
+<ApiSchema locale="zh-Hans" example={false} pointer="#/components/schemas/JobPartial" />

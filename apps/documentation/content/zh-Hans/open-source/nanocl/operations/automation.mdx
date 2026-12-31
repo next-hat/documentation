@@ -1,0 +1,30 @@
+---
+title: "在 CI 中检查部署"
+description: "以 JSON 预览变更，并检查最终结果和 Nanocl 退出码。"
+timestamp: 1798739492000
+---
+
+# 在 CI 中检查部署
+
+## 应用前复核 [#review]
+
+```sh
+nanocl context list
+nanocl state diff -s Statefile.yml --json
+```
+
+`diff` 输出单个 JSON 文档。执行下一步前检查目标和操作。`--yes` 跳过确认。使用已审核的文件和参数，限制对 CI 日志的访问。
+
+## 使用 Bash 和 jq 验证结果 [#verify]
+
+```bash
+set -eo pipefail
+nanocl state apply -s Statefile.yml --yes --json |
+  jq -en 'reduce inputs as $event (null;
+    if $event.type == "result" then $event else . end)
+    | .schema_version == 1 and .success == true'
+```
+
+`apply` 每行写一条记录。此检查只保留最后的 `result`。JSON 无效、缺失结果、结果失败或任一命令返回非零退出码都会导致失败。此模式不能与 `--follow` 或 `--wide` 一起使用。
+
+`summary` 列出声明。没有 `success` 的 `item` 表示进度。`cargo_receipt` 是可能不可用的快照。流中断后，重试前请[检查部署](/zh-Hans/open-source/nanocl/operations/statefiles)。另行检查应用响应和 [Job 结果](/zh-Hans/open-source/nanocl/operations/jobs)。

@@ -1,0 +1,50 @@
+---
+title: "Запуск Job и просмотр истории"
+description: "Запустите два последовательных шага и различайте ID выполнения и версии конфигурации."
+timestamp: 1798739492000
+---
+
+# Запуск Job и просмотр истории
+
+## Два шага [#steps]
+
+Сохраните `job.yml`. Имена Job глобальны. Убедитесь с помощью `nanocl job list`, что `docs-check` свободно. Каждый шаг выполняется в новом контейнере. При ошибке следующий шаг не запускается.
+
+```yaml filename="job.yml"
+ApiVersion: v0.19
+Jobs:
+- Name: docs-check
+  Containers:
+  - Image: alpine:3.22
+    Cmd: ["sh", "-ec", "test -r /etc/os-release"]
+  - Image: alpine:3.22
+    Cmd: ["echo", "checks passed"]
+```
+
+```sh
+nanocl state diff -s job.yml --summary
+nanocl state apply -s job.yml
+nanocl job wait docs-check
+nanocl job runs docs-check
+nanocl job logs docs-check
+```
+
+`Accepted` подтверждает приём запроса. Проверьте код `0` у обоих шагов. Изучите активное выполнение или состояние `Unknown` перед остановкой. Одновременный запуск невозможен.
+
+## Какой ID нужен? [#identifiers]
+
+Для результатов шагов возьмите `RUN_UUID` из `runs`, для конфигурации — `SPEC_UUID` из `history`. Записи о выполнении сохраняются после удаления, но журналы Docker могут исчезнуть вместе с контейнерами.
+
+```sh
+nanocl job runs docs-check --id RUN_UUID --display json
+nanocl job history docs-check
+nanocl job history docs-check --id SPEC_UUID
+```
+
+## Повтор или восстановление [#rerun]
+
+- Для повтора используйте `nanocl job start docs-check`. Идентичный файл ничего не меняет. Смена команды, образа или `--reload` заменяет Job и запускает его снова. [Изменение лимитов](/ru/open-source/nanocl/operations/resize) сохраняет выполнение.
+- `nanocl job revert docs-check SPEC_UUID` останавливает работу и пересоздаёт Job без немедленного запуска. Восстановленное расписание может запустить его позже. При ошибке проверьте Job перед повтором.
+- Удалите пример командой `nanocl state remove -s job.yml`.
+
+[Job завершился досрочно](/ru/open-source/nanocl/troubleshooting/job)

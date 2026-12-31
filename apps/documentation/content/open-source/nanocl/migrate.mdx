@@ -1,0 +1,71 @@
+---
+title: "Migrate from Nanocl 0.18 to 0.19"
+description: "Plan downtime, export configuration, protect application data and recreate a Nanocl cluster using reviewed Statefiles."
+timestamp: 1798747857000
+---
+
+# Migrate from Nanocl 0.18 to 0.19
+
+> **Plan for downtime.** Nanocl 0.19 requires a **fresh cluster**. The new daemon cannot adopt the old database and running containers. Rolling upgrades and mixed 0.18/0.19 daemons are unsupported. Use a matching 0.19 CLI and daemon.
+
+## 1. Export the old configuration [#backup]
+
+With the **old CLI** still connected to 0.18, pause deployment automation. Confirm the selected context, then export to a new private directory. Keep the original Statefiles, arguments and configuration files too.
+
+```sh
+nanocl context list
+nanocl version
+```
+
+### Check the inventory [#inventory]
+
+The 0.18.1 export can miss later pages. With the old CLI, list each kind of object independently. Repeat each command with `--offset 100`, `--offset 200` and so on until the result is empty. Keep the lists private.
+
+```sh
+nanocl namespace list --quiet --limit 100 --offset 0
+nanocl cargo list --quiet --limit 100 --offset 0
+nanocl vm list --quiet --limit 100 --offset 0
+nanocl job list --quiet --limit 100 --offset 0
+nanocl resource list --quiet --limit 100 --offset 0
+nanocl secret list --quiet --limit 100 --offset 0
+```
+
+> **Check namespace names before exporting.** CLI 0.18.1 writes `<namespace>.yml` alongside `jobs.yml`, `secrets.yml` and `resources.yml`. If names overlap, decline any overwrite. Recover missing definitions from your original Statefiles and reconcile every object before stopping the old cluster.
+
+### Export to a new directory [#export]
+
+```sh
+umask 077
+nanocl backup -o ./nanocl-0.18-backup
+```
+
+- The export can contain secrets. Compare the files with your inventory. It captures declarations, without converting them to 0.19 or preserving runtime history.
+- Stop writes as required by each application. Back up databases, volumes, host directories and VM disk images separately. Test their restoration on isolated copies before cutover.
+
+## 2. Review each Statefile [#review]
+
+- Use `ApiVersion: v0.19` for the [Statefile](/open-source/nanocl/references/statefile). Check controller kinds separately, including `ncproxy.io/rule/v0.16` and `ncdns.io/rule/v0.11`.
+- Recreate named Docker networks and check mount paths. [VMs](/open-source/nanocl/configuration/virtual-machine) need a compatible QEMU runtime and an IPv4-only Docker bridge with outbound connectivity.
+- Review [Jobs](/open-source/nanocl/operations/jobs) separately. Applying a new Job can execute it. Check schedules and the effects of running a migration or sending a notification twice.
+
+## 3. Recreate and verify [#restore]
+
+Stop all old daemons and wait for in-flight operations to end before recreation. Preserve the recovery copies. [Install 0.19](/open-source/nanocl/installation) with fresh control-plane storage. Restore application data before starting its consumers.
+
+Apply reviewed files in dependency order, starting with secrets used by workloads. Substitute each filename for `Statefile.yml`.
+
+```sh
+nanocl context list
+nanocl version
+nanocl state diff -s Statefile.yml --summary
+nanocl state apply -s Statefile.yml
+nanocl state status -s Statefile.yml --wide
+```
+
+Verify application data, HTTP responses and Job results before switching traffic. If a check fails, keep traffic off the new cluster. A rollback requires the previous environment and consistent data backups. Never point the old daemon at the new store.
+
+## 4. Update automation [#scripts]
+
+In 0.19, `backup` writes namespace files under `namespaces/<encoded-name>.yml`. Remove obsolete `--filters` from list and `ps` commands. Use `--wide` for full columns and [structured output](/open-source/nanocl/operations/automation) for CI.
+
+In 0.19, read execution results with [`nanocl job runs`](/open-source/nanocl/references/cli/nanocl-job-runs). Use [`nanocl job history`](/open-source/nanocl/references/cli/nanocl-job-history) for saved configurations. These commands are absent from [CLI 0.18.1](/open-source/nanocl/0.18/references/cli).

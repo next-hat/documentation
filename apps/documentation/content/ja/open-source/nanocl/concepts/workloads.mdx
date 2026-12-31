@@ -1,0 +1,35 @@
+---
+title: "Cargo、Job、VM の選び方"
+description: "継続するサービス、結果を返すタスク、独自の OS を持つ仮想マシンを選びます。"
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# Cargo、Job、VM の選び方
+
+データベース移行が必要な Web アプリなら、サーバーは [Cargo](/ja/open-source/nanocl/recipes/nodejs) で稼働させ、移行は [Job](/ja/open-source/nanocl/operations/jobs) で一度だけ実行します。独自のカーネルを起動する場合は [VM](/ja/open-source/nanocl/configuration/virtual-machine) を選びます。
+
+<ConceptFlow kind="workloads" locale="ja" caption="実行期間と分離要件による選択" />
+
+## Cargo [#cargo]
+
+Cargo は、1 つ以上の名前付きアプリケーションコンテナ、任意の初期化コンテナ、レプリカ数を持つ永続的なコンテナワークロードです。[複数コンテナの Cargo](/ja/open-source/nanocl/configuration/multi-container-cargoes) を参照してください。
+
+## 仮想マシン [#virtual-machine]
+
+仮想マシンは管理対象のランタイムコンテナ内で QEMU を実行し、ローカルのディスクイメージの絶対パスを使用します。ランタイムの起動前に、任意の初期化コンテナでイメージを準備できます。
+
+## ジョブ [#job]
+
+Job は、有限のコンテナタスクです。Cargo のアプリケーションコンテナと異なり、処理が完了したら終了することを想定しています。
+
+## リソース [#resource]
+
+Resource はコントローラーを通じて Nanocl を拡張します。デフォルトの `ncproxy` と `ncdns` のコントローラーは、プロキシと DNS のルールリソースを利用します。
+
+## シークレット [#secret]
+
+Secret は環境変数、レジストリ、TLS のデータを保持します。Cargo レベルのシークレットはすべてのコンテナに継承され、コンテナレベルのシークレットはその名前付きコンテナにだけ適用されます。
+
+[ネットワークとサービス検出](/ja/open-source/nanocl/concepts/networking)

@@ -1,0 +1,32 @@
+---
+title: "Passer des arguments à un Statefile"
+description: "Réutilisez le même Statefile avec des noms ou des images différents et vérifiez le rendu avant application."
+timestamp: 1798728899000
+---
+
+# Passer des arguments à un Statefile
+
+import StatefileBlock from '@/components/statefile_block'
+
+Enregistrez le modèle sous `web.yml`. Les deux arguments `String` n’ont pas de valeur par défaut. Fournissez-les après `--`. Les options avant le séparateur s’adressent à Nanocl.
+
+<StatefileBlock example="advanced/args" />
+
+## Vérifier le rendu [#preview]
+
+```sh
+nanocl state render -s web.yml -- --name docs-preview --image nginx:alpine
+nanocl state diff -s web.yml --summary -- --name docs-preview --image nginx:alpine
+```
+
+Le rendu consulte le démon sélectionné. Vérifiez que le Cargo se nomme `docs-preview` et utilise `nginx:alpine`. Le plan devrait créer `global.docs-preview`. Si le nom est pris, changez-le dans toutes les commandes.
+
+## Réutiliser les mêmes arguments [#apply]
+
+```sh
+nanocl state apply -s web.yml -- --name docs-preview --image nginx:alpine
+nanocl state status -s web.yml -- --name docs-preview --image nginx:alpine
+nanocl state remove -s web.yml -- --name docs-preview --image nginx:alpine
+```
+
+La dernière commande supprime l’exemple après confirmation. Changer `--name` cible une autre application. [Combinez plusieurs fichiers](/fr/open-source/nanocl/configuration/substate) pour regrouper les paramètres associés.

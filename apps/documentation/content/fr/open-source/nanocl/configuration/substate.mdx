@@ -1,0 +1,24 @@
+---
+title: "Composer des Statefiles avec SubStates"
+description: "Réutilisez un modèle web en transmettant ses arguments depuis un fichier parent."
+timestamp: 1798728899000
+---
+
+# Composer des Statefiles avec SubStates
+
+import StatefileBlock from '@/components/statefile_block'
+
+Enregistrez [le modèle paramétrable](/fr/open-source/nanocl/configuration/state-args) sous `web.yml`. Dans le même dossier, créez `stack.yml` avec le contenu suivant. Utilisez un nom libre si `global.docs-preview` existe déjà.
+
+<StatefileBlock example="advanced/substate" />
+
+Le chemin `Path` est relatif au fichier parent. Pour un enfant sans paramètre, la ligne `- ./web.yml` suffit. Ici, le parent fournit les deux arguments requis.
+
+```sh
+nanocl state diff -s stack.yml --summary
+nanocl state apply -s stack.yml
+nanocl state status -s stack.yml
+nanocl state stats -s stack.yml --no-stream
+```
+
+Recherchez `global.docs-preview` dans le résultat. Terminez par `nanocl state remove -s stack.yml`. Vérifiez les objets des fichiers enfants avant de confirmer leur suppression.

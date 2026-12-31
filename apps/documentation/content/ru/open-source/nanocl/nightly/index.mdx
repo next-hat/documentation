@@ -1,0 +1,25 @@
+---
+title: "Nanocl Nightly"
+description: "Снимок соответствует указанной ниже ревизии ветки разработки и API v0.19. В следующих ночных сборках команды и поля могут измениться без предупреждения."
+timestamp: 1798745411000
+---
+
+# Nanocl Nightly
+
+Снимок соответствует указанной ниже ревизии ветки разработки и API v0.19. В следующих ночных сборках команды и поля могут измениться без предупреждения.
+
+[0.19.0 Nightly](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0-nightly) · [ca26df87](https://github.com/next-hat/nanocl/tree/ca26df87a22e6c9ffa2b060f73c7b872d83655b0) · [Установка](/ru/open-source/nanocl/nightly/installation) · [Первое развёртывание](/ru/open-source/nanocl/nightly/get-started/statefile) · [Справочники](/ru/open-source/nanocl/nightly/references)
+
+## Проверка CLI и демона [#version]
+
+Параметр `--version` показывает версию локальной CLI. Проверьте контекст перед подключением к демону через `nanocl version`.
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+Запишите ревизию CLI, `Channel` и `Commit ID` демона для каждой проверки. Две сборки 0.19.0 могут различаться. Используйте отдельный чистый хост, сохраняя стабильный кластер без изменений.
+
+[HTTP v0.19](/ru/open-source/nanocl/nightly/references/api) · [Стабильный выпуск 0.19.0](/ru/open-source/nanocl) · [Nanocl 0.18.1](/ru/open-source/nanocl/0.18)

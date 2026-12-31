@@ -1,0 +1,36 @@
+---
+title: "nanocl cargo inspect"
+description: "完全なキーで Cargo の詳細を確認する。"
+timestamp: 1798729204000
+---
+
+# nanocl cargo inspect
+
+完全なキーで Cargo の詳細を確認する。
+
+## 書式 [#usage]
+
+```text
+nanocl cargo inspect [OPTIONS] <KEY>
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `<KEY>` | オブジェクトのキーまたは名前 |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `--display <DISPLAY>` | 出力形式（`yaml`、`toml`、`json`） |
+| `-h, --help` | ヘルプを表示 |
+
+## 例 [#example]
+
+```sh
+nanocl cargo inspect global.docs-web
+```
+
+[初めての Cargo を起動する](/ja/open-source/nanocl/get-started/run-a-cargo) · [`nanocl cargo`](/ja/open-source/nanocl/references/cli/nanocl-cargo) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

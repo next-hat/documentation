@@ -1,0 +1,63 @@
+---
+title: "Redis в качестве временного кеша"
+description: "Запустите Redis на локальном интерфейсе, задайте время жизни ключа и проверьте его удаление в контейнере."
+timestamp: 1798744990000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# Redis в качестве временного кеша
+
+Используйте кеш только для временных данных. Redis слушает локальный интерфейс реплики. Запускайте клиент в той же реплике.
+
+## Настройка кеша [#cache]
+
+На [тестовом хосте Linux](/ru/open-source/nanocl/recipes#before) сохраните `redis.yml`. В [образе Redis](https://hub.docker.com/_/redis) отключены снимки и журнал AOF. Для `/data` используется временное хранилище. Ограничение `32m` относится только к этой файловой системе.
+
+<StatefileBlock example="recipes/redis" locale="ru" />
+
+## Проверка и применение [#deploy]
+
+```sh
+nanocl context list
+nanocl state diff -s redis.yml --summary
+```
+
+План должен создать один Cargo. При других изменениях или неверном контексте сначала [проверьте цель](/ru/open-source/nanocl/configuration/contexts).
+
+```sh
+nanocl state apply -s redis.yml
+nanocl state status -s redis.yml
+nanocl ps --namespace global --kind cargo --wide
+```
+
+## Проверка срока жизни ключа [#ttl]
+
+Дождитесь, пока `nanocl state status` покажет исправную реплику. В ответ на `read` вставьте полное значение `NAME` из вывода `nanocl ps` для работающего контейнера `cache` в `global.docs-redis`.
+
+```sh
+read -r cache
+nanocl exec "$cache" -- redis-cli PING
+nanocl exec "$cache" -- redis-cli SET docs:ping hello EX 30
+nanocl exec "$cache" -- redis-cli GET docs:ping
+nanocl exec "$cache" -- redis-cli TTL docs:ping
+```
+
+Ожидайте `PONG`, `OK`, `hello` и число оставшихся секунд. Через 30 секунд проверьте снова.
+
+```sh
+nanocl exec "$cache" -- redis-cli TTL docs:ping
+nanocl exec "$cache" -- redis-cli EXISTS docs:ping
+```
+
+[Команда TTL](https://redis.io/docs/latest/commands/ttl/) должна вернуть `-2`, а `EXISTS` — `0`. Значение `-1` означает, что у ключа нет срока действия. Повторите запись с `EX 30`.
+
+## Удаление ресурсов [#cleanup]
+
+Адрес внутри реплики недоступен клиенту на хосте. Чтобы добавить клиент в другом контейнере, см. [общую сеть](/ru/open-source/nanocl/configuration/multi-container-cargoes). При удалении Cargo все ключи теряются.
+
+```sh
+nanocl state remove -s redis.yml
+```
+
+[Cargo не запускается](/ru/open-source/nanocl/troubleshooting/cargo)

@@ -1,0 +1,42 @@
+---
+title: "Deployment recipes"
+description: "Choose a Nanocl 0.19 Statefile for a database, cache, HTTP service or frontend and backend pair."
+timestamp: 1798746404000
+---
+
+# Deployment recipes
+
+Each recipe runs independently on a Linux test host with the [0.19 CLI and daemon](/open-source/nanocl/installation). Start with an empty directory for each example.
+
+The **Copy Statefile** and **Download** actions use the same YAML as the example. Only PostgreSQL requires an environment variable, `DOCS_PG_PASSWORD`. Its value stays out of the downloaded file.
+
+## Choose a recipe [#choose]
+
+| Recipe | What you will verify | Host port |
+| --- | --- | --- |
+| [PostgreSQL](/open-source/nanocl/recipes/postgresql) | Data survives a new Cargo | — |
+| [Redis](/open-source/nanocl/recipes/redis) | A key expires after 30 seconds | — |
+| [Node.js](/open-source/nanocl/recipes/nodejs) | The API and its health endpoint respond | `127.0.0.1:18081` |
+| [Frontend and backend](/open-source/nanocl/recipes/frontend-backend) | Nginx reaches Node.js in the same replica | `127.0.0.1:18082` |
+
+## Before you start [#before]
+
+```sh
+docker version --format '{{.Server.APIVersion}}'
+nanocl version
+nanocl context list --wide
+nanocl cargo list --namespace global
+nanocl metric list --wide --limit 5
+```
+
+On a fresh installation, wait for a recent `nanocl.io/metrs` sample from the target node. [Check node capacity](/open-source/nanocl/troubleshooting/cargo#placement) if the list stays empty.
+
+Run the commands on the Docker host. Check that the selected daemon is the test host and the names in the recipe are free. The first pull needs access to the image registry. No reverse proxy or domain is required.
+
+Nanocl 0.19.0 requires a Linux host with [Docker API 1.53](/open-source/nanocl/installation/daemon#docker-api) support (Docker Engine 29.2 or later).
+
+## Next steps [#next]
+
+If a replica stays unhealthy, [inspect its processes and logs](/open-source/nanocl/operations/statefiles). Once a local example works, [publish a private image and route a hostname through Edge](/guides/private-deployment).
+
+[Troubleshoot Nanocl](/open-source/nanocl/troubleshooting)

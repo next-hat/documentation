@@ -1,0 +1,59 @@
+---
+title: Next Hat Platform
+description: ワークスペースの選択、Linux ホストの監視、Next Hat コンソールで利用できるサービスについて説明します。
+timestamp: 1798738541000
+---
+
+# Next Hat Platform
+
+Next Hat コンソールで既存のマシンを管理できます。ワークスペースを選んでから、利用するサービスを選びます。
+
+## ワークスペースの選択 [#workspace]
+
+[コンソール](https://next-hat.com/console)を開き、リソースを所有する個人アカウントまたは組織を選びます。認証情報の作成やマシンの登録前に、ワークスペース名を確認してください。リソース一覧はワークスペースごとに異なります。利用できるサービスと操作は権限やロールによって決まります。
+
+**Overview** の左上にあるワークスペースの選択欄を確認します。ガイドの画面には架空の組織 **Northstar Operations** を使っています。
+
+![ワークスペース選択、マシン数、サービス一覧がある組織の概要。](/img/platform/overview.png)
+
+[組織とロール](/ja/platform/organizations)
+
+## Linux ホストの監視 [#monitoring]
+
+直近のハートビートと CPU、メモリ、ネットワークの測定値を比較します。必要な項目に応じて Linux 版または Docker 版のエージェントを選びます。
+
+[Linux ホストを監視する](/ja/platform/monitoring)
+
+[アラートを設定し、インシデントを調査する](/ja/platform/alerts)
+
+[監視エージェントのインストール](/ja/platform/monitoring-agent) · [トラブルシューティング](/ja/platform/troubleshooting)
+
+## デバイスの接続 [#vpn]
+
+[プライベートネットワーク](https://next-hat.com/products/vpn)で WireGuard ゲートウェイを選択し、各デバイスを設定します。トンネルに通すネットワークを確認してから、スプリットトンネルまたはフルトンネルを選びます。
+
+[WireGuard でデバイスを接続する](/ja/platform/vpn)
+
+## コンテナイメージの保存 [#registry]
+
+[コンテナレジストリ](https://next-hat.com/products/registry)では、プライベートな名前空間でイメージをプッシュ、プルできます。タグを選択する前に名前空間とリポジトリを確認します。
+
+デプロイ例は [Nanocl Registry](https://nr.next-hat.com/) にあります。再利用可能な [Statefile](/ja/open-source/nanocl/references/statefile) に実行するワークロードを定義し、コンテナイメージを参照できます。
+
+[プライベートイメージをプッシュして取得する](/ja/platform/registry)
+
+[プライベートイメージのデプロイ](/ja/guides/private-deployment)
+
+## Linux ワークステーションの管理 [#workstations]
+
+Workstations では、組織のディレクトリユーザーを Next Hat アカウントと関連付け、登録済みの Linux 端末に Home プロファイルを復元できます。
+
+[管理対象の Home を設定する](/ja/platform/workstations)
+
+## ホスト名ごとのルーティング [#edge]
+
+Edge が有効な場合は、コンソールに表示される TXT レコードでドメインの所有権を確認します。トラフィック用のレコードを変更する前に、ホスト名とオリジンを選びます。TLS パススルーでは、オリジンがホスト名に対応する証明書を提示する必要があります。
+
+[Edge でホスト名を公開する](/ja/platform/domains)
+
+[Next Hat Platform リファレンス](/ja/platform/references)

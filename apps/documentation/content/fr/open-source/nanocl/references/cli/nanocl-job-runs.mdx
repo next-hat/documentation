@@ -1,0 +1,42 @@
+---
+title: "nanocl job runs"
+description: "Lister les exécutions conservées ou consulter leurs étapes. Les journaux Docker ne sont pas archivés."
+timestamp: 1798731173000
+---
+
+# nanocl job runs
+
+Lister les exécutions conservées ou consulter leurs étapes. Les journaux Docker ne sont pas archivés.
+
+## Syntaxe [#usage]
+
+```text
+nanocl job runs [OPTIONS] <KEY>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<KEY>` | Nom du Job |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `--id <UUID>` | Consulter une entrée par identifiant |
+| `--limit <LIMIT>` | Taille de page de 1 à 100, 50 par défaut |
+| `--offset <OFFSET>` | Entrées à ignorer, de la plus récente à la plus ancienne |
+| `--display <DISPLAY>` | `yaml`, `toml` ou `json`. Par défaut, tableau pour la liste et format configuré pour le détail |
+| `-h, --help` | Afficher l’aide |
+
+Utilisez `--id` pour une entrée précise ou `--limit` et `--offset` pour parcourir la liste. Le format `--display toml` exige `--id`.
+
+## Exemple [#example]
+
+```sh
+nanocl job runs docs-check --limit 10
+nanocl job runs docs-check --id RUN_UUID --display json
+```
+
+[Exécuter un Job et lire son historique](/fr/open-source/nanocl/operations/jobs) · [`nanocl job`](/fr/open-source/nanocl/references/cli/nanocl-job) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands)

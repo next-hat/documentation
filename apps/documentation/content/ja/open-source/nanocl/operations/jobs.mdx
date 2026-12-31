@@ -1,0 +1,50 @@
+---
+title: "Job の実行と履歴の確認"
+description: "2 つのステップを順に実行し、実行 ID と構成リビジョンを区別します。"
+timestamp: 1798739492000
+---
+
+# Job の実行と履歴の確認
+
+## 2 ステップを定義する [#steps]
+
+`job.yml` として保存します。Job 名はグローバルなので、`nanocl job list` で `docs-check` が未使用か確認します。各ステップは新しいコンテナーで実行され、失敗すると次には進みません。
+
+```yaml filename="job.yml"
+ApiVersion: v0.19
+Jobs:
+- Name: docs-check
+  Containers:
+  - Image: alpine:3.22
+    Cmd: ["sh", "-ec", "test -r /etc/os-release"]
+  - Image: alpine:3.22
+    Cmd: ["echo", "checks passed"]
+```
+
+```sh
+nanocl state diff -s job.yml --summary
+nanocl state apply -s job.yml
+nanocl job wait docs-check
+nanocl job runs docs-check
+nanocl job logs docs-check
+```
+
+`Accepted` は実行要求の受理を示します。両方の終了コードが `0` か確認します。実行中または `Unknown` の場合は停止の前に詳細を調べます。並行して再実行はできません。
+
+## どの ID を使うか [#identifiers]
+
+ステップの結果は `runs` の `RUN_UUID`、保存した定義は `history` の `SPEC_UUID` で調べます。削除後も実行記録は残りますが、コンテナーとともに Docker ログが失われる場合があります。
+
+```sh
+nanocl job runs docs-check --id RUN_UUID --display json
+nanocl job history docs-check
+nanocl job history docs-check --id SPEC_UUID
+```
+
+## 再実行と復元 [#rerun]
+
+- 再実行には `nanocl job start docs-check` を使います。同一ファイルの再適用では変化しません。イメージやコマンドの変更、`--reload` は Job を置き換えて実行します。[制限の変更](/ja/open-source/nanocl/operations/resize)では実行が維持されます。
+- `nanocl job revert docs-check SPEC_UUID` は作業を停止して Job を再作成し、即時実行はしません。復元したスケジュールで後から起動する場合があります。失敗時は Job を確認してから再試行します。
+- `nanocl state remove -s job.yml` で例を削除します。
+
+[Job が途中で停止する](/ja/open-source/nanocl/troubleshooting/job)

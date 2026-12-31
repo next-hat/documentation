@@ -1,0 +1,23 @@
+---
+title: "オープンソースプロジェクト"
+description: "自分のインフラで使う Next Hat プロジェクトを選び、導入手順や設定例、リファレンスを確認します。"
+timestamp: 1798739492000
+---
+
+# オープンソースプロジェクト
+
+自分のサーバーで実行したい作業からツールを選びます。Next Hat アカウントがなくても利用できます。
+
+## Nanocl 0.19 [#nanocl]
+
+[Nanocl](/ja/open-source/nanocl) はコンテナ、仮想マシン、完了時に終了する Job を実行します。検証用 Linux ホストで Statefile の変更内容を確認してから適用します。
+
+[インストール](/ja/open-source/nanocl/installation) · [初めてのデプロイ](/ja/open-source/nanocl/get-started/run-a-cargo) · [デプロイレシピ](/ja/open-source/nanocl/recipes) · [CLI](/ja/open-source/nanocl/references/cli) · [API](/ja/open-source/nanocl/references/api)
+
+## Nitka · Alpha [#nitka]
+
+[Nitka](/ja/open-source/nitka) は Linux で HTTP、TCP、UDP の通信を転送します。設定方式を選び、[オフラインで検証](/ja/open-source/nitka#verify)します。
+
+## ツールを組み合わせる [#together]
+
+Compose から移行するときは [c2ncl](/ja/open-source/nanocl/references/c2ncl) で変換し、結果を [Statefile 0.19 リファレンス](/ja/open-source/nanocl/references/statefile)と照合します。Next Hat Platform をお使いなら、[Registry のプライベートイメージをデプロイ](/ja/guides/private-deployment)できます。

@@ -1,0 +1,37 @@
+---
+title: "Выбор целевого демона"
+description: "Импортируйте локальный контекст, проверьте адрес демона и вернитесь к предыдущему контексту."
+timestamp: 1798728899000
+---
+
+# Выбор целевого демона
+
+import StatefileBlock from '@/components/statefile_block'
+
+Контекст выбирает демон для команд CLI. Пространство имён группирует объекты **внутри** демона. На двух разных демонах может быть Cargo с именем `global.docs-web`.
+
+## Проверьте текущий выбор [#current]
+
+```sh
+nanocl context list --wide
+nanocl version
+```
+
+Запомните имя контекста и адрес. Проверьте влияние `HOST`, `NANOCL_HOST` и глобального параметра `--host`. В частности, `HOST` переопределяет выбранный адрес.
+
+## Импорт и переключение [#create-the-context]
+
+На хосте Linux с локальным демоном сохраните пример в `lab.yml`. Выберите свободное имя. Импорт пишет в `$HOME/.nanocl/contexts/lab.yml` и может заменить одноимённый файл.
+
+<StatefileBlock example="advanced/context" />
+
+```sh
+nanocl context from lab.yml
+nanocl context use lab
+nanocl context list
+nanocl version
+```
+
+Для удалённого демона используйте контекст и файлы клиентского сертификата от администратора. Ограничьте доступ к файлам. Проверьте адрес и версию сервера перед [просмотром изменений](/ru/open-source/nanocl/operations/statefiles).
+
+Если исходный контекст был `default`, вернитесь через `nanocl context use default`. Иначе подставьте прежнее имя. Проверьте `nanocl context list`.

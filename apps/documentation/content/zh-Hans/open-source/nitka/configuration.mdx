@@ -1,0 +1,51 @@
+---
+title: "测试本地 HTTP 路由"
+description: "配置静态 KCL 监听器和本地上游，并使用 curl 验证响应。"
+timestamp: 1798741957000
+---
+
+# 测试本地 HTTP 路由
+
+将发往 `app.example.test` 的请求转发给本地 Web 服务器。这个静态 KCL 示例将两个进程绑定到回环地址，无需改动 DNS。
+
+## 1. 准备上游服务 [#upstream]
+
+准备 [Nitka](/zh-Hans/open-source/nitka/installation)、Python 3 和 curl，确保 18080、18081 端口空闲。在第二个终端从新目录提供单个测试文件。
+
+```sh
+www=$(mktemp -d)
+printf 'nitka-ok\n' > "$www/hello"
+python3 -m http.server 18081 --bind 127.0.0.1 --directory "$www"
+```
+
+## 2. 验证并启动 Nitka [#start]
+
+在可用 Nitka 的终端中，将 `config.k` 保存到新建的私有目录，在该目录执行命令。
+
+```text filename="config.k"
+http = {
+    upstream = [{name = "demo", server = [{address = "127.0.0.1:18081"}]}]
+    server = [{
+        name = "demo"
+        server_name = ["app.example.test"]
+        listen = [{address = "127.0.0.1:18080"}]
+        location = [{path = "/", proxy_pass = "demo"}]
+    }]
+}
+```
+
+```sh
+mkdir -m 700 state
+nitka --config config.k --check-config && nitka --config config.k --state-dir "$PWD/state"
+```
+
+## 3. 比较两次响应 [#verify]
+
+```sh
+curl --noproxy '*' -fsS http://127.0.0.1:18081/hello
+curl --noproxy '*' -fsS -H 'Host: app.example.test' http://127.0.0.1:18080/hello
+```
+
+在第三个终端检查。两个响应都应为 `nitka-ok`。第二个请求验证了主机名匹配和上游选择。测试结束后在两个服务终端分别按 Ctrl+C。
+
+[排查路由故障](/zh-Hans/open-source/nitka/troubleshooting) · [Nitka 参考](/zh-Hans/open-source/nitka/references)

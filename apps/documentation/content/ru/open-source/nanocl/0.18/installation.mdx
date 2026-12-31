@@ -1,0 +1,62 @@
+---
+title: "Установка Nanocl 0.18.1"
+description: "Выберите конкретную версию CLI. Храните бинарный файл в отдельном каталоге, чтобы сохранить клиенты для других окружений."
+timestamp: 1798747653000
+---
+
+# Установка Nanocl 0.18.1
+
+Выберите конкретную версию CLI. Храните бинарный файл в отдельном каталоге, чтобы сохранить клиенты для других окружений.
+
+[nanocl-0.18.1](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.18.1)
+
+## CLI Linux · amd64 [#linux]
+
+Используйте пустой каталог в Linux amd64. Загрузите архив и проверьте его происхождение перед распаковкой.
+
+```sh
+curl -fLO https://github.com/next-hat/nanocl/releases/download/nanocl-0.18.1/nanocl_0.18.1_linux_amd64.tar.gz &&
+echo "2803d571c132817e17af05ce6b9922d7a7cbc4ae0f09b652ff9705f40526166e  nanocl_0.18.1_linux_amd64.tar.gz" | sha256sum -c -
+```
+
+```sh
+tar -xzf nanocl_0.18.1_linux_amd64.tar.gz
+export PATH="$PWD/bin:$PATH"
+nanocl --version
+```
+
+## Демон на новом хосте [#daemon]
+
+На новом тестовом хосте Linux с Docker Engine проверьте группу сокета и шаблон установки 0.18.1. В группу должны входить только уполномоченные операторы. Если демон уже установлен, пропустите этот раздел.
+
+```sh
+docker version
+getent group nanocl || sudo groupadd nanocl
+sudo usermod -aG nanocl "$USER"
+newgrp nanocl
+```
+
+В новой оболочке проверьте, что `nanocl --version` по-прежнему выводит `0.18.1`, и скачайте шаблон.
+
+```sh
+getent group nanocl &&
+curl -fL https://raw.githubusercontent.com/next-hat/nanocl/fb3f8e5324ebe86b69f4635dd19d77929b435887/installer.yml -o installer.yml &&
+echo "5689f6434173f8d6b0094b80d446dcc9307bd4ff1d6131b82886199419acea28  installer.yml" | sha256sum -c -
+```
+
+Если контрольная сумма совпала, изучите шаблон до запуска установки. Контейнеры запустятся сразу.
+
+```sh
+cat installer.yml
+```
+
+```sh
+nanocl install --template ./installer.yml
+```
+
+```sh
+nanocl context list
+nanocl version
+```
+
+[Первое развёртывание](/ru/open-source/nanocl/0.18/get-started/statefile) · [CLI 0.18.1](/ru/open-source/nanocl/0.18/references/cli)

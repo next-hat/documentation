@@ -1,0 +1,34 @@
+---
+title: "Преобразование Docker Compose с помощью c2ncl"
+description: "Преобразуйте файл Compose, проверьте Statefile по схеме Nanocl 0.19 и просмотрите план изменений."
+timestamp: 1798739298000
+---
+
+# Преобразование Docker Compose с помощью c2ncl
+
+Утилита `c2ncl` создаёт черновик Statefile из `docker-compose.yml`. Сначала проверьте параметры установленной версии и выберите новый файл для результата. Формат вывода зависит от версии утилиты.
+
+```sh
+c2ncl --version
+c2ncl --help
+```
+
+| Параметр | Путь |
+| --- | --- |
+| `-i`, `--in-file` | Docker Compose · `docker-compose.yml` |
+| `-o`, `--out-file` | Nanocl · `review.yml` |
+
+```sh
+c2ncl --in-file docker-compose.yml --out-file review.yml
+```
+
+## Проверка для Nanocl 0.19 [#review]
+
+Сравните `review.yml` со [справочником Statefile](/ru/open-source/nanocl/references/statefile). Проверьте `ApiVersion: v0.19` и имена в `Containers` каждого Cargo. Сверьте порты, сети, точки монтирования и переменные окружения перед обращением к тестовому демону. Для старого формата используйте [руководство по миграции](/ru/open-source/nanocl/migrate).
+
+```sh
+nanocl context list --wide
+nanocl state diff -s review.yml --summary
+```
+
+[`nanocl state diff`](/ru/open-source/nanocl/references/cli/nanocl-state-diff) · [Рецепты развёртывания](/ru/open-source/nanocl/recipes)

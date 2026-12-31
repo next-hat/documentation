@@ -1,0 +1,71 @@
+---
+title: "フロントエンドとバックエンド"
+description: "Nginx でページを配信し、/api を同一 Nanocl レプリカ内の Node.js コンテナに転送します。"
+timestamp: 1798744990000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# フロントエンドとバックエンド
+
+1 つの Cargo で 2 つのコンテナを実行します。Nginx がページを配信し、[共有ネットワーク](/ja/open-source/nanocl/configuration/multi-container-cargoes) 経由で `/api` を Node.js に転送します。ホストのポートは Nginx だけが使用します。
+
+## リクエストの流れ [#flow]
+
+| 送信元 | 宛先 | 結果 |
+| --- | --- | --- |
+| ブラウザ | `127.0.0.1:18082/` | HTML |
+| `fetch("/api")` | `127.0.0.1:18082/api` | Nginx → Node.js |
+| Nginx | `127.0.0.1:3000/api` | `{"version":"v1"}` |
+
+最初の 2 つは[検証用ホスト](/ja/open-source/nanocl/recipes#before)のアドレス、最後はレプリカ内部のアドレスです。ループバックを共有しているので、[Nginx](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass) はポート `3000` を公開せずに API に接続できます。ホストのポート `18082` が空いていることを確認し、`stack.yml` に保存します。
+
+<StatefileBlock example="recipes/frontend-backend" locale="ja" />
+
+## 変更を確認して適用する [#deploy]
+
+```sh
+nanocl context list
+nanocl state diff -s stack.yml --summary
+```
+
+新しい Cargo が 1 つ表示されることを確認します。コンテキストや変更内容が違う場合は[接続先を確認](/ja/open-source/nanocl/configuration/contexts)してから進めてください。
+
+```sh
+nanocl state apply -s stack.yml
+nanocl state status -s stack.yml
+nanocl ps --namespace global --kind cargo --wide
+```
+
+## 結果を確認する [#verify]
+
+リクエストを送る前に、`nanocl state status` でレプリカが正常になるまで待ちます。プローブが失敗する場合は、[コンテナのログを確認](/ja/open-source/nanocl/troubleshooting/cargo#first)してください。
+
+```sh
+curl -fsS http://127.0.0.1:18082/
+curl -fsS http://127.0.0.1:18082/api
+```
+
+最初の応答は HTML、次は `{"version":"v1"}` です。同じホストのブラウザで `http://127.0.0.1:18082/` を開きます。データの取得が完了すると見出しが **API v1** に変わります。
+
+## 502 応答を調べる [#debug]
+
+ページが表示されても `/api` が失敗する場合は、`nanocl ps` から `web` のプロセス名をコピーして `read` に入力します。そのコンテナからバックエンドに直接接続します。
+
+```sh
+read -r web
+nanocl exec "$web" -- wget -qO- http://127.0.0.1:3000/api
+nanocl exec "$web" -- nginx -t
+```
+
+wget が成功すれば Nginx の location と転送先ポートを確認します。失敗すれば `api` の[ログを確認](/ja/open-source/nanocl/configuration/process-operations)します。ヘルスチェックは Nginx 経由で `/api` を呼び出し、両方のプロセスを検証します。
+
+## 後片付け [#cleanup]
+
+```sh
+nanocl state remove -s stack.yml
+```
+
+リリース時はファイルをイメージに含め、[プライベートレジストリからデプロイ](/ja/guides/private-deployment)します。
+
+[ドメインが 502 を返す](/ja/open-source/nanocl/troubleshooting/proxy)

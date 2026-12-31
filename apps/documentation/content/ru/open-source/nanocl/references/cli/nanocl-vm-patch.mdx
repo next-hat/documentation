@@ -1,0 +1,43 @@
+---
+title: "nanocl vm patch"
+description: "Изменить ВМ с заменой среды выполнения."
+timestamp: 1798729204000
+---
+
+# nanocl vm patch
+
+Изменить ВМ с заменой среды выполнения.
+
+## Синтаксис [#usage]
+
+```text
+nanocl vm patch [OPTIONS] <KEY>
+```
+
+## Аргументы [#arguments]
+
+| Аргумент | Описание |
+| --- | --- |
+| `<KEY>` | Полный ключ ВМ |
+
+## Параметры [#options]
+
+| Параметр | Описание |
+| --- | --- |
+| `--user <USER>` | Пользователь гостевой ОС по умолчанию |
+| `--password <PASSWORD>` | Пароль гостевой ОС по умолчанию |
+| `--ssh-key <SSH_KEY>` | Открытый SSH-ключ пользователя |
+| `--hostname <HOSTNAME>` | Имя хоста гостевой системы |
+| `--cloud-init <CLOUD_INIT>` | Включить cloud-init (`true` или `false`) |
+| `--cloud-init-user-data <FILE>` | Полный файл пользовательских данных cloud-init в UTF-8, до 64 КиБ |
+| `--clear-cloud-init-user-data` | Вернуть настройку через `User`, `Password` и `SshKey` |
+| `--console <CONSOLE>` | Включить веб-консоль (`true` или `false`) |
+| `--cpu <CPU>` | Число vCPU, без изменения при пропуске |
+| `--mem <MEMORY>` | Память в МиБ, без изменения при пропуске |
+| `--max-cpu <MAX_CPU>` | Предел vCPU при загрузке. Изменение заменяет среду выполнения |
+| `--max-memory <MAX_MEMORY>` | Предел памяти в МиБ при загрузке. Изменение заменяет среду выполнения |
+| `--kvm` | Включить ускорение KVM |
+| `--net-iface <NET_IFACE>` | Сетевой интерфейс ВМ |
+| `-h, --help` | Показать справку |
+
+[Запуск ВМ Linux](/ru/open-source/nanocl/configuration/virtual-machine) · [`nanocl vm`](/ru/open-source/nanocl/references/cli/nanocl-vm) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands)

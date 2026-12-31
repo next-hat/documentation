@@ -1,0 +1,34 @@
+---
+title: "Références de Nitka"
+description: "Choisissez une seule racine de configuration. La validation se fait hors ligne. Après le contrôle, envoyez une requête sur un port en écoute."
+timestamp: 1798741957000
+---
+
+# Références de Nitka
+
+Choisissez une seule racine de configuration. La validation se fait hors ligne. Après le contrôle, envoyez une requête sur un port en écoute.
+
+## CLI [#cli]
+
+| Option ou commande | Effet |
+| --- | --- |
+| `--config FILE` | Sélectionne un fichier `.k`, `.yaml` ou `.yml`. |
+| `--config-dir DIR` | Le dossier doit contenir un seul fichier racine parmi `config.k`, `config.yaml` et `config.yml`. |
+| `--state-dir PATH` | Chemin absolu du dossier privé de persistance. Requis au démarrage du proxy. |
+| `--check-config` | Compile l’arbre statique ou vérifie uniquement le démarrage du mode géré. |
+| `--check-sources` | Contrôle la syntaxe, les schémas et les doublons des sources gérées sans publier. |
+| `init-config --dir DIR --format kcl` | Crée un modèle statique dans un nouveau dossier. Accepte aussi `yaml`. |
+| `openapi --output FILE` | Exporte l’API de gestion sous Linux. Ajoutez `--check` pour comparer un fichier existant sans le modifier. |
+
+## Modes de configuration [#modes]
+
+L’[exemple statique](/fr/open-source/nitka/configuration#start) utilise `http.server` pour l’écoute, `server_name` pour choisir l’hôte et `location.proxy_pass` pour cibler un `http.upstream` nommé. Les clés `http.include`, `tls.include` et `stream.include` chargent des fragments relatifs à la racine.
+
+Une liste `includes` non vide à la racine sélectionne les ressources gérées de dossiers absolus. Gardez le fichier de démarrage à l’extérieur. Choisissez entre `includes` et l’ancien `yaml_sources`. Lancez les deux contrôles séparément. La vérification des sources ne confirme ni la publication ni toutes les références à l’état enregistré.
+
+```sh
+nitka --config config.k --check-config
+nitka --config config.k --check-sources
+```
+
+[Diagnostiquer une route en échec](/fr/open-source/nitka/troubleshooting)

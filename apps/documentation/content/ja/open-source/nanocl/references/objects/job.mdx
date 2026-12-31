@@ -1,0 +1,18 @@
+---
+title: "Job"
+description: "コンテナの実行順と Job の定義、個々の実行の違いを確認します。"
+timestamp: 1798728749000
+---
+
+# Job
+
+import ApiSchema from '@/components/api_schema'
+
+Job の `Name` はグローバルです。実行ごとに新しいコンテナを作り、`Containers` の順で実行します。終了コードが 0 以外なら後続を中止します。常駐サービスには [Cargo](/ja/open-source/nanocl/references/objects/cargo) を使います。
+
+- [`job history`](/ja/open-source/nanocl/references/cli/nanocl-job-history) は設定の履歴、[`job runs`](/ja/open-source/nanocl/references/cli/nanocl-job-runs) は実行と結果を表示します。
+- [2 ステップの実行](/ja/open-source/nanocl/operations/jobs)と[リソース制限の変更](/ja/open-source/nanocl/operations/resize)を参照してください。
+
+## JobPartial [#schema]
+
+<ApiSchema locale="ja" example={false} pointer="#/components/schemas/JobPartial" />

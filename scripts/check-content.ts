@@ -1,41 +1,51 @@
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, extname, join, relative, resolve } from 'node:path'
-import inventory from './migrate-content.inventory.json' with { type: 'json' }
-import { walk } from './files.ts'
-import { blogRedirects } from '../apps/documentation/scripts/blog-redirects.ts'
+import { contentPages, walk } from './files.ts'
+import { locales, localePath, routeLocale } from '../apps/documentation/lib/locales.ts'
+import { containsRoute, nanoclVersion, productRoot, versionLinks } from '../apps/documentation/lib/documentation-routes.ts'
+import { blogArticles, blogRedirects } from '../apps/documentation/scripts/blog-redirects.ts'
 
 const repository = resolve(import.meta.dirname, '..')
 const app = join(repository, 'apps/documentation')
 const contentDirectory = join(app, 'content')
-const documents = inventory.pages.filter(page => page.source.startsWith('docs/'))
-const migrationAudit = process.argv.includes('--migration')
 const failures: string[] = []
 
-const generated = new Set(['node_modules', '.next', 'out', 'build', 'dist', '_pagefind', '.git', '.pnpm-store'])
+const generated = new Set(['node_modules', '.next', '.docusaurus', 'out', 'build', 'dist', '_pagefind', '.git', '.pnpm-store'])
 // The pinned upstream UI checkout still ships these two tool configurations.
 const upstreamConfigs = new Set(['prettier.config.js', 'postcss.config.mjs'].map(file => join(repository, 'packages/ui', file)))
 for (const path of walk(repository, generated)) {
   if (/\.[cm]?jsx?$/.test(path) && !upstreamConfigs.has(path)) failures.push(`Use TypeScript for ${relative(repository, path)}`)
 }
 
-const pages = walk(contentDirectory).filter(path => /\.mdx?$/.test(path))
-const routes = new Set(pages.map(path => {
-  const route = '/' + relative(contentDirectory, path).replace(/\.mdx?$/, '')
-  return route.replace(/\/index$/, '') || '/'
-}))
+const pages = contentPages(contentDirectory)
+const routes = new Set(pages.map(page => page.route))
 if (routes.size !== pages.length) failures.push('Content files must resolve to unique public routes')
+for (const { route } of pages) {
+  const { locale, path } = routeLocale(route)
+  if (containsRoute('/references', path)) failures.push(`${route}: references belong under a product`)
+  const product = productRoot(path)
+  const root = nanoclVersion(path)?.root ?? product
+  if (root && root !== '/guides' && path === root && !routes.has(localePath(root + '/references', locale))) {
+    failures.push(`${route}: missing references landing page`)
+  }
+  for (const link of versionLinks(path, routes)) {
+    if (!routes.has(localePath(link.path, locale)) || link.current && path !== link.path ||
+        nanoclVersion(link.path)?.id !== link.id) {
+      failures.push(`${route}: invalid version destination for ${link.id}`)
+    }
+  }
+}
 // Search remains local. The original article and feed URLs must be permanently redirected.
-const moved = inventory.pages.filter(page => page.source.startsWith('blog/'))
-for (const locale of ['', '/fr', '/ru', '/ja', '/zh-Hans']) {
+for (const language of locales) {
+  const locale = language === 'en' ? '' : '/' + language
   routes.add(locale + '/search')
-  for (const route of ['/blog', ...moved.map(page => page.route), '/blog/rss.xml', '/blog/atom.xml', '/blog/feed.json']) {
+  for (const route of ['/blog', ...blogArticles, '/blog/rss.xml', '/blog/atom.xml', '/blog/feed.json']) {
     assert.ok(!routes.has(locale + route), 'Duplicate blog page: ' + locale + route)
     assert.equal(blogRedirects.get(locale + route), 'https://next-hat.com' + route)
   }
-  for (const page of moved) {
-    assert.equal(blogRedirects.get('/social' + locale + page.route + '.png'), 'https://next-hat.com/social' + page.route + '.png')
+  for (const route of blogArticles) {
+    assert.equal(blogRedirects.get('/social' + locale + route + '.png'), 'https://next-hat.com/social' + route + '.png')
   }
 }
 
@@ -50,7 +60,11 @@ function checkUrl(path: string, url: string) {
   const pathname = url.split(/[?#]/, 1)[0]
   if (!pathname) return
   const route = pathname.startsWith('/') ? pathname : '/' + relative(contentDirectory, resolve(dirname(path), pathname))
-  if (routes.has(route.replace(/\/$/, '') || '/')) return
+  if (routes.has(route.replace(/\/$/, '') || '/')) {
+    const locale = routeLocale('/' + relative(contentDirectory, path)).locale
+    if (routeLocale(route).locale !== locale) failures.push(`${relative(repository, path)}: expected localized link ${localePath(route, locale)}`)
+    return
+  }
   if (extname(pathname) && !/\.\d+$/.test(pathname)) {
     if (!existsSync(join(app, 'public', route))) failures.push(`${relative(repository, path)}: missing asset ${url}`)
   } else {
@@ -58,28 +72,20 @@ function checkUrl(path: string, url: string) {
   }
 }
 
-for (const original of documents) {
-  const target = join(repository, original.target)
-  if (!existsSync(target)) {
-    failures.push(`Missing migrated page: ${original.source} → ${original.target}`)
-    continue
-  }
-  if (migrationAudit) {
-    const source = readFileSync(target, 'utf8').replace(/^---\n.*?\n---\n/s, '')
-    const headings = [...source.matchAll(/^#{1,6}\s+.+$/gm)].map(match => match[0])
-    const hashes = [...source.matchAll(/^```[^\n]*\n(.*?)^```[^\n]*$/gms)]
-      .map(match => createHash('sha256').update(match[1]).digest('hex'))
-    let originalHeading = 0
-    for (const heading of headings) if (heading === original.headings[originalHeading]) originalHeading++
-    if (originalHeading !== original.headings.length) failures.push(`Original heading order/content changed during migration: ${original.target}`)
-    if (JSON.stringify(hashes) !== JSON.stringify(original.codeBlockHashes)) failures.push(`Code examples changed during migration: ${original.target}`)
-  }
-}
-
-for (const path of pages) {
+for (const { path } of pages) {
   const source = readFileSync(path, 'utf8')
   const prose = sourceWithoutExamples(source)
+  if (/<StatefileBlock\b/.test(prose) && !/^import StatefileBlock from /m.test(prose)) {
+    failures.push(`${relative(repository, path)}: missing StatefileBlock import`)
+  }
+  for (const [tag] of prose.matchAll(/<StatefileBlock\b[^>]*>/g)) {
+    const example = tag.match(/\bexample=["']([\w/-]+)["']/)?.[1]
+    if (!example || !existsSync(join(app, 'examples', example + '.yml'))) {
+      failures.push(`${relative(repository, path)}: missing example in ${tag}`)
+    }
+  }
   const frontmatter = source.match(/^---\n(.*?)\n---\n/s)?.[1] || ''
+  if (!/^timestamp:\s*\d+$/m.test(frontmatter) && !/<OpenApi\b/.test(prose)) failures.push(`${relative(repository, path)}: missing modification timestamp`)
   const image = frontmatter.match(/^image:\s*['"]?([^'"\s]+)/m)?.[1]
   if (image) checkUrl(path, image)
   if (/^:::/m.test(prose) || /@site\/|@theme\/|<!--/.test(prose)) failures.push(`Legacy Docusaurus syntax: ${relative(repository, path)}`)
@@ -96,11 +102,9 @@ for (const path of pages) {
   }
 }
 
-assert.equal(documents.length, inventory.documents)
-assert.equal(moved.length, inventory.blogPosts)
 if (failures.length) {
   console.error([...new Set(failures)].join('\n'))
   process.exitCode = 1
 } else {
-  console.log(`Validated ${pages.length} content pages, ${documents.length} preserved document routes, ${moved.length} migrated articles, imports, links, and assets${migrationAudit ? ', original headings and code examples' : ''}.`)
+  console.log(`Validated ${pages.length} pages, ${blogArticles.length} blog redirects, imports, localized links and assets.`)
 }

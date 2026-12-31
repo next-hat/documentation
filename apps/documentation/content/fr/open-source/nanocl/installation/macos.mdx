@@ -1,0 +1,38 @@
+---
+title: Installer sur macOS - Nanocl
+description: "Vérifiez et lancez la CLI Nanocl 0.19.0 sur un Mac avec puce Apple."
+keywords:
+- nanocl
+- installation
+- macos
+- tar
+image: /img/logo.webp
+timestamp: 1798745411000
+---
+
+import QuickInstall from '@/components/nanocl_quick_install';
+import UnixTarInstall from '@/components/nanocl_unix_tar_install';
+import SourceInstall from '@/components/nanocl_source_install';
+import Verify from '@/components/nanocl_verify_install';
+
+# Installer Nanocl sur macOS
+
+> **Version stable** · [Nanocl 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · [0.18.1](/fr/open-source/nanocl/0.18/installation) · [Nightly](/fr/open-source/nanocl/nightly/installation)
+
+<QuickInstall platform="macos" locale="fr" />
+
+## Installation manuelle [#manual-install]
+
+### Installer les fichiers extraits · facultatif [#get-the-cli-tarball]
+
+<UnixTarInstall locale="fr" />
+
+## Compiler depuis les sources [#compile-from-source]
+
+<SourceInstall locale="fr" />
+
+## Vérifier l’installation [#verify-installation]
+
+<Verify locale="fr" />
+
+Pour piloter un hôte Linux, [configurez un contexte](/fr/open-source/nanocl/configuration/contexts) et vérifiez la connexion avec `nanocl version`.

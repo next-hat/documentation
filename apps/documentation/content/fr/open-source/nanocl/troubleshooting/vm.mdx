@@ -1,0 +1,32 @@
+---
+title: "Une VM est inaccessible"
+description: "Vérifiez séparément le moteur de VM, le réseau invité et la route SSH locale avant tout redémarrage."
+timestamp: 1798742551000
+---
+
+# Une VM est inaccessible
+
+Dans l’[exemple desktop](/fr/open-source/nanocl/configuration/virtual-machine), QEMU peut fonctionner pendant que Linux démarre. Inspectez la VM sur l’hôte du démon avant de modifier le disque ou le démarrage.
+
+```sh
+nanocl vm status global.desktop
+nanocl vm inspect global.desktop
+nanocl vm resources global.desktop
+docker network inspect vm-private
+```
+
+| Observation | Contrôle suivant |
+| --- | --- |
+| QEMU arrêté | Vérifiez l’image du moteur, le chemin absolu et les droits en écriture. Un seul écrivain par disque. |
+| QEMU en cours | Confirmez un pont IPv4 seul, le DHCP dans l’invité et son adresse actuelle. Le remplacement du moteur peut la changer. |
+| `Permission denied` | Contrôlez le compte invité, la clé publique et le premier démarrage. Des données personnalisées peuvent remplacer le compte généré. |
+
+## Avec la règle SSH [#ssh]
+
+Pour la variante avec proxy, vérifiez `desktop-ssh`. La règle doit transmettre le port local `5555` à `global.desktop.v` sur le port `22`. Vérifiez le service SSH dans Linux. Évitez l’arrêt forcé pendant les écritures disque.
+
+```sh
+nanocl resource inspect desktop-ssh
+```
+
+[Vérifier SSH](/fr/open-source/nanocl/configuration/virtual-machine#verify)

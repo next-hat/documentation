@@ -1,0 +1,36 @@
+---
+title: "nanocl install"
+description: "安装本地 Nanocl 组件。"
+timestamp: 1798729204000
+---
+
+# nanocl install
+
+安装本地 Nanocl 组件。
+
+## 用法 [#usage]
+
+```text
+nanocl install [OPTIONS]
+```
+
+## 选项 [#options]
+
+| 选项 | 说明 |
+| --- | --- |
+| `--docker-host <DOCKER_HOST>` | Docker 端点，通常为 `unix:///var/run/docker.sock` |
+| `--docker-desktop` | 选择 Docker Desktop，从 Docker 上下文 `desktop-linux` 检测 |
+| `--state-dir <STATE_DIR>` | 状态目录，默认 `/var/lib/nanocl` |
+| `--conf-dir <CONF_DIR>` | 配置目录，默认 `/etc/nanocl` |
+| `--gateway <GATEWAY>` | 网关地址，默认自动检测 |
+| `--advertise-addr <ADVERTISE_ADDR>` | 守护进程地址，默认自动检测 |
+| `--daemon-hosts <DAEMON_HOSTS>` | 守护进程地址，默认自动检测 |
+| `--group <GROUP>` | 套接字用户组，默认 `nanocl` |
+| `--hostname <HOSTNAME>` | 守护进程主机名，默认自动检测 |
+| `-t, --template <TEMPLATE>` | 安装模板，默认自动检测 |
+| `-p, --force-pull` | 重新拉取组件镜像 |
+| `-f` | 安装后跟踪容器日志 |
+| `--json` | 向标准输出逐行写入 JSON 记录 |
+| `-h, --help` | 显示帮助 |
+
+[安装并验证守护进程](/zh-Hans/open-source/nanocl/installation/daemon) · [在 CI 中检查部署](/zh-Hans/open-source/nanocl/operations/automation) · [`nanocl`](/zh-Hans/open-source/nanocl/references/cli/nanocl) · [命令索引](/zh-Hans/open-source/nanocl/references/cli/commands)

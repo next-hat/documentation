@@ -1,0 +1,40 @@
+---
+title: "nanocl ps"
+description: "Lister les processus d’exécution."
+timestamp: 1798745556000
+---
+
+# nanocl ps
+
+Lister les processus d’exécution.
+
+## Syntaxe [#usage]
+
+```text
+nanocl ps [OPTIONS]
+```
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-q, --quiet` | Afficher uniquement les clés |
+| `--wide` | Afficher toutes les colonnes et les horodatages exacts |
+| `-l, --limit <LIMIT>` | Nombre maximal de résultats, 100 par défaut |
+| `-o, --offset <OFFSET>` | Nombre de résultats à ignorer |
+| `--filters <FILTERS>` | Refusé en 0.19. Utiliser les filtres propres à la commande |
+| `-n, --namespace <NAMESPACE>` | Filtrer par espace de noms |
+| `-k, --kind <KIND>` | Filtrer par type d’objet |
+| `-a, --all` | Inclure les processus arrêtés |
+| `-h, --help` | Afficher l’aide |
+
+## Exemple [#example]
+
+```sh
+nanocl ps --namespace global --kind cargo --wide
+nanocl ps --namespace global --kind cargo --quiet
+```
+
+La colonne `NAME` permet de cibler un conteneur. Ajoutez `--quiet` pour obtenir les identifiants complets des processus. Vérifiez `STATUS` avant de réutiliser un nom relevé lors d’un déploiement précédent.
+
+[Opérations sur les processus](/fr/open-source/nanocl/configuration/process-operations) · [`nanocl`](/fr/open-source/nanocl/references/cli/nanocl) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands)

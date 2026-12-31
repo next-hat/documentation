@@ -1,0 +1,17 @@
+---
+title: "Machine virtuelle"
+description: "Configurez le disque de démarrage, les limites QEMU, cloud-init et la console d’une VM Nanocl 0.19."
+timestamp: 1798728749000
+---
+
+# Machine virtuelle
+
+import ApiSchema from '@/components/api_schema'
+
+- [Démarrez une VM](/fr/open-source/nanocl/configuration/virtual-machine) avec une image dédiée accessible en écriture. L’invité utilise DHCP sur un pont Docker IPv4 local. Changer de disque ou d’adresse MAC exige une nouvelle VM.
+- Prévoyez `HostConfig.MaxCpu` et `HostConfig.MaxMemory` avant démarrage pour [agrandir la VM à chaud](/fr/open-source/nanocl/operations/vm-resize). Restaurer une révision ne restaure pas le contenu du disque.
+- `CloudInitUserData` remplace la configuration générée et reste dans l’historique. La limite est de 64 Kio en UTF-8. Vérifiez que cloud-init prend en charge les modules choisis dans l’invité.
+
+## VmSpecPartial [#schema]
+
+<ApiSchema locale="fr" example={false} pointer="#/components/schemas/VmSpecPartial" />

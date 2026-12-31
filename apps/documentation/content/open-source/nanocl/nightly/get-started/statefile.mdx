@@ -1,0 +1,41 @@
+---
+title: "Test a nightly deployment"
+description: "Preview, apply and inspect a disposable Nginx Cargo on the nightly daemon."
+timestamp: 1798742296000
+---
+
+# Test a nightly deployment
+
+On your isolated nightly host, check the selected context and ensure `global.docs-nightly` is free. Save `docs-nightly.yml`. Expect a single Cargo creation and no removals. Stop if the plan differs.
+
+```yaml filename="docs-nightly.yml"
+ApiVersion: v0.19
+Namespace: global
+Cargoes:
+- Name: docs-nightly
+  Containers:
+  - Name: web
+    Image: nginx:alpine
+```
+
+```sh
+nanocl context list --wide
+nanocl version
+nanocl state diff -s docs-nightly.yml --summary
+```
+
+## Inspect the replica [#deploy]
+
+```sh
+nanocl state apply -s docs-nightly.yml
+nanocl state status -s docs-nightly.yml --wide
+nanocl state diff -s docs-nightly.yml --summary
+```
+
+Check for a running replica and an unchanged plan. If the second diff shows changes, save the two summaries and daemon revision. Remove only the test workload when finished.
+
+```sh
+nanocl state remove -s docs-nightly.yml
+```
+
+[References](/open-source/nanocl/nightly/references)

@@ -1,0 +1,23 @@
+---
+title: "Rôles et identifiants"
+description: "Les droits de l’espace concernent les services activés. Un rôle appartient à une organisation. Changer d’espace change aussi le namespace du registre et l’inventaire des machines."
+timestamp: 1798741864000
+---
+
+# Rôles et identifiants
+
+Les droits de l’espace concernent les services activés. Un rôle appartient à une organisation. Changer d’espace change aussi le namespace du registre et l’inventaire des machines.
+
+| Rôle minimal | Action |
+| --- | --- |
+| Member | Consulter les machines et télécharger des images privées. |
+| Admin | Enregistrer des hôtes, modifier les routes Edge, publier des images, supprimer des tags, inviter des membres et des administrateurs. |
+| Owner | Attribuer le rôle Owner. Conservez au moins un propriétaire actif. |
+
+## Quel identifiant utiliser ? [#credentials]
+
+- [Invitation](/fr/platform/organizations#invite) — Le destinataire se connecte avec l’adresse invitée. Le lien expire au bout de sept jours par défaut.
+
+- [Monitoring](/fr/platform/monitoring-agent#enroll) — Le jeton d’enrôlement est valable 15 minutes, pour un seul usage. Un nouveau jeton invalide le précédent encore inutilisé.
+
+- [Registry](/fr/platform/registry#login) — Utilisez votre adresse vérifiée et l’identifiant émis dans cet espace. Le secret s’affiche une seule fois.

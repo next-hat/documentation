@@ -1,0 +1,42 @@
+---
+title: "nanocl job runs"
+description: "List retained runs or inspect one execution and its steps. Docker logs are not archived."
+timestamp: 1798731173000
+---
+
+# nanocl job runs
+
+List retained runs or inspect one execution and its steps. Docker logs are not archived.
+
+## Usage [#usage]
+
+```text
+nanocl job runs [OPTIONS] <KEY>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<KEY>` | Job name |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `--id <UUID>` | Inspect a single entry by ID |
+| `--limit <LIMIT>` | Page size from 1 to 100, default 50 |
+| `--offset <OFFSET>` | Entries to skip, newest first |
+| `--display <DISPLAY>` | `yaml`, `toml` or `json`. Lists use a table by default, details use your configured format |
+| `-h, --help` | Print help |
+
+Choose either `--id` for one record or `--limit` and `--offset` for a page of records. Use `--display toml` only with `--id`.
+
+## Example [#example]
+
+```sh
+nanocl job runs docs-check --limit 10
+nanocl job runs docs-check --id RUN_UUID --display json
+```
+
+[Run a Job and inspect its history](/open-source/nanocl/operations/jobs) · [`nanocl job`](/open-source/nanocl/references/cli/nanocl-job) · [Command index](/open-source/nanocl/references/cli/commands)

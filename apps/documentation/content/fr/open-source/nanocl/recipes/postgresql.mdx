@@ -1,0 +1,86 @@
+---
+title: "PostgreSQL avec stockage persistant"
+description: "Conservez les données PostgreSQL dans un volume nommé et relisez une ligne après avoir recréé le Cargo."
+timestamp: 1798745007000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# PostgreSQL avec stockage persistant
+
+Cette base ne publie aucun port sur l’hôte. Vous utiliserez `psql` dans le conteneur pour vérifier les données après un redéploiement.
+
+## Créer le secret de la base [#secret]
+
+Utilisez [un hôte Linux de test](/fr/open-source/nanocl/recipes#before) avec Bash et OpenSSL. Lancez `nanocl secret list` et `docker volume ls` sur cet hôte. Vérifiez que `docs.pg` et `docs-pgdata` sont libres. Si le volume contient déjà une base, l’image ignore l’initialisation.
+
+Générez un mot de passe dans une nouvelle session Bash et gardez-la ouverte jusqu’au nettoyage. Le Statefile lit `DOCS_PG_PASSWORD` dans l’environnement de la CLI. Arrêtez-vous si la génération échoue. Gardez le traçage désactivé et ne partagez jamais le Secret rendu.
+
+```bash
+set +x
+DOCS_PG_PASSWORD=$(openssl rand -hex 32) && export DOCS_PG_PASSWORD
+test -n "$DOCS_PG_PASSWORD"
+```
+
+## Monter le volume de données [#storage]
+
+Enregistrez `postgresql.yml`. L’[image PostgreSQL 17](https://github.com/docker-library/docs/blob/master/postgres/README.md#pgdata) stocke la base dans `/var/lib/postgresql/data`. Conservez cette version majeure pour l’exercice. PostgreSQL 18 utilise une autre arborescence.
+
+<StatefileBlock example="recipes/postgresql" locale="fr" />
+
+## Prévisualiser et appliquer [#deploy]
+
+```sh
+nanocl context list
+nanocl state diff -s postgresql.yml --summary
+```
+
+Le plan doit créer uniquement le Secret `docs.pg` et le Cargo `global.docs-postgres`. Si le contexte ou le résultat diffère, [vérifiez la cible](/fr/open-source/nanocl/configuration/contexts) avant de poursuivre.
+
+```sh
+nanocl state apply -s postgresql.yml
+nanocl state status -s postgresql.yml
+nanocl ps --namespace global --kind cargo --wide
+```
+
+## Vérifier la persistance d’une ligne [#persist]
+
+Attendez que `nanocl state status` indique une réplique saine. À l’invite de `read`, collez la valeur complète de `NAME` affichée par `nanocl ps` pour le conteneur `db` en cours d’exécution dans `global.docs-postgres`. Le client SQL utilise le socket local du conteneur.
+
+```sh
+read -r db
+nanocl exec "$db" -- psql -X -U postgres -d app -v ON_ERROR_STOP=1 \
+  -c 'CREATE TABLE probe (id integer PRIMARY KEY); INSERT INTO probe VALUES (42);'
+```
+
+Arrêtez puis supprimez uniquement le Cargo. Le [volume nommé](https://docs.docker.com/engine/storage/volumes/) reste sur l’hôte Docker. Conservez le Secret pour la suite.
+
+```sh
+nanocl cargo stop global.docs-postgres &&
+  nanocl cargo remove global.docs-postgres
+```
+
+Une fois ces deux commandes réussies, appliquez le même fichier avec le même mot de passe. Vérifiez le nouveau nom du processus avant d’interroger la table.
+
+```sh
+nanocl state apply -s postgresql.yml
+nanocl state status -s postgresql.yml
+nanocl ps --namespace global --kind cargo --wide
+read -r db
+nanocl exec "$db" -- psql -X -U postgres -d app -Atc 'SELECT id FROM probe;'
+```
+
+Le résultat attendu est `42`. Si la table manque, vérifiez l’hôte et le volume avant toute autre écriture. Si le démarrage bloque, consultez `nanocl logs "$db"` et vérifiez que le Secret existe. Modifier le Secret seul ne change pas le mot de passe d’une base déjà initialisée.
+
+## Nettoyer [#cleanup]
+
+Une fois le test terminé, si vous n’avez plus besoin de la base, supprimez le Cargo et son Secret dédié.
+
+```sh
+nanocl state remove -s postgresql.yml
+unset DOCS_PG_PASSWORD
+```
+
+**Suppression définitive.** Sur l’hôte de test uniquement, `docker volume rm docs-pgdata` efface la base elle-même. Un volume local ne remplace pas une sauvegarde.
+
+[Un Cargo ne démarre pas](/fr/open-source/nanocl/troubleshooting/cargo)

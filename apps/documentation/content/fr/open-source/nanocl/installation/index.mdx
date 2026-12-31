@@ -1,0 +1,46 @@
+---
+title: "Installer Nanocl 0.19"
+description: "Choisissez la CLI adaptée à votre système, préparez l’hôte Docker et vérifiez le démon local ou distant."
+timestamp: 1798745411000
+---
+
+# Installer Nanocl 0.19
+
+> **Cluster existant ?** [Préparez la migration depuis la 0.18](/fr/open-source/nanocl/migrate) avant l’installation. La 0.19 exige de recréer le cluster.
+
+> **Version stable** · [Nanocl 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · [0.18.1](/fr/open-source/nanocl/0.18/installation) · [Nightly](/fr/open-source/nanocl/nightly/installation)
+
+## 1. Installer la CLI [#installation-guides]
+
+Installez `nanocl` sur la machine où vous saisissez les commandes. Choisissez **une seule** méthode d’installation. Vérifiez la version et l’architecture des [fichiers publiés](https://github.com/next-hat/nanocl/releases).
+
+| Système | Architecture | Méthodes |
+| --- | --- | --- |
+| [Linux](/fr/open-source/nanocl/installation/linux) | amd64 | `.deb` · `.tar.gz` · Cargo |
+| [macOS](/fr/open-source/nanocl/installation/macos) | Apple Silicon (aarch64) | `.tar.gz` · Cargo |
+| [Windows](/fr/open-source/nanocl/installation/windows) | amd64 | PowerShell · WSL |
+
+## 2. Choisir le démon [#prerequisites]
+
+Pour Nanocl 0.19.0, l’hôte Linux doit prendre en charge [l’API Docker 1.53](/fr/open-source/nanocl/installation/daemon#docker-api) (Docker Engine 29.2 ou ultérieur).
+
+- **Nouvel hôte Linux.** Installez [Docker Engine](https://docs.docker.com/engine/install/) sur l’hôte qui exécutera vos applications. Vérifiez que `docker version` affiche les informations du client et du serveur. [Installez le démon et les contrôleurs](/fr/open-source/nanocl/installation/daemon) sur cet hôte.
+- **Démon 0.19 existant.** Demandez son adresse et la configuration cliente à l’opérateur. [Sélectionnez le contexte](/fr/open-source/nanocl/configuration/contexts) sur votre poste. La CLI suffit sur cette machine.
+
+Avec Docker Desktop, vérifiez le contexte Docker actif et les [options d’installation](/fr/open-source/nanocl/references/cli/nanocl-install). Les instructions sur le socket et le groupe Unix concernent Docker Engine sous Linux.
+
+## 3. Vérifier les deux versions [#verify]
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+Vérifiez que les deux champs `Channel` indiquent `stable` et que les deux versions sont `0.19.0`. Les identifiants de commit de la CLI et du démon sont distincts.
+
+Vérifiez l’adresse et assurez-vous que la CLI et le démon indiquent tous deux 0.19. [Lancez Nginx sur un hôte de test](/fr/open-source/nanocl/get-started/run-a-cargo).
+
+## Canaux de publication [#release-channels]
+
+Utilisez une version **stable** pour les déploiements courants. Testez les versions **nightly** sur un hôte isolé. Elles peuvent introduire des changements incompatibles.

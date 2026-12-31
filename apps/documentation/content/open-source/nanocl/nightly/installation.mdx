@@ -1,0 +1,65 @@
+---
+title: "Install Nanocl Nightly"
+description: "Try the published 0.19.0 nightly CLI or build the same revision. Check the channel and revision of the test daemon."
+timestamp: 1798745411000
+---
+
+# Install Nanocl Nightly
+
+Try the published 0.19.0 nightly CLI or build the same revision. Check the channel and revision of the test daemon.
+
+[0.19.0 Nightly](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0-nightly) · [ca26df87](https://github.com/next-hat/nanocl/tree/ca26df87a22e6c9ffa2b060f73c7b872d83655b0)
+
+## Choose a CLI archive [#binary]
+
+Use a new directory on an isolated host. Download the archive for your platform and compare its SHA-256 digest before extracting it. Stop if it differs. These checksums identify the snapshot above. The stable files use the same names.
+
+[Linux · amd64](https://github.com/next-hat/nanocl/releases/download/nanocl-0.19.0-nightly/nanocl_0.19.0_linux_amd64.tar.gz) · [macOS · Apple Silicon](https://github.com/next-hat/nanocl/releases/download/nanocl-0.19.0-nightly/nanocl_0.19.0_mac_aarch64.tar.gz) · [Windows · amd64](https://github.com/next-hat/nanocl/releases/download/nanocl-0.19.0-nightly/nanocl_0.19.0_windows_amd64.tar.gz)
+
+```text
+b671efcfe7af467de80fe1cc72d6a852a488ed740b2cfbd65f30a39f05eb6ce3  nanocl_0.19.0_linux_amd64.tar.gz
+9f7ef4764dfc5db3906b18b4897dcd28171e6bb2f522bfedaac0a4fd4fc506e2  nanocl_0.19.0_mac_aarch64.tar.gz
+3bf6d9e63eb4b2f290a34848e6ac334eee22669fe35a5ac323e3164b0ebc152c  nanocl_0.19.0_windows_amd64.tar.gz
+```
+
+Linux · amd64
+
+```sh
+echo "b671efcfe7af467de80fe1cc72d6a852a488ed740b2cfbd65f30a39f05eb6ce3  nanocl_0.19.0_linux_amd64.tar.gz" | sha256sum -c - &&
+tar -xzf nanocl_0.19.0_linux_amd64.tar.gz &&
+export PATH="$PWD/bin:$PATH" &&
+nanocl --version
+```
+
+## Build from source on Linux · optional [#build]
+
+To build locally instead of using an archive, prepare Git, rustup, a C compiler, pkg-config, OpenSSL development headers and a user systemd session. Use the same terminal for the remaining steps.
+
+```sh
+git clone --branch nanocl-0.19.0-nightly --depth 1 https://github.com/next-hat/nanocl.git nanocl-nightly
+cd nanocl-nightly
+test "$(git rev-parse HEAD)" = ca26df87a22e6c9ffa2b060f73c7b872d83655b0 &&
+systemd-run --user --scope -p CPUQuota=300% -- env NANOCL_CHANNEL=nightly CARGO_BUILD_JOBS=2 cargo build --locked --bin nanocl &&
+export PATH="$PWD/target/debug:$PATH" &&
+nanocl --version
+```
+
+## Check the daemon [#daemon]
+
+On a fresh Linux test host, check the [Docker API](/open-source/nanocl/installation/daemon#docker-api) and [socket group](/open-source/nanocl/installation/daemon#group). From the directory of the nightly CLI, download the corresponding installer. Check its digest and review the images and mounts before proceeding.
+
+```sh
+curl -fL https://raw.githubusercontent.com/next-hat/nanocl/ca26df87a22e6c9ffa2b060f73c7b872d83655b0/installer.yml -o installer.yml &&
+echo "c990076970407275e926575ae637e6d2e33cb544df459b883ce2284fe956c841  installer.yml" | sha256sum -c - &&
+cat installer.yml
+```
+
+The command starts the components immediately. Image tags can move. Check both `Channel` fields for `nightly` and record each `Commit ID` separately.
+
+```sh
+nanocl install --template ./installer.yml
+nanocl context list --wide
+nanocl version
+```
+
+[HTTP API](/open-source/nanocl/nightly/references/api) · [First deployment](/open-source/nanocl/nightly/get-started/statefile)

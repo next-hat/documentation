@@ -1,0 +1,23 @@
+---
+title: "Сеть и обнаружение сервисов"
+description: "Различайте порт хоста, локальный интерфейс реплики и запись DNS."
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# Сеть и обнаружение сервисов
+
+В примере с двумя контейнерами запрос на порт 18082 хоста попадает в Nginx на порту 80. Nginx передаёт `/api` в Node.js через `127.0.0.1:3000` внутри реплики.
+
+<ConceptFlow kind="networking" locale="ru" caption="Путь запроса к /api" />
+
+## Где находится localhost? [#scope]
+
+Контейнеры одной реплики делят сетевое пространство. Вторая реплика имеет свой локальный интерфейс. Задайте `NetworkMode` и `PortBindings` на уровне Cargo. Именованный мост принадлежит хосту Docker. Общее пространство имён Nanocl само по себе не связывает хосты.
+
+## Разрешение имён [#dns]
+
+[Правило DNS](/ru/open-source/nanocl/references/objects/resource#dns-rule) отдаёт адрес клиентам `ncdns`. Правило прокси выбирает сервис по ключу и порту. Сначала [проверьте маршрут с curl](/ru/open-source/nanocl/get-started/local-http#verify), затем сравните адрес, полученный клиентом.
+
+[Nginx + Node.js](/ru/open-source/nanocl/recipes/frontend-backend) · [Хранение данных](/ru/open-source/nanocl/concepts/storage)

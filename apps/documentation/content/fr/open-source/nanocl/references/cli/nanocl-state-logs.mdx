@@ -1,0 +1,41 @@
+---
+title: "nanocl state logs"
+description: "Lire les journaux d’un déploiement par Statefile."
+timestamp: 1798729204000
+---
+
+# nanocl state logs
+
+Lire les journaux d’un déploiement par Statefile.
+
+## Syntaxe [#usage]
+
+```text
+nanocl state logs [OPTIONS] [-- <ARGS>...]
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `[ARGS]...` | Arguments du Statefile après `--` |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-s, --source <SOURCE>` | Chemin ou URL du Statefile |
+| `--since <SINCE>` | Début, en horodatage Unix |
+| `-u <UNTIL>` | Fin, en horodatage Unix |
+| `-t <TAIL>` | Nombre de lignes récentes ou `all` |
+| `--timestamps` | Inclure les horodatages |
+| `-f` | Suivre les nouvelles lignes |
+| `-h, --help` | Afficher l’aide |
+
+## Exemple [#example]
+
+```sh
+nanocl state logs -s Statefile.yml -t 50 --timestamps
+```
+
+[Contrôler un déploiement par Statefile](/fr/open-source/nanocl/operations/statefiles) · [`nanocl state`](/fr/open-source/nanocl/references/cli/nanocl-state) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands)

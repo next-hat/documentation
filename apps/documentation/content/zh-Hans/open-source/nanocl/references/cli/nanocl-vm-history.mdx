@@ -1,0 +1,41 @@
+---
+title: "nanocl vm history"
+description: "列出虚拟机版本或查看单个配置。"
+timestamp: 1798731173000
+---
+
+# nanocl vm history
+
+列出虚拟机版本或查看单个配置。
+
+## 用法 [#usage]
+
+```text
+nanocl vm history [OPTIONS] <KEY>
+```
+
+## 参数 [#arguments]
+
+| 参数 | 说明 |
+| --- | --- |
+| `<KEY>` | 虚拟机完整键 |
+
+## 选项 [#options]
+
+| 选项 | 说明 |
+| --- | --- |
+| `--id <UUID>` | 按 ID 查看单条记录 |
+| `--limit <LIMIT>` | 每页 1–100 条，默认 50 |
+| `--offset <OFFSET>` | 按从新到旧顺序跳过的条数 |
+| `--display <DISPLAY>` | `yaml`、`toml` 或 `json`。列表默认显示表格，详情使用配置格式 |
+| `-h, --help` | 显示帮助 |
+
+使用 `--id` 查询单条记录，或使用 `--limit` 和 `--offset` 分页查询。`--display toml` 需要同时指定 `--id`。
+
+## 示例 [#example]
+
+```sh
+nanocl vm history global.desktop --limit 5
+```
+
+[启动 Linux 虚拟机](/zh-Hans/open-source/nanocl/configuration/virtual-machine) · [`nanocl vm`](/zh-Hans/open-source/nanocl/references/cli/nanocl-vm) · [命令索引](/zh-Hans/open-source/nanocl/references/cli/commands)

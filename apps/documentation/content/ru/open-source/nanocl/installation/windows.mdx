@@ -1,0 +1,77 @@
+---
+title: Установка в Windows — Nanocl
+description: "Установите экспериментальную CLI Windows из архива amd64 и проверьте её в PowerShell."
+keywords:
+- nanocl
+- установка
+- windows
+- tar
+image: /img/logo.webp
+timestamp: 1798745411000
+---
+
+import { Callout } from "nextra/components";
+
+import vars from '@/lib/vars';
+import Terminal from '@/components/terminal';
+
+# Установка в Windows
+
+> **Стабильный выпуск** · [Nanocl 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · [0.18.1](/ru/open-source/nanocl/0.18/installation) · [Nightly](/ru/open-source/nanocl/nightly/installation)
+
+В PowerShell скачайте и распакуйте архив, затем добавьте каталог в PATH.
+
+<Callout type="warning">
+
+Поддержка Windows экспериментальна. Используйте на свой риск.<br/>
+Для большей стабильности рекомендуем Windows Subsystem for Linux (WSL).
+
+</Callout>
+
+## Ручная установка [#manual-install]
+
+### Получение архива CLI [#get-the-cli-tarball]
+
+Архив nanocl доступен на <a href={vars.nanoclReleaseUrl}>странице выпусков GitHub</a>.<br/>
+Также его можно скачать и распаковать командами:
+
+<Terminal language="powershell">{`$dst = "$env:USERPROFILE\\nanocl"
+New-Item -ItemType Directory -Force -Path $dst | Out-Null
+Invoke-WebRequest -Uri "${vars.nanoclWindowsTarballUrl}" -OutFile "$dst\\nanocl.tar.gz" -ErrorAction Stop
+if ((Get-FileHash "$dst\\nanocl.tar.gz" -Algorithm SHA256).Hash -ne "${vars.nanoclChecksums.windows}") { throw "SHA-256 mismatch" }`}</Terminal>
+
+Извлеките `bin\nanocl.exe` и добавьте его каталог в начало `PATH` текущего сеанса PowerShell. Проверьте версию перед продолжением.
+
+```powershell
+tar -xzf "$dst\nanocl.tar.gz" -C $dst
+if ($LASTEXITCODE -ne 0) { throw "tar failed" }
+$bin = Join-Path $dst "bin"
+$env:Path = "$bin;$env:Path"
+nanocl --version
+```
+
+
+## Сборка из исходного кода [#compile-from-source]
+
+Если у вас другая архитектура или вы предпочитаете сборку из исходного кода.
+
+Предварительные требования:
+
+- Установите инструменты Rust: https://www.rust-lang.org/tools/install
+- Visual Studio Build Tools (инструменты C++) или работающий набор MSVC
+- Установите компилятор C и файлы разработки OpenSSL.
+
+<Terminal language="powershell">
+{`& {
+  $previousChannel = $env:NANOCL_CHANNEL
+  try {
+    $env:NANOCL_CHANNEL = "stable"
+    cargo install nanocl --locked --jobs 2 --git ${vars.nanoclGithubRepository} --rev ${vars.nanoclSourceRevision}
+    if ($LASTEXITCODE -ne 0) { throw "cargo install failed" }
+  } finally {
+    $env:NANOCL_CHANNEL = $previousChannel
+  }
+}`}
+</Terminal>
+
+Для управления хостом Linux [настройте контекст](/ru/open-source/nanocl/configuration/contexts) и проверьте соединение командой `nanocl version`.

@@ -1,0 +1,67 @@
+---
+title: "Modifier les limites sans recréer les conteneurs"
+description: "Adaptez CPU, mémoire et swap d’un Cargo ou d’un Job et vérifiez la révision et les conteneurs en cours."
+timestamp: 1798745556000
+---
+
+# Modifier les limites sans recréer les conteneurs
+
+## Mesurer la consommation actuelle [#usage]
+
+Reprenez [l’exemple Nginx](/fr/open-source/nanocl/get-started/statefile). Relevez les identifiants des processus et la mémoire utilisée. **Réduire la limite de mémoire peut entraîner l’arrêt de processus.** Pour une modification à chaud, toutes les répliques du Cargo ou les processus du Job actif doivent s’exécuter sur l’hôte du démon.
+
+```sh
+nanocl ps --wide
+nanocl ps --namespace global --kind cargo --quiet
+nanocl state stats -s Statefile.yml --wide --no-stream
+```
+
+## Choisir une méthode [#methods]
+
+Pour un déploiement déclaratif, ajoutez `HostConfig` à l’entrée nommée dans `Containers`. Conservez le reste du fichier. Cet extrait fixe un demi-cœur, 256 Mio de RAM et 512 Mio pour le total RAM et swap.
+
+```yaml
+Containers:
+- Name: docs-web
+  Image: nginx:alpine
+  HostConfig:
+    NanoCpus: 500000000
+    Memory: 268435456
+    MemorySwap: 536870912
+```
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state apply -s Statefile.yml
+```
+
+Pour une modification directe, choisissez la commande adaptée ci-dessous et alignez ensuite votre fichier. Les étapes du [Job d’exemple](/fr/open-source/nanocl/operations/jobs) commencent à zéro. Une étape terminée le reste.
+
+```sh
+nanocl cargo resize global.docs-web --container docs-web --cpu 0.5 --memory 256 --memory-swap 512
+nanocl job resize docs-check --step 0 --cpu-shares 512 --pids-limit 64
+```
+
+| Statefile | CLI | Unité ou plage |
+| --- | --- | --- |
+| `NanoCpus` | `--cpu` | 1 CPU = 1 000 000 000 (min. 0,01 CPU) |
+| `Memory` | `--memory` | octets → Mio |
+| `MemorySwap` | `--memory-swap` | octets → Mio (RAM + swap) |
+| `CpuShares` | `--cpu-shares` | 2–262144 |
+| `CpusetCpus` | `--cpuset-cpus` | `0,2-3` |
+| `PidsLimit` | `--pids-limit` | Entier positif ou `-1` pour lever la limite |
+
+Prévoyez au moins 6 Mio de `Memory`. `MemorySwap` inclut la RAM. Deux valeurs identiques désactivent le swap. Relevez les deux si la RAM doit dépasser le total actuel. Pour passer au swap illimité (`-1`), arrêtez le Cargo ou intervenez avant le début de l’étape du Job.
+
+## Vérifier avant de réessayer [#verify]
+
+```sh
+nanocl cargo inspect global.docs-web
+nanocl ps --wide
+nanocl ps --namespace global --kind cargo --quiet
+nanocl state stats -s Statefile.yml --wide --no-stream
+```
+
+Seules ces six limites sont éligibles. Les conteneurs applicatifs actifs gardent leurs identifiants. Omettre une limite explicite pour la retirer exige `--reload`, qui peut remplacer des charges et relancer des Jobs. Prévisualisez cette opération.
+
+Après une expiration du délai, Docker peut avoir appliqué une partie des limites. Attendez la fin de l’opération, comparez la révision enregistrée avec `docker inspect CONTAINER_ID` sur l’hôte concerné et, pour un Job, contrôlez `nanocl job runs docs-check`. Corrigez explicitement les limites concernées.

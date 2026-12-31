@@ -1,0 +1,40 @@
+---
+title: "TLS シークレットで HTTPS を提供する"
+description: "既存の PEM ファイルから TLS シークレットを作成し、プロキシホストで HTTPS を確認します。"
+timestamp: 1798728899000
+---
+
+# TLS シークレットで HTTPS を提供する
+
+import StatefileBlock from '@/components/statefile_block'
+
+## テスト環境でシークレットを作成する [#secret]
+
+`app.example.com` は管理する名前に置き換えます。CLI 側に信頼済みの PEM 証明書チェーンと対応する秘密鍵を用意します。`cert.docs`、`docs-tls` とルート名に重複がないことを確認します。
+
+```sh
+nanocl secret create cert.docs tls \
+  --certificate-path ./fullchain.pem \
+  --certificate-key-path ./privkey.pem
+```
+
+CLI はローカルでファイルを読み、内容を選択中のデーモンに渡します。秘密鍵をデプロイファイルや共有ログに残さないでください。
+
+## ncproxy からシークレットを参照する [#proxy]
+
+ホスト名を置き換えて `https.yml` に保存します。`Network: Local` で待ち受けをローカルに限定し、`Ssl` でシークレットを名前で指定します。Nginx はポート 80 で HTTP を受け取ります。
+
+<StatefileBlock example="advanced/secret-tls-cargo" />
+
+```sh
+nanocl state diff -s https.yml --summary
+nanocl state apply -s https.yml
+curl -fsS --resolve app.example.com:443:127.0.0.1 https://app.example.com/
+```
+
+プロキシホストで `curl` を実行し、Nginx のページを確認します。検証に失敗したら名前、証明書チェーン、信頼ストアを確認します。ルートと Cargo を先に削除し、その後テスト用シークレットを削除します。
+
+```sh
+nanocl state remove -s https.yml
+nanocl secret remove cert.docs
+```

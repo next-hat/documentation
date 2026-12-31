@@ -1,0 +1,34 @@
+---
+title: "アラートとインシデント"
+description: "マシンにルールを設定し、インシデントの状態とメールの送信先を確認します。"
+keywords: [Monitoring, CPU, アラート, インシデント, しきい値, 復旧, メール通知]
+timestamp: 1798730617000
+---
+
+# CPU アラートを調査する
+
+CPU 使用率を送信する[監視対象ホスト](/ja/platform/monitoring)を選びます。しきい値を決める前に **Monitoring** で最新の測定時刻を確認します。
+
+## 継続時間と復旧しきい値を設定する [#rule]
+
+1. **Alert rules → Create rule** で名前を `Database CPU saturation` とし、**High CPU utilization** を選択します。
+2. 対象を **Paris host** だけに絞ります。この例では使用率が 90% を超える状態が 5 分続くと検知し、80% 以下で復旧と判定します。89% に下がっただけでは終了しません。
+3. 重大度を選び、ルールを有効にして保存します。一覧で対象と **State** 列を確認します。
+
+![Paris host の CPU ルールは有効で、メールの宛先は未設定。](/img/platform/rules.png)
+
+## 進行中のインシデントを確認する [#incidents]
+
+**Incidents → Active** でマシンとルールを選び、**Apply filters** を押します。**Condition firing** は条件が続いている状態、**Unknown** は現在の判定ができない状態です。復旧と判断する前に、最終ハートビートと測定値を確認します。終了済みの履歴は **Closed history** にあります。
+
+![判定不能の CPU インシデントと、条件が継続しているディスクのアラート。](/img/platform/incidents.png)
+
+## メール配信を確認する [#email]
+
+**Email notifications** で **Enable email delivery**、次に **Send test email** を選択します。テストメールは自分の確認済みアドレスに届きます。配信の有効化は今後のインシデントに適用されます。
+
+![ワークスペースの配信がオフで、テストボタンが無効な状態。](/img/platform/notifications.png)
+
+**Alert rules** でルールを編集し、宛先と復旧通知の有無を設定します。テストが届いても **No recipients** のルールには宛先の設定が必要です。
+
+[エージェントとアラートの状態](/ja/platform/references/monitoring)

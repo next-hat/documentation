@@ -1,0 +1,53 @@
+---
+title: "HTTP proxy errors (502)"
+description: "Identify whether the controller rejected the rule during deployment or a gateway failed to reach the application during a request."
+timestamp: 1798747653000
+---
+
+# HTTP proxy errors (502)
+
+## Applying the rule fails [#controller]
+
+If `nanocl state apply` reports `502 Bad Gateway` and `ncproxy.io/rule: Connector has been disconnected`, check the connection between the daemon and the proxy controller. After a host restart the CLI may already reach the daemon while the controller is still restarting. On the Docker host with the standard installer, run the following checks.
+
+```sh
+docker inspect --type container --format '{{.State.Status}} {{.RestartCount}}' system.ncproxy.c
+docker logs --timestamps --tail 50 system.ncproxy.c
+```
+
+Check for `running` and a restart count that stays constant. If the count keeps increasing, use the first error in the logs to diagnose the controller. An earlier step may already have created a Cargo. Before retrying, run `nanocl resource list` and repeat `nanocl state diff` with the same file.
+
+### An interrupted Nginx operation [#nginx-recovery]
+
+```text
+nginx fence: Incomplete nginx operation requires operator intervention
+```
+
+This log entry means `ncproxy` cannot confirm that a previous operation finished. It blocks startup to protect the configuration. Stop retrying the deployment and leave the lock files and pending markers in place.
+
+Follow the [ncproxy recovery procedure](https://github.com/next-hat/nanocl/blob/9c4ecedb05317ff3801fbcb51554658a9d120d86/bin/ncproxy/readme.md#startup-fencing-and-upgrading) during a maintenance window. Before acknowledging a shutdown, verify that `ncproxy` and every Nginx process or launcher sharing the state directory or PID file are stopped and cannot restart automatically. Check the controller status again before applying the rule.
+
+## A request to the site fails [#request]
+
+An HTTP 502 means a gateway responded. Identify that gateway before editing DNS. For the [local example](/open-source/nanocl/get-started/local-http), run the request on the proxy host. `--resolve` keeps the hostname and connects to loopback for this request only.
+
+```sh
+curl --noproxy '*' -i --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+```
+
+| Observation | Next check |
+| --- | --- |
+| `200` | If only normal requests fail, compare the DNS result and the client’s proxy settings. |
+| `Connection refused` | Check `ncproxy`, the listen port and `Network: Local` on this host. |
+| `404` | Compare `Domain`, request path and application routes. |
+| `502` | Check the saved target, the replica and its listening port below. |
+
+## Follow the target [#backend]
+
+```sh
+nanocl resource inspect docs-web.test
+nanocl cargo inspect global.docs-web
+nanocl ps --kind cargo --namespace global --wide
+```
+
+The rule targets `global.docs-web.c` on internal port `80`. Verify an application is listening there and repeat the same request. For two containers in a replica, [probe Node.js from Nginx](/open-source/nanocl/recipes/frontend-backend#debug). For a public Edge route, check the [Platform origin](/platform/troubleshooting#edge) separately.

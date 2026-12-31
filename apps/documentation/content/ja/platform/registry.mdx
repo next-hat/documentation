@@ -2,6 +2,7 @@
 title: コンテナレジストリ
 description: Docker で cr.next-hat.com にログインし、タグ付きイメージをプッシュして、取得先でマニフェストのダイジェストを確認します。
 keywords: [Registry, Docker, コンテナイメージ, cr.next-hat.com]
+timestamp: 1798738541000
 ---
 
 # プライベートイメージをプッシュして取得する
@@ -10,7 +11,16 @@ keywords: [Registry, Docker, コンテナイメージ, cr.next-hat.com]
 
 ## コンテナレジストリにログインする [#login]
 
-コンソールで Registry の認証情報を作成します。`docker login cr.next-hat.com` を実行し、プロンプトに従って確認済みのメールアドレスと発行されたシークレットを入力します。
+1. **Registry → Credentials** で任意の名前（例 `build-server`）を入力し、**Create credential** を選びます。
+2. シークレットは一度だけ表示されるので保存します。認証情報は選択したワークスペースの自分のアカウントに紐づきます。
+
+![組織のレジストリで build-server という認証情報を作成する画面。](/img/platform/credentials.png)
+
+次のコマンドを実行し、プロンプトで確認済みメールアドレスと発行されたシークレットを入力します。
+
+```sh
+docker login cr.next-hat.com
+```
 
 ## ビルドマシンからプッシュする [#publish]
 
@@ -24,4 +34,19 @@ docker push "$image"
 
 ## バージョンを確認する [#verify]
 
+**Registry → Repositories** でリポジトリを開き、タグを展開します。上部の **Manifest digest** をコピーしてください。画像のダイジェストは例です。
+
+![タグの詳細にマニフェストのダイジェスト、プラットフォーム、圧縮サイズ、作成日時が表示されています。](/img/platform/manifest.png)
+
 取得先のホストでログインし、同じ名前空間を指定して `docker pull cr.next-hat.com/team/api:v1` を実行します。ダイジェストをコンソールのマニフェストと照合してください。タグの参照先は変わることがあります。同じマニフェストを再取得するには、リポジトリ名の後に `@` と完全なダイジェストを指定します。
+
+`team/api` とダイジェスト全体は **Repositories** にある値に置き換えます。
+
+```sh
+read -r digest
+docker pull "cr.next-hat.com/team/api@$digest"
+```
+
+[プライベートイメージのデプロイ](/ja/guides/private-deployment) · [トラブルシューティング](/ja/platform/troubleshooting)
+
+[Edge、VPN、Registry](/ja/platform/references/network#registry)

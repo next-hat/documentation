@@ -1,0 +1,38 @@
+---
+title: "nanocl state stats"
+description: "Показать потребление ресурсов приложениями из Statefile."
+timestamp: 1798729204000
+---
+
+# nanocl state stats
+
+Показать потребление ресурсов приложениями из Statefile.
+
+## Синтаксис [#usage]
+
+```text
+nanocl state stats [OPTIONS] [-- <ARGS>...]
+```
+
+## Аргументы [#arguments]
+
+| Аргумент | Описание |
+| --- | --- |
+| `[ARGS]...` | Аргументы Statefile после `--` |
+
+## Параметры [#options]
+
+| Параметр | Описание |
+| --- | --- |
+| `-s, --source <SOURCE>` | Путь или URL Statefile |
+| `--no-stream` | Получить один замер |
+| `--wide` | Добавить лимиты памяти, сетевой и блочный ввод-вывод и число PID |
+| `-h, --help` | Показать справку |
+
+## Пример [#example]
+
+```sh
+nanocl state stats -s Statefile.yml --wide --no-stream
+```
+
+[Проверка развёртывания Statefile](/ru/open-source/nanocl/operations/statefiles) · [`nanocl state`](/ru/open-source/nanocl/references/cli/nanocl-state) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands)

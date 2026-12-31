@@ -1,0 +1,38 @@
+---
+title: 在 macOS 上安装 - Nanocl
+description: "在搭载 Apple 芯片的 Mac 上校验并运行 Nanocl 0.19.0 CLI。"
+keywords:
+- nanocl
+- 安装
+- macos
+- tar
+image: /img/logo.webp
+timestamp: 1798745411000
+---
+
+import QuickInstall from '@/components/nanocl_quick_install';
+import UnixTarInstall from '@/components/nanocl_unix_tar_install';
+import SourceInstall from '@/components/nanocl_source_install';
+import Verify from '@/components/nanocl_verify_install';
+
+# 在 macOS 上安装 Nanocl
+
+> **稳定版** · [Nanocl 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · [0.18.1](/zh-Hans/open-source/nanocl/0.18/installation) · [Nightly](/zh-Hans/open-source/nanocl/nightly/installation)
+
+<QuickInstall platform="macos" locale="zh-Hans" />
+
+## 手动安装 [#manual-install]
+
+### 安装解压后的文件（可选） [#get-the-cli-tarball]
+
+<UnixTarInstall locale="zh-Hans" />
+
+## 从源码编译 [#compile-from-source]
+
+<SourceInstall locale="zh-Hans" />
+
+## 验证安装 [#verify-installation]
+
+<Verify locale="zh-Hans" />
+
+如需管理 Linux 主机，请[配置上下文](/zh-Hans/open-source/nanocl/configuration/contexts)，用 `nanocl version` 检查连接。

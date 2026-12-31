@@ -1,0 +1,37 @@
+---
+title: "nanocl job wait"
+description: "Attendre une exécution du Job et renvoyer son résultat."
+timestamp: 1798729204000
+---
+
+# nanocl job wait
+
+Attendre une exécution du Job et renvoyer son résultat.
+
+## Syntaxe [#usage]
+
+```text
+nanocl job wait [OPTIONS] <NAME>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<NAME>` | Nom du Job à attendre |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-c <CONDITION>` | Utiliser `not-running` ou omettre l’option. Les Jobs refusent `next-exit` et `removed` |
+| `-h, --help` | Afficher l’aide |
+
+## Exemple [#example]
+
+```sh
+nanocl job wait docs-check
+nanocl job runs docs-check
+```
+
+[Exécuter un Job et lire son historique](/fr/open-source/nanocl/operations/jobs) · [`nanocl job`](/fr/open-source/nanocl/references/cli/nanocl-job) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands)

@@ -2,6 +2,7 @@
 title: Container registry
 description: Sign in to cr.next-hat.com with Docker, push a tagged image and check the manifest digest on the target server.
 keywords: [Registry, Docker, container images, cr.next-hat.com]
+timestamp: 1798738541000
 ---
 
 # Publish and pull a private image
@@ -10,7 +11,16 @@ Select the [workspace](/platform#workspace) that owns the [container registry](h
 
 ## Sign in to the container registry [#login]
 
-Create a Registry credential in the Console. Run `docker login cr.next-hat.com` and enter your verified email and the issued secret when prompted.
+1. Open **Registry → Credentials**. Enter an optional name such as `build-server`, then choose **Create credential**.
+2. Save the secret when it appears. It is shown once. The credential belongs to your account in the selected workspace.
+
+![Creating a credential named build-server in the organization registry.](/img/platform/credentials.png)
+
+Run the following command and enter your verified email address and the issued secret at the prompts.
+
+```sh
+docker login cr.next-hat.com
+```
 
 ## Publish from the build machine [#publish]
 
@@ -24,4 +34,19 @@ docker push "$image"
 
 ## Verify the release [#verify]
 
+In **Registry → Repositories**, open the repository and expand the tag. Copy **Manifest digest** at the top. The digest below is an example.
+
+![Expanded tag with the manifest digest, platform, compressed size and creation time.](/img/platform/manifest.png)
+
 On the target host, sign in and run `docker pull cr.next-hat.com/team/api:v1` with the same namespace. Compare the digest with the manifest in the Console. Tags can move. To retrieve the exact manifest again, use the repository name followed by `@` and the complete digest.
+
+Replace `team/api` and the entire digest with the values from **Repositories**.
+
+```sh
+read -r digest
+docker pull "cr.next-hat.com/team/api@$digest"
+```
+
+[Deploy a private image](/guides/private-deployment) · [Troubleshooting](/platform/troubleshooting)
+
+[Edge, VPN and Registry](/platform/references/network#registry)

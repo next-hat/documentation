@@ -1,0 +1,37 @@
+---
+title: "nanocl job wait"
+description: "Wait for one Job run and return its result."
+timestamp: 1798729204000
+---
+
+# nanocl job wait
+
+Wait for one Job run and return its result.
+
+## Usage [#usage]
+
+```text
+nanocl job wait [OPTIONS] <NAME>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<NAME>` | Job name to wait for |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-c <CONDITION>` | Use `not-running` or omit this option. Jobs reject `next-exit` and `removed` |
+| `-h, --help` | Print help |
+
+## Example [#example]
+
+```sh
+nanocl job wait docs-check
+nanocl job runs docs-check
+```
+
+[Run a Job and inspect its history](/open-source/nanocl/operations/jobs) · [`nanocl job`](/open-source/nanocl/references/cli/nanocl-job) · [Command index](/open-source/nanocl/references/cli/commands)

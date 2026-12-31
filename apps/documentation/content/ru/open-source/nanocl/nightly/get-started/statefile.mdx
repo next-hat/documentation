@@ -1,0 +1,41 @@
+---
+title: "Проверка развёртывания nightly"
+description: "Проверьте план, примените и осмотрите временный Cargo с Nginx в nightly."
+timestamp: 1798742296000
+---
+
+# Проверка развёртывания nightly
+
+На отдельном хосте nightly проверьте контекст и убедитесь, что имя `global.docs-nightly` свободно. Сохраните `docs-nightly.yml`. Продолжайте только если план создаёт один Cargo и ничего не удаляет.
+
+```yaml filename="docs-nightly.yml"
+ApiVersion: v0.19
+Namespace: global
+Cargoes:
+- Name: docs-nightly
+  Containers:
+  - Name: web
+    Image: nginx:alpine
+```
+
+```sh
+nanocl context list --wide
+nanocl version
+nanocl state diff -s docs-nightly.yml --summary
+```
+
+## Проверка реплики [#deploy]
+
+```sh
+nanocl state apply -s docs-nightly.yml
+nanocl state status -s docs-nightly.yml --wide
+nanocl state diff -s docs-nightly.yml --summary
+```
+
+Проверьте, что реплика работает и изменений нет. Если второе сравнение выявило изменения, сохраните обе сводки и ревизию демона. Затем удалите только тестовую нагрузку.
+
+```sh
+nanocl state remove -s docs-nightly.yml
+```
+
+[Справочники](/ru/open-source/nanocl/nightly/references)

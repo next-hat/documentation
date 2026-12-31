@@ -1,0 +1,32 @@
+---
+title: "Передача аргументов в Statefile"
+description: "Повторно используйте Statefile для разных имён Cargo и образов, проверяя результат до применения."
+timestamp: 1798728899000
+---
+
+# Передача аргументов в Statefile
+
+import StatefileBlock from '@/components/statefile_block'
+
+Сохраните шаблон в `web.yml`. У обоих аргументов `String` нет значений по умолчанию. Передайте их после `--`. Параметры перед разделителем относятся к Nanocl.
+
+<StatefileBlock example="advanced/args" />
+
+## Проверьте результат [#preview]
+
+```sh
+nanocl state render -s web.yml -- --name docs-preview --image nginx:alpine
+nanocl state diff -s web.yml --summary -- --name docs-preview --image nginx:alpine
+```
+
+Рендеринг обращается к выбранному демону. Проверьте имя `docs-preview` и образ `nginx:alpine`. План должен создать `global.docs-preview`. Если имя занято, замените его во всех командах.
+
+## Повторите те же аргументы [#apply]
+
+```sh
+nanocl state apply -s web.yml -- --name docs-preview --image nginx:alpine
+nanocl state status -s web.yml -- --name docs-preview --image nginx:alpine
+nanocl state remove -s web.yml -- --name docs-preview --image nginx:alpine
+```
+
+Последняя команда после подтверждения удаляет пример. Изменение `--name` выбирает другой объект. [Объедините файлы](/ru/open-source/nanocl/configuration/substate) для связанных параметров.

@@ -1,0 +1,26 @@
+---
+title: "Job が途中で停止する"
+description: "実行 ID で失敗したステップを特定し、再試行の前に実行済みの処理を確認します。"
+timestamp: 1798742551000
+---
+
+# Job が途中で停止する
+
+[Job の例](/ja/open-source/nanocl/operations/jobs)の `docs-check` を使います。実行時刻と障害時刻を照合します。前のステップが失敗すると次のコンテナは起動しません。
+
+```sh
+nanocl job runs docs-check
+nanocl job history docs-check
+nanocl job logs docs-check
+```
+
+入力待ちになったら `runs` の実行 ID を貼り付けます。`history` の ID は設定リビジョンです。Docker コンテナ削除後はログが残らない場合があります。
+
+```sh
+read -r run_id
+nanocl job runs docs-check --id "$run_id" --display json
+```
+
+## 再試行の前に [#retry]
+
+確定済みの書き込みや送信済みのメッセージを確認します。再実行で完了済みの処理も繰り返される場合があります。安全に繰り返せないタスクは[再実行](/ja/open-source/nanocl/operations/jobs#rerun)前に影響を確認して対処します。

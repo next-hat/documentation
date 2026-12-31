@@ -1,0 +1,25 @@
+---
+title: "Nanocl Nightly"
+description: "此快照对应下方开发分支的修订版本，使用 v0.19 API。后续 nightly 构建可能随时更改命令和字段。"
+timestamp: 1798745411000
+---
+
+# Nanocl Nightly
+
+此快照对应下方开发分支的修订版本，使用 v0.19 API。后续 nightly 构建可能随时更改命令和字段。
+
+[0.19.0 Nightly](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0-nightly) · [ca26df87](https://github.com/next-hat/nanocl/tree/ca26df87a22e6c9ffa2b060f73c7b872d83655b0) · [安装](/zh-Hans/open-source/nanocl/nightly/installation) · [首次部署](/zh-Hans/open-source/nanocl/nightly/get-started/statefile) · [参考](/zh-Hans/open-source/nanocl/nightly/references)
+
+## 核对 CLI 与守护进程 [#version]
+
+`--version` 显示本地 CLI 版本。使用 `nanocl version` 连接守护进程之前先核对上下文。
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+为每次测试记录 CLI 修订号以及守护进程的 `Channel` 和 `Commit ID`。两个标记为 0.19.0 的构建也可能不同。为 nightly 单独准备新主机，保留原有稳定集群。
+
+[HTTP v0.19](/zh-Hans/open-source/nanocl/nightly/references/api) · [稳定版 0.19.0](/zh-Hans/open-source/nanocl) · [Nanocl 0.18.1](/zh-Hans/open-source/nanocl/0.18)

@@ -1,0 +1,27 @@
+---
+title: "Справочники Nanocl 0.19"
+description: "Найдите команду, поле Statefile или операцию HTTP для вашей версии демона."
+timestamp: 1798741864000
+---
+
+# Справочники Nanocl 0.19
+
+Найдите команду, поле Statefile или операцию HTTP для вашей версии демона.
+
+| Задача | Справочник |
+| --- | --- |
+| Уточнить команду или параметр | [CLI](/ru/open-source/nanocl/references/cli) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands) |
+| Описать развёртывание | [Statefile v0.19](/ru/open-source/nanocl/references/statefile) · [c2ncl](/ru/open-source/nanocl/references/c2ncl) |
+| Выбрать тип нагрузки | [Cargo](/ru/open-source/nanocl/references/objects/cargo) · [Job](/ru/open-source/nanocl/references/objects/job) · [VM](/ru/open-source/nanocl/references/objects/virtual-machine) |
+| Настроить контроллер или передать значение | [Resource](/ru/open-source/nanocl/references/objects/resource) · [Secret](/ru/open-source/nanocl/references/objects/secret) |
+| Изучить запрос или ответ | [curl](/ru/open-source/nanocl/references/api) · [HTTP v0.19](/ru/open-source/nanocl/references/api/v0.19) · [nanocld](/ru/open-source/nanocl/references/api/overview) |
+
+## Сверьте версию демона [#version]
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+Первая команда показывает версию локальной CLI. Последняя обращается к выбранному демону. Указывайте его версию API в HTTP-запросах. Для старой установки откройте [справочник 0.18](/ru/open-source/nanocl/0.18/references), прежде чем менять Statefile.

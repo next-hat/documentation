@@ -1,0 +1,32 @@
+---
+title: "无法连接虚拟机"
+description: "重启前分别检查虚拟机运行时、客户机网络和本地 SSH 路由。"
+timestamp: 1798742551000
+---
+
+# 无法连接虚拟机
+
+在 [desktop 示例](/zh-Hans/open-source/nanocl/configuration/virtual-machine)中，QEMU 运行时 Linux 可能仍在启动。更改磁盘或启动配置前，在守护进程主机检查虚拟机。
+
+```sh
+nanocl vm status global.desktop
+nanocl vm inspect global.desktop
+nanocl vm resources global.desktop
+docker network inspect vm-private
+```
+
+| 现象 | 下一步检查 |
+| --- | --- |
+| QEMU 已停止 | 检查运行时镜像、绝对路径和写权限。每块磁盘只允许一个写入方。 |
+| QEMU 正在运行 | 核对纯 IPv4 网桥、客户机 DHCP 及当前地址。替换运行时可能改变地址。 |
+| `Permission denied` | 检查客户机账户、公钥及首次启动配置。自定义用户数据可能替换自动生成的账户配置。 |
+
+## 使用 SSH 规则时 [#ssh]
+
+仅在代理配置中检查 `desktop-ssh`。该规则应将本地端口 `5555` 转发至 `global.desktop.v` 的 `22` 端口。检查 Linux 内的 SSH 服务。磁盘可能有写入时请避免强制断电。
+
+```sh
+nanocl resource inspect desktop-ssh
+```
+
+[验证 SSH](/zh-Hans/open-source/nanocl/configuration/virtual-machine#verify)

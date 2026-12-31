@@ -1,0 +1,62 @@
+---
+title: "Installer Nanocl 0.18.1"
+description: "Choisissez une version précise de la CLI. Gardez le binaire dans un dossier distinct pour conserver les clients adaptés à vos autres environnements."
+timestamp: 1798747653000
+---
+
+# Installer Nanocl 0.18.1
+
+Choisissez une version précise de la CLI. Gardez le binaire dans un dossier distinct pour conserver les clients adaptés à vos autres environnements.
+
+[nanocl-0.18.1](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.18.1)
+
+## CLI Linux · amd64 [#linux]
+
+Partez d’un dossier vide sous Linux amd64. Téléchargez l’archive correspondante et vérifiez sa provenance avant extraction.
+
+```sh
+curl -fLO https://github.com/next-hat/nanocl/releases/download/nanocl-0.18.1/nanocl_0.18.1_linux_amd64.tar.gz &&
+echo "2803d571c132817e17af05ce6b9922d7a7cbc4ae0f09b652ff9705f40526166e  nanocl_0.18.1_linux_amd64.tar.gz" | sha256sum -c -
+```
+
+```sh
+tar -xzf nanocl_0.18.1_linux_amd64.tar.gz
+export PATH="$PWD/bin:$PATH"
+nanocl --version
+```
+
+## Démon sur un hôte neuf [#daemon]
+
+Sur un nouvel hôte Linux de test équipé de Docker Engine, vérifiez le groupe du socket et le modèle d’installation 0.18.1. Réservez ce groupe aux opérateurs autorisés. Ignorez cette section si le démon est déjà installé.
+
+```sh
+docker version
+getent group nanocl || sudo groupadd nanocl
+sudo usermod -aG nanocl "$USER"
+newgrp nanocl
+```
+
+Dans le nouveau shell, vérifiez que `nanocl --version` indique toujours `0.18.1` avant de télécharger le modèle.
+
+```sh
+getent group nanocl &&
+curl -fL https://raw.githubusercontent.com/next-hat/nanocl/fb3f8e5324ebe86b69f4635dd19d77929b435887/installer.yml -o installer.yml &&
+echo "5689f6434173f8d6b0094b80d446dcc9307bd4ff1d6131b82886199419acea28  installer.yml" | sha256sum -c -
+```
+
+Si l’empreinte est correcte, lisez le modèle avant de lancer l’installation. Elle démarre immédiatement les conteneurs.
+
+```sh
+cat installer.yml
+```
+
+```sh
+nanocl install --template ./installer.yml
+```
+
+```sh
+nanocl context list
+nanocl version
+```
+
+[Premier déploiement](/fr/open-source/nanocl/0.18/get-started/statefile) · [CLI 0.18.1](/fr/open-source/nanocl/0.18/references/cli)

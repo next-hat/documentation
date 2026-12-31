@@ -1,0 +1,46 @@
+---
+title: "Resource"
+description: "Choose a controller, bind a proxy listener and configure a DNS record with Nanocl 0.19."
+timestamp: 1798746195000
+---
+
+# Resource
+
+import ApiSchema from '@/components/api_schema'
+
+The `Kind` selects the controller that interprets `Data`. Check its installed version before applying a resource. The proxy and DNS rules below have independent schemas.
+
+## Proxy rule [#proxy-rule]
+
+`ncproxy.io/rule/v0.16` routes requests to a target. In the [local HTTP example](/open-source/nanocl/get-started/local-http), `global.docs-web.c` selects the Cargo and `Port: 80` selects its HTTP service.
+
+The short form `Kind: ncproxy.io/rule` uses the registered version. The daemon stores the kind and version separately. In 0.19, an explicit `/v0.16` suffix can leave an `update` in `nanocl state diff` even after a successful deployment. Run the diff without `--summary` and compare `Kind` and the saved version before applying again.
+
+### Choose the listening address [#proxy-rule-network]
+
+| `Network` | Listen on |
+| --- | --- |
+| `Local` | `127.0.0.1` |
+| `Internal` | Internal bridge address |
+| `Public` | Detected host address |
+| `All` | All interfaces |
+| `private-api` | Gateway of the named [Docker network](/open-source/nanocl/configuration/cargo-networking) |
+
+<ApiSchema example={false} pointer="#/components/schemas/ResourceProxyRule" />
+
+## DNS rule [#dns-rule]
+
+`ncdns.io/rule/v0.11` defines records for clients using the DNS controller. To resolve a name to the internal gateway, use the following resource in `Resources`.
+
+```yaml
+Resources:
+- Name: docs-dns
+  Kind: ncdns.io/rule/v0.11
+  Data:
+    Network: Internal
+    Entries:
+    - Name: docs-web.internal
+      IpAddress: Internal
+```
+
+<ApiSchema example={false} pointer="#/components/schemas/ResourceDnsRule" />

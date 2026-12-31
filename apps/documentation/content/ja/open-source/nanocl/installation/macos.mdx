@@ -1,0 +1,38 @@
+---
+title: macOS へのインストール - Nanocl
+description: "Apple シリコン搭載 Mac で Nanocl 0.19.0 CLI を検証して実行します。"
+keywords:
+- nanocl
+- インストール
+- macos
+- tar
+image: /img/logo.webp
+timestamp: 1798745411000
+---
+
+import QuickInstall from '@/components/nanocl_quick_install';
+import UnixTarInstall from '@/components/nanocl_unix_tar_install';
+import SourceInstall from '@/components/nanocl_source_install';
+import Verify from '@/components/nanocl_verify_install';
+
+# macOS に Nanocl をインストールする
+
+> **安定版** · [Nanocl 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · [0.18.1](/ja/open-source/nanocl/0.18/installation) · [Nightly](/ja/open-source/nanocl/nightly/installation)
+
+<QuickInstall platform="macos" locale="ja" />
+
+## 手動インストール [#manual-install]
+
+### 展開したファイルをインストールする場合 [#get-the-cli-tarball]
+
+<UnixTarInstall locale="ja" />
+
+## ソースからビルドする [#compile-from-source]
+
+<SourceInstall locale="ja" />
+
+## インストールを確認する [#verify-installation]
+
+<Verify locale="ja" />
+
+Linux ホストを操作する場合は[コンテキストを設定](/ja/open-source/nanocl/configuration/contexts)し、`nanocl version` で接続を確認します。

@@ -1,0 +1,34 @@
+---
+title: "Alerts and incidents"
+description: "Create a rule for one machine, read its incident state and check who receives email."
+keywords: [Monitoring, CPU, alert rules, incidents, thresholds, recovery, email notifications]
+timestamp: 1798730617000
+---
+
+# Investigate a CPU alert
+
+Start with a [monitored host](/platform/monitoring) that reports CPU usage. In **Monitoring**, confirm that the latest sample is recent before choosing a threshold.
+
+## Set a duration and a recovery threshold [#rule]
+
+1. Open **Alert rules → Create rule**. Name the rule `Database CPU saturation` and choose **High CPU utilization**.
+2. Target one host, here **Paris host**. In this example, CPU usage must stay above 90% for five minutes. Set recovery to 80% or below so that a reading of 89% alone cannot close the incident.
+3. Choose the severity, enable the rule and save it. Check the target and the **State** column in the list.
+
+![The CPU rule is enabled on Paris host and has no email recipients.](/img/platform/rules.png)
+
+## Read an active incident [#incidents]
+
+In **Incidents → Active**, select the machine and rule, then **Apply filters**. **Condition firing** means the condition still holds. **Unknown** means there is no current determination. Check the host’s last heartbeat and measurements before assuming it recovered. Use **Closed history** to find earlier incidents.
+
+![Active CPU incident with unknown condition alongside a filesystem alert that is still firing.](/img/platform/incidents.png)
+
+## Verify email delivery [#email]
+
+Open **Email notifications**. Select **Enable email delivery**, then **Send test email**. The test goes to the verified address of your account. Enabling delivery affects future incidents only.
+
+![Workspace email delivery is off and the test button is disabled.](/img/platform/notifications.png)
+
+Return to **Alert rules**. Edit the rule to select recipients and decide whether to send a recovery email. A rule marked **No recipients** still needs this step even if your test email arrived.
+
+[Agent and alert states](/platform/references/monitoring)

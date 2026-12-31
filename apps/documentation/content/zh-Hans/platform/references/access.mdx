@@ -1,0 +1,23 @@
+---
+title: "角色与凭据"
+description: "权限适用于已启用的服务。角色按组织分配。切换工作区时，镜像仓库的命名空间和机器清单也会随之变化。"
+timestamp: 1798741864000
+---
+
+# 角色与凭据
+
+权限适用于已启用的服务。角色按组织分配。切换工作区时，镜像仓库的命名空间和机器清单也会随之变化。
+
+| 最低角色 | 操作 |
+| --- | --- |
+| Member | 查看机器，拉取私有镜像。 |
+| Admin | 注册主机、修改 Edge 路由、推送镜像、删除标签、邀请成员和管理员。 |
+| Owner | 授予 Owner 角色。至少保留一名活跃所有者。 |
+
+## 选择凭据 [#credentials]
+
+- [邀请](/zh-Hans/platform/organizations#invite) — 收件人用受邀邮箱登录。链接默认七天后过期。
+
+- [Monitoring](/zh-Hans/platform/monitoring-agent#enroll) — 注册令牌仅可使用一次，有效期 15 分钟。重新生成会使未使用的旧令牌失效。
+
+- [Registry](/zh-Hans/platform/registry#login) — 使用已验证的邮箱和此工作区签发的凭据。密钥只显示一次。

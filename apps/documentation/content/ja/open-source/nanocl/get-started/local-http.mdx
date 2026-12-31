@@ -1,0 +1,46 @@
+---
+title: "ローカル HTTP で Cargo に接続する"
+description: "DNS の変更や外部へのポート公開をせずに、プロキシホストでホスト名をテストします。"
+timestamp: 1798747218000
+---
+
+# ローカル HTTP で Cargo に接続する
+
+import StatefileBlock from '@/components/statefile_block'
+
+## ルールを保存する [#rule]
+
+Linux のテスト用ホストで `ncproxy` と[ポート 80 の Nginx](/ja/open-source/nanocl/get-started/run-a-cargo) を実行します。`nanocl resource list` で既存ルールと重複しないことを確認し、`proxy.yml` として保存します。
+
+<StatefileBlock example="get-started/proxy" locale="ja" />
+
+`Kind: ncproxy.io/rule` は[登録済みのプロキシのバージョン](/ja/open-source/nanocl/references/objects/resource#proxy-rule)を使います。Nanocl 0.19 の標準インストールでは `v0.16` です。
+
+`Local` は `127.0.0.1` でのみ待ち受けます。末尾の `.c` は Cargo を指定し、`Target.Port` はレプリカ内のポートです。
+
+## ルートを確認する [#verify]
+
+```sh
+nanocl state diff -s proxy.yml --summary
+nanocl state apply -s proxy.yml
+nanocl resource inspect docs-web.test
+curl --noproxy '*' -fsS --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+```
+
+プロキシホストで `curl` を実行します。Nginx のページが表示されなければ、ホスト名、転送先のキー、[Cargo の状態](/ja/open-source/nanocl/configuration/health-checks)を確認します。
+
+ルールの適用時に `502` が返った場合は[コントローラーを確認](/ja/open-source/nanocl/troubleshooting/proxy#controller)します。`curl` でエラーが発生した場合は [HTTP リクエストの経路を確認](/ja/open-source/nanocl/troubleshooting/proxy#request)します。
+
+## 練習を終える [#cleanup]
+
+今回作成した 2 つのオブジェクトだけを削除します。[次の練習](/ja/open-source/nanocl/get-started/statefile)では 1 つのファイルから両方を作成します。
+
+削除する前に Cargo を停止します。実行中のレプリカがあると通常の削除はできません。
+
+```sh
+nanocl state remove -s proxy.yml
+nanocl cargo stop global.docs-web &&
+  nanocl cargo remove global.docs-web
+```
+
+[ドメインが 502 を返す](/ja/open-source/nanocl/troubleshooting/proxy)

@@ -1,0 +1,63 @@
+---
+title: "Redis as a temporary cache"
+description: "Run Redis on loopback, set a key with a TTL and verify expiration in the container."
+timestamp: 1798744990000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# Redis as a temporary cache
+
+Use this cache for disposable data. Redis listens only on the replica’s loopback interface. Run the client inside the same replica.
+
+## Define the cache [#cache]
+
+On a [Linux test host](/open-source/nanocl/recipes#before), save `redis.yml`. The [Redis image](https://hub.docker.com/_/redis) runs with snapshots and the append-only file disabled. `/data` uses temporary storage. The `32m` mount size limits that filesystem only.
+
+<StatefileBlock example="recipes/redis" locale="en" />
+
+## Preview and apply [#deploy]
+
+```sh
+nanocl context list
+nanocl state diff -s redis.yml --summary
+```
+
+Expect one new Cargo. If the context or plan differs, stop and [check the target](/open-source/nanocl/configuration/contexts) before applying.
+
+```sh
+nanocl state apply -s redis.yml
+nanocl state status -s redis.yml
+nanocl ps --namespace global --kind cargo --wide
+```
+
+## Watch a key expire [#ttl]
+
+Wait for a healthy replica in `nanocl state status`. At the `read` prompt, paste the full `NAME` from the running `cache` row for `global.docs-redis` in `nanocl ps`.
+
+```sh
+read -r cache
+nanocl exec "$cache" -- redis-cli PING
+nanocl exec "$cache" -- redis-cli SET docs:ping hello EX 30
+nanocl exec "$cache" -- redis-cli GET docs:ping
+nanocl exec "$cache" -- redis-cli TTL docs:ping
+```
+
+Expect `PONG`, `OK`, `hello` and the remaining seconds. After 30 seconds, check again.
+
+```sh
+nanocl exec "$cache" -- redis-cli TTL docs:ping
+nanocl exec "$cache" -- redis-cli EXISTS docs:ping
+```
+
+The [TTL result](https://redis.io/docs/latest/commands/ttl/) should be `-2` and `EXISTS` should return `0`. A TTL of `-1` means the key still exists without an expiration. Set it again with `EX 30`.
+
+## Clean up [#cleanup]
+
+A client on the host cannot use this loopback address. For a second client container, see [shared networking](/open-source/nanocl/configuration/multi-container-cargoes). Removing the Cargo discards all cache keys.
+
+```sh
+nanocl state remove -s redis.yml
+```
+
+[A Cargo fails to start](/open-source/nanocl/troubleshooting/cargo)

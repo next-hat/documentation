@@ -1,0 +1,63 @@
+---
+title: "Redis comme cache temporaire"
+description: "Lancez Redis sur l’interface locale, définissez la durée de vie d’une clé et vérifiez son expiration dans le conteneur."
+timestamp: 1798744990000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# Redis comme cache temporaire
+
+Réservez ce cache aux données que vous pouvez perdre. Redis écoute sur la boucle locale de la réplique. Exécutez le client dans cette même réplique.
+
+## Définir le cache [#cache]
+
+Sur un [hôte Linux de test](/fr/open-source/nanocl/recipes#before), enregistrez `redis.yml`. Les instantanés et le journal AOF de l’[image Redis](https://hub.docker.com/_/redis) sont désactivés. Le répertoire `/data` est temporaire. La limite `32m` s’applique uniquement à ce système de fichiers.
+
+<StatefileBlock example="recipes/redis" locale="fr" />
+
+## Prévisualiser et appliquer [#deploy]
+
+```sh
+nanocl context list
+nanocl state diff -s redis.yml --summary
+```
+
+Le plan doit créer un seul Cargo. Si le contexte ou le résultat diffère, [vérifiez la cible](/fr/open-source/nanocl/configuration/contexts) avant de poursuivre.
+
+```sh
+nanocl state apply -s redis.yml
+nanocl state status -s redis.yml
+nanocl ps --namespace global --kind cargo --wide
+```
+
+## Observer l’expiration d’une clé [#ttl]
+
+Attendez que `nanocl state status` indique une réplique saine. À l’invite de `read`, collez la valeur complète de `NAME` affichée par `nanocl ps` pour le conteneur `cache` en cours d’exécution dans `global.docs-redis`.
+
+```sh
+read -r cache
+nanocl exec "$cache" -- redis-cli PING
+nanocl exec "$cache" -- redis-cli SET docs:ping hello EX 30
+nanocl exec "$cache" -- redis-cli GET docs:ping
+nanocl exec "$cache" -- redis-cli TTL docs:ping
+```
+
+Vous devez obtenir `PONG`, `OK`, `hello` et le nombre de secondes restantes. Refaites la vérification après 30 secondes.
+
+```sh
+nanocl exec "$cache" -- redis-cli TTL docs:ping
+nanocl exec "$cache" -- redis-cli EXISTS docs:ping
+```
+
+Le [résultat de TTL](https://redis.io/docs/latest/commands/ttl/) doit être `-2` et celui de `EXISTS` doit être `0`. Si le TTL vaut `-1`, la clé existe sans date d’expiration. Recréez-la avec `EX 30`.
+
+## Nettoyer [#cleanup]
+
+Un client sur l’hôte ne peut pas utiliser cette adresse de boucle locale. Pour ajouter un autre conteneur client, consultez le [réseau partagé](/fr/open-source/nanocl/configuration/multi-container-cargoes). Supprimer le Cargo efface toutes les clés du cache.
+
+```sh
+nanocl state remove -s redis.yml
+```
+
+[Un Cargo ne démarre pas](/fr/open-source/nanocl/troubleshooting/cargo)

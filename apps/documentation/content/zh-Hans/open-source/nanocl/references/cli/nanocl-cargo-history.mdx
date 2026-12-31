@@ -1,0 +1,41 @@
+---
+title: "nanocl cargo history"
+description: "列出 Cargo 版本或查看单个配置。"
+timestamp: 1798731173000
+---
+
+# nanocl cargo history
+
+列出 Cargo 版本或查看单个配置。
+
+## 用法 [#usage]
+
+```text
+nanocl cargo history [OPTIONS] <KEY>
+```
+
+## 参数 [#arguments]
+
+| 参数 | 说明 |
+| --- | --- |
+| `<KEY>` | 对象键或全局名称 |
+
+## 选项 [#options]
+
+| 选项 | 说明 |
+| --- | --- |
+| `--id <UUID>` | 按 ID 查看单条记录 |
+| `--limit <LIMIT>` | 每页 1–100 条，默认 50 |
+| `--offset <OFFSET>` | 按从新到旧顺序跳过的条数 |
+| `--display <DISPLAY>` | `yaml`、`toml` 或 `json`。列表默认显示表格，详情使用配置格式 |
+| `-h, --help` | 显示帮助 |
+
+使用 `--id` 查询单条记录，或使用 `--limit` 和 `--offset` 分页查询。`--display toml` 需要同时指定 `--id`。
+
+## 示例 [#example]
+
+```sh
+nanocl cargo history global.docs-web --limit 5
+```
+
+[更新 Cargo 镜像](/zh-Hans/open-source/nanocl/get-started/update-a-cargo) · [`nanocl cargo`](/zh-Hans/open-source/nanocl/references/cli/nanocl-cargo) · [命令索引](/zh-Hans/open-source/nanocl/references/cli/commands)

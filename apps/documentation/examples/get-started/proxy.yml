@@ -1,20 +1,15 @@
 ApiVersion: $NANOCL_VERSION
+Namespace: global
 
 Resources:
-- Name: deploy-example.com
-  Kind: ncproxy.io/rule/$NCPROXY_VERSION
+- Name: docs-web.test
+  Kind: ncproxy.io/rule
   Data:
     Rules:
-      # Domain name for the target
-    - Domain: deploy-example.com
-      # See https://docs.next-hat.com/references/nanocl/objects/resource#proxy-rule-network
-      # For more information about proxy rule network
-      Network: All
-      # List of target by path for maximum flexibility
+    - Domain: docs-web.test
+      Network: Local
       Locations:
       - Path: /
         Target:
-          # Canonical target: `namespace.name.c` for a Cargo or `namespace.name.v` for a VM
-          Key: global.my-cargo.c
-          # Cargo port to target
-          Port: 9001
+          Key: global.docs-web.c
+          Port: 80

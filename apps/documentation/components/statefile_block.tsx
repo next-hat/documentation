@@ -1,34 +1,18 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import vars from '../lib/vars';
-import CodeBlock from './code_block';
+import type { Locale } from '@/lib/locales'
+import { translate } from '@/lib/translate'
+import { recipeDownload, recipeFiles, statefile } from '@/lib/statefiles'
+import CodeBlock from './code_block'
+import { RecipeActions } from './recipe-actions'
 
-const examples = new Set([
-  'advanced/args',
-  'advanced/context-resource',
-  'advanced/context',
-  'advanced/secret-env',
-  'advanced/secret-tls-cargo',
-  'advanced/secret-tls',
-  'advanced/substate',
-  'advanced/vm-proxy',
-  'advanced/vm',
-  'advanced/vpn-cargo',
-  'advanced/vpn',
-  'get-started/deployment',
-  'get-started/proxy',
-]);
-
-export default function StatefileBlock({ example }: { example: string }) {
-  if (!examples.has(example)) {
-    throw new Error(`Unknown Statefile example: ${example}`);
-  }
-
-  const source = readFileSync(path.join(process.cwd(), 'examples', `${example}.yml`), 'utf8');
-  const code = source
-    .replaceAll('$NANOCL_VERSION', `v${vars.nanoclMajorVersion}`)
-    .replaceAll('$NCPROXY_VERSION', `v${vars.ncproxyMajorVersion}`)
-    .replaceAll('$NCDNS_VERSION', `v${vars.ncdnsMajorVersion}`);
-
-  return <CodeBlock language="yaml">{code}</CodeBlock>;
+export default function StatefileBlock({ example, locale = 'en' }: { example: string; locale?: Locale }) {
+  const code = statefile(example)
+  const filename = recipeFiles.get(example)
+  const t = (text: string) => translate(locale, text)
+  return <>
+    {filename && <RecipeActions code={code} filename={filename} href={recipeDownload(filename)} labels={{
+      copy: t('Copy Statefile'), copied: t('Copied'), download: t('Download'),
+      error: t('Copy failed. Select the YAML below.')
+    }} />}
+    <CodeBlock language="yaml" copy={!filename}>{code}</CodeBlock>
+  </>
 }

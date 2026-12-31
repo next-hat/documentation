@@ -2,6 +2,7 @@
 title: 专用网络
 description: 选择专用子网的路由，注册 Linux 网关并验证 WireGuard 连接。
 keywords: [VPN, WireGuard, 专用子网, 网关, AllowedIPs]
+timestamp: 1798728342000
 ---
 
 # 通过 WireGuard 连接设备
@@ -10,14 +11,23 @@ keywords: [VPN, WireGuard, 专用子网, 网关, AllowedIPs]
 
 ## 选择路由 [#routes]
 
-例如，要访问构建服务器 `10.20.8.12`，请创建一个包含子网 `10.20.0.0/16` 的网络。使用分流隧道时，其他 IPv4 流量仍走设备原有的连接。只有在所有 IPv4 流量都应经过网关时，才选择全隧道（`AllowedIPs = 0.0.0.0/0`）。
+在 **VPN → Create network** 中填写名称，选择 **Only selected IPv4 destinations and VPN DNS** 以访问构建服务器 `10.20.8.12`。
+
+- **Tunnel CIDR** — `10.80.0.0/24` 用于为 VPN 设备分配地址。请选择未使用的网段。
+- **Destination CIDRs** — `10.20.0.0/16` 包含构建服务器。其他 IPv4 流量仍走原有连接。
+
+![Create network 对话框中隧道地址和专用目标分别使用不同网段。](/img/platform/vpn.png)
+
+只有需要所有 IPv4 流量都经过网关时，才选择 **All IPv4 traffic, including internet traffic**（`AllowedIPs = 0.0.0.0/0`）。
 
 ## 连接设备 [#enroll]
 
-1. 注册网关，使用一次性令牌接入网关代理。等待控制台显示网关已就绪。
-2. 添加设备。妥善保管设备配置文件，并将其导入 [WireGuard 客户端](https://www.wireguard.com/install/)。
+1. 在 **Gateways → Create Gateway** 中注册 Linux 网关。选择 **Generate enrollment token**，在该主机上按提示配置代理。等待网关健康、同步完成且公网端点可达。
+2. 在 **Devices → Connect device** 中填写 **Device name**。选择 **Create profile → Download .conf**，立即妥善保存此私密配置并导入 [WireGuard](https://www.wireguard.com/install/)。
 3. 启用隧道并访问专用服务。
 
 ## 验证路由 [#verify]
 
 查看最近一次握手时间，确认传输计数持续增加。如果握手成功但无法访问服务，请检查目标地址是否属于所选子网，并确认网关可以访问该地址。
+
+[Edge、VPN 和 Registry](/zh-Hans/platform/references/network#vpn)

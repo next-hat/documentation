@@ -1,0 +1,34 @@
+---
+title: "ガイド"
+description: "VPS やプライベートレジストリを使うデプロイ手順を選び、ドメインの接続とホストの状態を確認します。"
+timestamp: 1798739020000
+---
+
+# ガイド
+
+目的に合う手順を選びます。最初の 2 つのガイドは別々のツールを使い、テストサーバーと公開ホスト名で同じバージョンが返ることを確認します。
+
+## アプリケーションをデプロイする [#deploy]
+
+| 目的 | ツール | 確認内容 |
+| --- | --- | --- |
+| [プライベートイメージのデプロイ](/ja/guides/private-deployment) | Registry · Nanocl · Edge | `docs-v1` · Monitoring |
+| [ローカル環境から VPS へ](/ja/guides/localhost-to-vps) | Docker · SSH · Nginx | `/api` · HTTPS |
+| [SSH 接続の設定](/ja/guides/server-access) | Ubuntu · OpenSSH | 鍵での再接続 |
+| [デプロイレシピ](/ja/open-source/nanocl/recipes) | Nanocl · Statefile | PostgreSQL · Redis · Node.js · フロントエンドと API |
+
+## サービスを運用する [#platform]
+
+最初にリソースを所有する [Next Hat Platform のワークスペース](/ja/platform#workspace)を選びます。
+
+| 目的 | ガイド |
+| --- | --- |
+| メンバーを招待して権限を確認する | [組織とロール](/ja/platform/organizations) |
+| 最初の CPU 測定値を見る | [インフラ監視](/ja/platform/monitoring) · [監視エージェントのインストール](/ja/platform/monitoring-agent) |
+| インシデントや欠測を調べる | [アラートとインシデント](/ja/platform/alerts) · [トラブルシューティング](/ja/platform/troubleshooting) |
+| タグを確認する、ホスト名を接続する | [コンテナレジストリ](/ja/platform/registry) · [ドメインと Edge](/ja/platform/domains) |
+| デバイスを接続する、管理対象の Home を構成する | [プライベートネットワーク](/ja/platform/vpn) · [ワークステーション](/ja/platform/workstations) |
+
+## 自分のインフラで運用する [#self-host]
+
+[Nanocl](/ja/open-source/nanocl) はコンテナ、仮想マシン、Job を実行します。[Nitka](/ja/open-source/nitka) は HTTP、TCP、UDP をルーティングします。インストールと設定は[オープンソースプロジェクト](/ja/open-source)から選べます。

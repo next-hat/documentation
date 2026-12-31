@@ -2,6 +2,7 @@
 title: Postes de travail
 description: Enregistrez un poste Linux, associez un utilisateur de l’annuaire et vérifiez que son profil Home est prêt sur un autre poste.
 keywords: [Workstations, Home, Linux, profils gérés, annuaire]
+timestamp: 1798728342000
 ---
 
 # Configurer un profil Home géré
@@ -11,8 +12,14 @@ Les propriétaires et administrateurs d’une [organisation](/fr/platform#worksp
 ## Enregistrer un poste [#enroll]
 
 1. Installez l’agent Home sur un poste Linux compatible.
-2. Générez un jeton à usage unique dans la console, enregistrez la machine et démarrez l’agent.
-3. Associez l’utilisateur de l’annuaire à son compte Next Hat dans l’organisation. Configurez l’ouverture de session gérée pour utiliser cette association.
+2. Dans **Workstations → Devices**, choisissez **Enroll workstation → Generate enrollment token**. Utilisez le jeton à usage unique sur le poste, puis démarrez l’agent.
+3. Actualisez la liste. Vérifiez que **Registration** indique **Active** et que **Last seen** est récent.
+
+![Liste Devices avec un poste Linux actif et le dernier contact de son agent.](/img/platform/workstations.png)
+
+## Associer le compte de l’utilisateur [#directory]
+
+Ouvrez **Directory → Link directory account**. Sélectionnez le membre dans **Organization member** et son compte FreeIPA dans **Directory account**. Vérifiez l’association avant de configurer l’ouverture de session gérée sur le poste.
 
 ## Changer de poste [#verify]
 

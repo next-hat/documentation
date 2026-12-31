@@ -1,0 +1,32 @@
+---
+title: "nanocl state start"
+description: "Statefile 内の Cargo、VM、Job を起動する。"
+timestamp: 1798729204000
+---
+
+# nanocl state start
+
+Statefile 内の Cargo、VM、Job を起動する。
+
+## 書式 [#usage]
+
+```text
+nanocl state start [OPTIONS] [-- <ARGS>...]
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `[ARGS]...` | `--` の後に渡す Statefile 引数 |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `-s, --source <SOURCE>` | Statefile のパスまたは URL |
+| `-y, --yes` | 確認を省略 |
+| `--json` | 標準出力に 1 行 1 レコードの JSON を出力。`--yes` が必須 |
+| `-h, --help` | ヘルプを表示 |
+
+[Statefile によるデプロイを確認する](/ja/open-source/nanocl/operations/statefiles) · [CI でデプロイを検証する](/ja/open-source/nanocl/operations/automation) · [`nanocl state`](/ja/open-source/nanocl/references/cli/nanocl-state) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

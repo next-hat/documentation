@@ -1,0 +1,26 @@
+---
+title: "Un Job s’arrête trop tôt"
+description: "Identifiez l’étape en échec par son identifiant d’exécution et vérifiez les effets déjà produits avant une relance."
+timestamp: 1798742551000
+---
+
+# Un Job s’arrête trop tôt
+
+Reprenez `docs-check` du [guide des Jobs](/fr/open-source/nanocl/operations/jobs). Comparez l’heure de l’exécution à celle de l’incident. Une étape en échec empêche le démarrage du conteneur suivant.
+
+```sh
+nanocl job runs docs-check
+nanocl job history docs-check
+nanocl job logs docs-check
+```
+
+À l’invite, collez l’identifiant d’exécution issu de `runs`. L’identifiant de révision de `history` désigne la configuration enregistrée. Les journaux peuvent disparaître à la suppression du conteneur Docker.
+
+```sh
+read -r run_id
+nanocl job runs docs-check --id "$run_id" --display json
+```
+
+## Avant une relance [#retry]
+
+Vérifiez les écritures validées et les messages envoyés. Une nouvelle exécution peut répéter des étapes réussies. Si la tâche ne peut pas être répétée sans risque, traitez ces effets avant de [relancer le Job](/fr/open-source/nanocl/operations/jobs#rerun).

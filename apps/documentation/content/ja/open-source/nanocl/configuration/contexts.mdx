@@ -1,0 +1,37 @@
+---
+title: "接続するデーモンを選ぶ"
+description: "ローカルコンテキストを追加して接続先を確認し、元の設定に戻します。"
+timestamp: 1798728899000
+---
+
+# 接続するデーモンを選ぶ
+
+import StatefileBlock from '@/components/statefile_block'
+
+コンテキストは CLI が接続するデーモンを選びます。名前空間はそのデーモンの中で対象を分けます。別々のデーモンに同じ `global.docs-web` という Cargo が存在できます。
+
+## 選択状態を確認する [#current]
+
+```sh
+nanocl context list --wide
+nanocl version
+```
+
+現在の名前と接続先を控えます。`HOST`、`NANOCL_HOST`、グローバルオプション `--host` の指定を確認します。特に `HOST` は選択したアドレスを上書きします。
+
+## 読み込みと切り替え [#create-the-context]
+
+ローカルデーモンのある Linux ホストで次の例を `lab.yml` に保存します。インポートは `$HOME/.nanocl/contexts/lab.yml` に書き込むため、既存の名前を避けてください。
+
+<StatefileBlock example="advanced/context" />
+
+```sh
+nanocl context from lab.yml
+nanocl context use lab
+nanocl context list
+nanocl version
+```
+
+リモートのデーモンには管理者から受け取ったコンテキストとクライアント証明書を使い、非公開で保管します。[変更をプレビュー](/ja/open-source/nanocl/operations/statefiles)する前に接続先とサーバーのバージョンを確認します。
+
+以前の名前が `default` なら `nanocl context use default` で戻ります。異なる場合は控えた名前を使い、`nanocl context list` で確認します。

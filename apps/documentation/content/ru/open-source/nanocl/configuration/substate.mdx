@@ -1,0 +1,24 @@
+---
+title: "Объединение Statefile через SubStates"
+description: "Повторно используйте шаблон веб-сервиса, задав параметры в родительском файле."
+timestamp: 1798728899000
+---
+
+# Объединение Statefile через SubStates
+
+import StatefileBlock from '@/components/statefile_block'
+
+Сохраните [шаблон с параметрами](/ru/open-source/nanocl/configuration/state-args) как `web.yml`. Создайте рядом файл `stack.yml`. Если `global.docs-preview` уже существует, выберите другое имя.
+
+<StatefileBlock example="advanced/substate" />
+
+`Path` задаётся относительно родительского файла. Для файла без параметров достаточно записи `- ./web.yml`. В примере родитель передаёт два обязательных аргумента.
+
+```sh
+nanocl state diff -s stack.yml --summary
+nanocl state apply -s stack.yml
+nanocl state status -s stack.yml
+nanocl state stats -s stack.yml --no-stream
+```
+
+Найдите `global.docs-preview` в выводе. Для очистки выполните `nanocl state remove -s stack.yml`. Проверьте объекты дочерних файлов перед подтверждением.

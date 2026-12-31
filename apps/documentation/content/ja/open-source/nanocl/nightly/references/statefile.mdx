@@ -1,0 +1,17 @@
+---
+title: "Statefile · Nightly"
+description: "nightly の Statefile スキーマと Cargo ネットワーク項目を確認します。"
+timestamp: 1798743696000
+---
+
+import ApiSchema from '@/components/api_schema'
+
+# Statefile · Nightly
+
+このスナップショットは `ApiVersion: v0.19` を使います。`NetworkMode` と `PortBindings` は Cargo に、マウントと制限は各コンテナの `HostConfig` に設定します。別の nightly で再利用する前にデーモンのリビジョンを確認します。
+
+[ca26df87](https://github.com/next-hat/nanocl/tree/ca26df87a22e6c9ffa2b060f73c7b872d83655b0) · [初めてのデプロイ](/ja/open-source/nanocl/nightly/get-started/statefile)
+
+## Statefile フィールド [#schema]
+
+<ApiSchema locale="ja" version="0.19" pointer="#/components/schemas/Statefile" />

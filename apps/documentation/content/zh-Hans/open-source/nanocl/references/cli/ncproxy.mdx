@@ -1,0 +1,18 @@
+---
+title: "ncproxy"
+description: "检查 Nanocl 0.19 代理控制器的配置和状态目录。"
+timestamp: 1798729297000
+---
+
+# ncproxy
+
+`ncproxy` 将[代理规则](/zh-Hans/open-source/nanocl/references/objects/resource#proxy-rule)转换为 Nginx 配置。通过已安装的控制器发布服务请参阅[本地 HTTP 指南](/zh-Hans/open-source/nanocl/get-started/local-http)。
+
+```text
+ncproxy --state-dir <STATE_DIR> [--nginx-dir <NGINX_DIR>]
+```
+
+- `--state-dir` 指定必需的状态目录。
+- `--nginx-dir` 默认为 `/etc/nginx`。
+
+`--recover-nginx-fences` 和 `--acknowledge-nginx-stopped` 仅用于离线恢复。恢复期间所有共享此状态或 `/run` 的控制器、Nginx 进程和启动器必须保持停止。

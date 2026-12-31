@@ -1,0 +1,46 @@
+---
+title: "Локальный HTTP-доступ к Cargo"
+description: "Проверьте имя хоста на узле прокси без изменений DNS и открытия публичного порта."
+timestamp: 1798747218000
+---
+
+# Локальный HTTP-доступ к Cargo
+
+import StatefileBlock from '@/components/statefile_block'
+
+## Сохраните правило [#rule]
+
+На тестовом узле Linux должны работать `ncproxy` и [Nginx на порту 80](/ru/open-source/nanocl/get-started/run-a-cargo). Проверьте `nanocl resource list`, чтобы не заменить существующее правило. Сохраните файл как `proxy.yml`.
+
+<StatefileBlock example="get-started/proxy" locale="ru" />
+
+Поле `Kind: ncproxy.io/rule` выбирает [зарегистрированную версию прокси](/ru/open-source/nanocl/references/objects/resource#proxy-rule). При стандартной установке Nanocl 0.19 это `v0.16`.
+
+`Local` ограничивает прослушивание адресом `127.0.0.1`. Суффикс `.c` указывает на Cargo. `Target.Port` задаёт порт внутри реплики.
+
+## Проверка маршрута [#verify]
+
+```sh
+nanocl state diff -s proxy.yml --summary
+nanocl state apply -s proxy.yml
+nanocl resource inspect docs-web.test
+curl --noproxy '*' -fsS --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+```
+
+Выполните `curl` на узле прокси. Если страница Nginx не открывается, проверьте имя хоста, ключ цели и [состояние Cargo](/ru/open-source/nanocl/configuration/health-checks).
+
+Если ошибка `502` возникла при применении правила, [проверьте контроллер](/ru/open-source/nanocl/troubleshooting/proxy#controller). Если ошибка возникла в `curl`, [проследите путь HTTP-запроса](/ru/open-source/nanocl/troubleshooting/proxy#request).
+
+## Завершение упражнения [#cleanup]
+
+Удалите только два созданных объекта. В [следующем упражнении](/ru/open-source/nanocl/get-started/statefile) вы создадите их из одного файла.
+
+Перед удалением остановите Cargo. Работающая реплика препятствует обычному удалению.
+
+```sh
+nanocl state remove -s proxy.yml
+nanocl cargo stop global.docs-web &&
+  nanocl cargo remove global.docs-web
+```
+
+[Домен возвращает 502](/ru/open-source/nanocl/troubleshooting/proxy)

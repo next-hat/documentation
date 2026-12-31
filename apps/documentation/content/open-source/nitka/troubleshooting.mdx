@@ -1,0 +1,31 @@
+---
+title: "Diagnose a failed route"
+description: "Distinguish a configuration error, an unavailable listener and a failed upstream."
+timestamp: 1798741957000
+---
+
+# Diagnose a failed route
+
+Start with the exact configuration file and the two ports from the [HTTP example](/open-source/nitka/configuration). Use the same user as the proxy.
+
+## Validation fails [#config]
+
+```sh
+nitka --config config.k --check-config
+```
+
+An ambiguous root means several configuration files exist. Select one explicitly. For a managed source error, inspect the reported filename, resource name and duplicate definitions using [the two offline checks](/open-source/nitka/references#modes).
+
+## The request fails [#request]
+
+```sh
+curl --noproxy '*' -i http://127.0.0.1:18081/hello
+curl --noproxy '*' -i -H 'Host: app.example.test' http://127.0.0.1:18080/hello
+```
+
+| Result | Next check |
+| --- | --- |
+| `18081 ≠ 200` | Upstream process and `hello` file. |
+| `18080 · ECONNREFUSED` | Startup logs, listen address and free port. |
+| `18080 · 404` | Compare the `Host` header and path with `server_name` and `location`. |
+| `18080 · 502` | Check `proxy_pass`, upstream address and port from the proxy host. |

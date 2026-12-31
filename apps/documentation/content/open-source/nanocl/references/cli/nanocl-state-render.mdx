@@ -1,0 +1,38 @@
+---
+title: "nanocl state render"
+description: "Render the Statefile with its arguments to stdout or a file."
+timestamp: 1798729204000
+---
+
+# nanocl state render
+
+Render the Statefile with its arguments to stdout or a file.
+
+## Usage [#usage]
+
+```text
+nanocl state render [OPTIONS] [-- <ARGS>...]
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `[ARGS]...` | Statefile arguments after `--` |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-s, --source <SOURCE>` | Statefile path or URL |
+| `-o, --output <OUTPUT>` | Rendered Statefile output path |
+| `-y, --yes` | Skip confirmation |
+| `-h, --help` | Print help |
+
+## Example [#example]
+
+```sh
+nanocl state render -s web.yml -- --name docs-preview --image nginx:alpine
+```
+
+[Pass arguments to a Statefile](/open-source/nanocl/configuration/state-args) · [`nanocl state`](/open-source/nanocl/references/cli/nanocl-state) · [Command index](/open-source/nanocl/references/cli/commands)

@@ -1,0 +1,33 @@
+---
+title: "nanocl resource history"
+description: "Lister les révisions d’une ressource ou consulter une configuration."
+timestamp: 1798729204000
+---
+
+# nanocl resource history
+
+Lister les révisions d’une ressource ou consulter une configuration.
+
+## Syntaxe [#usage]
+
+```text
+nanocl resource history [OPTIONS] <KEY>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<KEY>` | Nom de la ressource |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `--id <UUID>` | Consulter une entrée par identifiant |
+| `--limit <LIMIT>` | Taille de page de 1 à 100, 50 par défaut |
+| `--offset <OFFSET>` | Entrées à ignorer, de la plus récente à la plus ancienne |
+| `--display <DISPLAY>` | `yaml`, `toml` ou `json`. Par défaut, tableau pour la liste et format configuré pour le détail |
+| `-h, --help` | Afficher l’aide |
+
+[Accéder à un Cargo en HTTP local](/fr/open-source/nanocl/get-started/local-http) · [`nanocl resource`](/fr/open-source/nanocl/references/cli/nanocl-resource) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands)

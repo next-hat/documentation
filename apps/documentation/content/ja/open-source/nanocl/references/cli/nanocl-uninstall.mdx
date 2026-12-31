@@ -1,0 +1,29 @@
+---
+title: "nanocl uninstall"
+description: "Nanocl コンポーネントをアンインストールする。"
+timestamp: 1798729204000
+---
+
+# nanocl uninstall
+
+Nanocl コンポーネントをアンインストールする。
+
+## 書式 [#usage]
+
+```text
+nanocl uninstall [OPTIONS]
+```
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `--docker-host <DOCKER_HOST>` | Docker 接続先。通常は `unix:///var/run/docker.sock` |
+| `-t, --template <TEMPLATE>` | アンインストールテンプレート。既定は自動検出 |
+| `--docker-desktop` | Docker Desktop を選択。Docker の `desktop-linux` から自動検出 |
+| `--json` | 標準出力に JSON を 1 行ずつ出力 |
+| `-h, --help` | ヘルプを表示 |
+
+> アンインストール前に設定とデータを保存し、対象を確認してください。
+
+[Nanocl 0.18 から 0.19 に移行する](/ja/open-source/nanocl/migrate) · [CI でデプロイを検証する](/ja/open-source/nanocl/operations/automation) · [`nanocl`](/ja/open-source/nanocl/references/cli/nanocl) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

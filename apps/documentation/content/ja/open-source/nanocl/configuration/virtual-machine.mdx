@@ -1,0 +1,48 @@
+---
+title: "Linux VM を起動する"
+description: "DHCP 対応のディスクから起動し、初期設定方法を選び、停止前に QEMU の状態を確認します。"
+timestamp: 1798739492000
+---
+
+# Linux VM を起動する
+
+import StatefileBlock from '@/components/statefile_block'
+
+## ホストとディスクを準備する [#prepare]
+
+Linux テスト用ホストに 0.19 対応の QEMU ランタイムと Docker ブリッジ `vm-private` を用意します。`docker network inspect vm-private` で確認し、なければ `docker network create --driver bridge vm-private` で作成します。ゲストは DHCP で Docker の IP を取得します。ランタイムの置き換えで IP が変わる場合があります。
+
+デーモンのホスト上で VM ごとに書き込み可能なディスクを用意します。DHCP と自分のログインを設定済みのコピーを使用し、稼働中の複数の VM で共有しないでください。絶対パスを調整し `vm.yml` に保存します。
+
+外部に接続できる IPv4 専用のブリッジを使います。ゲストが DHCP を使え、ホストが選択した QEMU イメージを実行できることを確認します。
+
+<StatefileBlock example="advanced/vm" />
+
+## 初回起動前に初期設定を選ぶ [#provisioning]
+
+- `CloudInit: false` はシードなしで準備済みのディスクを起動します。ブラウザーコンソールを使う場合のみ `Console` を有効にします。デーモンの操作権限が適用されます。
+- 新しいクラウドイメージでは `CloudInit: true` に `User` と `SshKey` を指定するか、アカウントと鍵を含む完全な `CloudInitUserData` を指定します。独自データは生成設定を置き換え、履歴に残るので秘密情報は含めないでください。再起動だけでは初回処理が再実行されないことがあります。
+
+## QEMU とゲストを確認する [#verify]
+
+```sh
+nanocl state diff -s vm.yml --summary
+nanocl state apply -s vm.yml
+nanocl vm status global.desktop
+nanocl vm inspect global.desktop
+nanocl vm resources global.desktop
+```
+
+QEMU が稼働していても Linux は起動途中の場合があります。ログインやサービスを別に確認します。ゲストの SSH がポート 22 で動く場合、`ncproxy` 経由のローカル接続には次の定義を使用します。
+
+<StatefileBlock example="advanced/vm-proxy" />
+
+```sh
+ssh -p 5555 YOUR_USER@127.0.0.1
+```
+
+## 正常に停止する [#shutdown]
+
+[VM を稼働中に拡張](/ja/open-source/nanocl/operations/vm-resize)するか `nanocl vm stop global.desktop --timeout 120` を実行します。ゲストは ACPI に対応する必要があります。タイムアウト後は `vm status` を再確認します。`--force` は即時電源断で書き込みを失うおそれがあります。
+
+[VM に接続できない](/ja/open-source/nanocl/troubleshooting/vm)

@@ -1,0 +1,37 @@
+---
+title: "Statefile"
+description: "了解 Nanocl 0.19 Statefile 各节管理的对象以及守护进程字段定义。"
+timestamp: 1798728749000
+---
+
+# Statefile
+
+import ApiSchema from '@/components/api_schema'
+
+Statefile 声明需要应用的配置。Nanocl 0.19 使用 `ApiVersion: v0.19`。控制器资源在 `Kind` 中单独指定版本。
+
+```yaml filename="web.yml"
+ApiVersion: v0.19
+Namespace: global
+Cargoes:
+- Name: docs-web
+  Containers:
+  - Name: docs-web
+    Image: nginx:alpine
+```
+
+## 选择配置节 [#sections]
+
+| 键 | 用途 |
+| --- | --- |
+| [`Cargoes`](/zh-Hans/open-source/nanocl/references/objects/cargo) | 在所选命名空间中保持具名容器运行。 |
+| [`VirtualMachines`](/zh-Hans/open-source/nanocl/references/objects/virtual-machine) | 从主机磁盘启动虚拟机。 |
+| [`Jobs`](/zh-Hans/open-source/nanocl/references/objects/job) | 使用全局名称按顺序执行步骤。 |
+| [`Resources`](/zh-Hans/open-source/nanocl/references/objects/resource) | 配置控制器，例如添加 HTTP 路由。 |
+| [`Secrets`](/zh-Hans/open-source/nanocl/references/objects/secret) | 按引用向工作负载提供值。 |
+
+用 [`Args`](/zh-Hans/open-source/nanocl/configuration/state-args) 传参，用 [`SubStates`](/zh-Hans/open-source/nanocl/configuration/substate) 组合文件。参见[完整预览与部署示例](/zh-Hans/open-source/nanocl/get-started/statefile)。
+
+## Statefile 架构 [#schema]
+
+<ApiSchema locale="zh-Hans" example={false} pointer="#/components/schemas/Statefile" />

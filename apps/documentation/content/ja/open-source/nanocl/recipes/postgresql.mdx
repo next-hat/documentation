@@ -1,0 +1,86 @@
+---
+title: "PostgreSQL を永続ボリュームで運用する"
+description: "PostgreSQL のデータを名前付きボリュームに保存し、Cargo を作り直した後に行を読み出します。"
+timestamp: 1798745007000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# PostgreSQL を永続ボリュームで運用する
+
+ホストのポートは公開しません。データベースのコンテナで `psql` を実行し、再デプロイ後にデータを確認します。
+
+## データベース用のシークレットを作成する [#secret]
+
+Bash と OpenSSL を備えた[検証用 Linux ホスト](/ja/open-source/nanocl/recipes#before)で `nanocl secret list` と `docker volume ls` を実行します。`docs.pg` と `docs-pgdata` が未使用であることを確認してください。既存のデータベースがあるボリュームでは初期化が省略されます。
+
+新しい Bash セッションでパスワードを一度だけ生成し、片付けまで同じセッションを使います。Statefile は CLI の環境変数 `DOCS_PG_PASSWORD` を読みます。生成に失敗したら中止し、トレースを無効にしたまま展開後の Secret は共有しないでください。
+
+```bash
+set +x
+DOCS_PG_PASSWORD=$(openssl rand -hex 32) && export DOCS_PG_PASSWORD
+test -n "$DOCS_PG_PASSWORD"
+```
+
+## データボリュームをマウントする [#storage]
+
+`postgresql.yml` に保存します。[PostgreSQL 17 イメージ](https://github.com/docker-library/docs/blob/master/postgres/README.md#pgdata)は `/var/lib/postgresql/data` にデータを保存します。PostgreSQL 18 からディレクトリ構成が変わるため、ここでは 17 を使います。
+
+<StatefileBlock example="recipes/postgresql" locale="ja" />
+
+## 変更を確認して適用する [#deploy]
+
+```sh
+nanocl context list
+nanocl state diff -s postgresql.yml --summary
+```
+
+作成対象が Secret `docs.pg` と Cargo `global.docs-postgres` だけであることを確認します。コンテキストや計画が異なれば、先に[接続先を確認](/ja/open-source/nanocl/configuration/contexts)します。
+
+```sh
+nanocl state apply -s postgresql.yml
+nanocl state status -s postgresql.yml
+nanocl ps --namespace global --kind cargo --wide
+```
+
+## 行が残ることを確認する [#persist]
+
+`nanocl state status` でレプリカが正常になるまで待ちます。`read` の入力待ちになったら、`nanocl ps` に表示される `global.docs-postgres` の実行中のコンテナ `db` の `NAME` をそのまま貼り付けます。 SQL クライアントはコンテナ内のローカルソケットに接続します。
+
+```sh
+read -r db
+nanocl exec "$db" -- psql -X -U postgres -d app -v ON_ERROR_STOP=1 \
+  -c 'CREATE TABLE probe (id integer PRIMARY KEY); INSERT INTO probe VALUES (42);'
+```
+
+Cargo だけを停止して削除します。[名前付きボリューム](https://docs.docker.com/engine/storage/volumes/) は Docker ホストに残ります。次の手順で使う Secret はそのまま残してください。
+
+```sh
+nanocl cargo stop global.docs-postgres &&
+  nanocl cargo remove global.docs-postgres
+```
+
+両方のコマンドが成功したら、同じパスワードで同じファイルを適用します。テーブルを照会する前に、新しいプロセス名を確認してください。
+
+```sh
+nanocl state apply -s postgresql.yml
+nanocl state status -s postgresql.yml
+nanocl ps --namespace global --kind cargo --wide
+read -r db
+nanocl exec "$db" -- psql -X -U postgres -d app -Atc 'SELECT id FROM probe;'
+```
+
+`42` が返れば成功です。テーブルがなければ追加で書き込む前にホストとボリュームを確認します。起動しない場合は `nanocl logs "$db"` と Secret の有無を調べます。初期化後のデータベースのパスワードは Secret の変更だけでは更新されません。
+
+## 後片付け [#cleanup]
+
+検証用データベースが不要になったら、Cargo と専用の Secret を削除します。
+
+```sh
+nanocl state remove -s postgresql.yml
+unset DOCS_PG_PASSWORD
+```
+
+**完全に削除する場合**は検証用ホストでのみ `docker volume rm docs-pgdata` を実行します。バックアップはローカルボリュームと別に保管してください。
+
+[Cargo が起動しない](/ja/open-source/nanocl/troubleshooting/cargo)

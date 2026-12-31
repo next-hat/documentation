@@ -1,6 +1,6 @@
 {
   "name": "next-hat-documentation",
-  "version": "0.18.11",
+  "version": "0.19.0",
   "private": true,
   "packageManager": "pnpm@12.31.0",
   "scripts": {
@@ -10,7 +10,9 @@
     "preview": "pnpm --filter @next-hat/documentation preview",
     "typecheck": "tsc --noEmit && pnpm --filter @next-hat/documentation typecheck && pnpm typecheck:ui",
     "typecheck:ui": "pnpm --filter @next-hat/ui exec tsc --noEmit --allowJs false --incremental false --types next,next/image-types/global,node",
-    "check": "node --test --test-isolation=none apps/documentation/lib/openapi.test.ts apps/documentation/lib/locales.test.ts && node scripts/check-content.ts && node scripts/check-translations.ts"
+    "cli:check": "node scripts/nanocl-cli.ts --check",
+    "cli:sync": "node scripts/nanocl-cli.ts --write",
+    "check": "node --test --test-isolation=none apps/documentation/lib/*.test.ts scripts/*.test.ts && node scripts/check-content.ts && node scripts/check-translations.ts"
   },
   "engines": {
     "node": ">=24.6.0"

@@ -1,0 +1,36 @@
+---
+title: "nanocl resource inspect"
+description: "リソースの詳細を確認する。"
+timestamp: 1798729204000
+---
+
+# nanocl resource inspect
+
+リソースの詳細を確認する。
+
+## 書式 [#usage]
+
+```text
+nanocl resource inspect [OPTIONS] <KEY>
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `<KEY>` | オブジェクトのキーまたは名前 |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `--display <DISPLAY>` | 出力形式（`yaml`、`toml`、`json`） |
+| `-h, --help` | ヘルプを表示 |
+
+## 例 [#example]
+
+```sh
+nanocl resource inspect docs-web.test
+```
+
+[ローカル HTTP で Cargo に接続する](/ja/open-source/nanocl/get-started/local-http) · [`nanocl resource`](/ja/open-source/nanocl/references/cli/nanocl-resource) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

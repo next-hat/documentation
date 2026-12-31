@@ -1,0 +1,49 @@
+---
+title: "组织与角色"
+description: "选择工作区、邀请同事并了解成员、管理员和所有者各自能执行的操作。"
+keywords: ["Next Hat Platform","Console","Registry","组织与角色"]
+timestamp: 1798738541000
+---
+
+# 组织与角色
+
+注册服务器或创建 Registry 凭据前，先在[控制台](https://next-hat.com/console)确认当前工作区。个人工作区和组织各自管理独立的资源。
+
+## 选择组织 [#workspace]
+
+打开左上角的选择器，选择组织，在 **Overview** 上方确认名称和角色。示例中，操作员是 **Northstar Operations** 的 **admin**。切换工作区会改变可见的机器、仓库和设置。
+
+![工作区选择器显示 Northstar Operations 和 admin 角色。](/img/platform/overview.png)
+
+如果看不到组织，请检查接受邀请的账号，并请所有者核实成员资格。此版本只有平台管理员可以创建工作区。组织管理员可以邀请他人加入现有工作区。
+
+## 选择所需的最小权限 [#permissions]
+
+以下权限适用于已启用对应服务的组织。例如，只需拉取镜像的部署账号使用 **Member** 即可。
+
+| 操作 | Member | Admin | Owner |
+| --- | --- | --- | --- |
+| 查看受监控机器 | 可以 | 可以 | 可以 |
+| 注册机器或修改 Edge 路由 | 不可以 | 可以 | 可以 |
+| 拉取私有镜像 | 可以 | 可以 | 可以 |
+| 推送镜像或删除标签 | 不可以 | 可以 | 可以 |
+| 邀请成员或管理员 | 不可以 | 可以 | 可以 |
+| 授予 Owner 角色 | 不可以 | 不可以 | 可以 |
+
+## 邀请同事 [#invite]
+
+1. 在选定的组织中打开 **Identity → Members → Invite member**。
+2. 输入接受邀请的账号邮箱，在 **Role** 中选择角色。展开 **Link expires in** 可更改默认的 7 天有效期。
+3. 选择 **Create invitation link**。关闭对话框前复制链接并私下发给受邀人。控制台仅显示一次该链接。
+
+![邀请 alex@example.com 的表单中角色为 Member，有效期为 7 天。](/img/platform/invite.png)
+
+请受邀人用受邀邮箱登录并接受邀请。在 **Members** 中搜索该邮箱确认角色。若误发链接，请先对待处理的邀请执行 **Revoke invitation**，再创建新邀请。
+
+## 修改或移除访问权限 [#review]
+
+在成员操作菜单选择 **Change role**。Admin 可以将 Member 提升为 Admin。要管理其他 Admin 或 Owner，请联系 Owner。至少保留一名活跃的 Owner。
+
+**Disable member** 和 **Remove from organization** 只影响当前组织的成员资格。账号及其他组织的成员资格会保留。请另行检查 Identity 群组和 SSO 权限。若仍无法访问服务，请[核对工作区和角色](/zh-Hans/platform/troubleshooting#access)。
+
+[角色与凭据](/zh-Hans/platform/references/access)

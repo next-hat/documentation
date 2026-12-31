@@ -1,0 +1,36 @@
+---
+title: "稼働中の VM を拡張する"
+description: "起動時に上限を設定し、変更後の QEMU、保存値、ゲストの容量を確認します。"
+timestamp: 1798739492000
+---
+
+# 稼働中の VM を拡張する
+
+## 上限を確認する [#limits]
+
+[desktop VM](/ja/open-source/nanocl/configuration/virtual-machine) は 2 vCPU、1024 MiB で起動し、`MaxCpu: 4` と `MaxMemory: 4096` まで拡張可能です。省略した上限は初期値と同じです。後から引き上げるにはランタイムの置き換えと停止が必要です。
+
+```sh
+nanocl vm status global.desktop
+nanocl vm resources global.desktop
+```
+
+`vm resources` に失敗したらランタイムイメージを確認します。独自の `HostConfig.Runtime` には `io.nanocl.vm-runtime-api=0.19`、`io.nanocl.vm-qmp=1`、`io.nanocl.vm-resize=1` のラベルが必要です。イメージを取得しても実行中の VM は変わりません。古いランタイムの置き換えには停止時間を確保します。
+
+## 変更後の合計を指定する [#targets]
+
+ホストの空き容量を確認し、`vm.yml` で `HostConfig.Cpu` を `4`、`HostConfig.Memory` を `2048` に変更します。上限は変えません。メモリの増分は 128 MiB の倍数です。
+
+```sh
+nanocl state diff -s vm.yml --summary
+nanocl state apply -s vm.yml
+nanocl vm resources global.desktop
+```
+
+同等の直接操作は `nanocl vm resize global.desktop --cpu 4 --memory 2048` です。値は合計です。`vm patch` と `--reload` はランタイムを置き換えるため、安易な再試行には使いません。
+
+## 永続化を確認する [#persist]
+
+`Cpu: 4`、`Memory: 2048`、`Persistent: true` を確認します。エラー時は `vm resources` を読み直します。QEMU が目標に達していても保存に失敗した場合、再起動前に同じ合計で再試行します。Linux 内で `lscpu` と `free -m` を確認し、必要ならデバイスをオンラインにします。
+
+ディスクは別操作です。`--disk-size` は 512 バイト単位の総バイト数です。先にバックアップしてください。暗号化、バッキングファイル、内部スナップショットのない raw または qcow2 が対象です。ゲスト側のパーティションとファイルシステムは別途拡張します。

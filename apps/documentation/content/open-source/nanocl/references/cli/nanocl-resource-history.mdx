@@ -1,0 +1,33 @@
+---
+title: "nanocl resource history"
+description: "List resource revisions or inspect one configuration."
+timestamp: 1798729204000
+---
+
+# nanocl resource history
+
+List resource revisions or inspect one configuration.
+
+## Usage [#usage]
+
+```text
+nanocl resource history [OPTIONS] <KEY>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<KEY>` | Resource name |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `--id <UUID>` | Inspect a single entry by ID |
+| `--limit <LIMIT>` | Page size from 1 to 100, default 50 |
+| `--offset <OFFSET>` | Entries to skip, newest first |
+| `--display <DISPLAY>` | `yaml`, `toml` or `json`. Lists use a table by default, details use your configured format |
+| `-h, --help` | Print help |
+
+[Route HTTP to a local Cargo](/open-source/nanocl/get-started/local-http) · [`nanocl resource`](/open-source/nanocl/references/cli/nanocl-resource) · [Command index](/open-source/nanocl/references/cli/commands)

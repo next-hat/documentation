@@ -1,0 +1,48 @@
+---
+title: "启动 Linux 虚拟机"
+description: "通过支持 DHCP 的磁盘启动，选择初始化方式并在关机前检查 QEMU 状态。"
+timestamp: 1798739492000
+---
+
+# 启动 Linux 虚拟机
+
+import StatefileBlock from '@/components/statefile_block'
+
+## 准备主机和磁盘 [#prepare]
+
+在 Linux 测试主机上准备兼容 0.19 的 QEMU 运行时和本地 Docker 桥接网络 `vm-private`。用 `docker network inspect vm-private` 检查，若不存在则用 `docker network create --driver bridge vm-private` 创建。客户机通过 DHCP 获得 Docker 地址。替换运行时可能导致 IP 变化。
+
+在守护进程主机上为每台虚拟机准备独占的可写磁盘副本。确保已配置 DHCP 客户端和自己的登录账号。运行中的虚拟机之间切勿共享可写磁盘。修改绝对路径并保存为 `vm.yml`。
+
+使用允许出站访问的纯 IPv4 网桥。确认客户机支持 DHCP，宿主机可以运行选定的 QEMU 镜像。
+
+<StatefileBlock example="advanced/vm" />
+
+## 首次启动前选择初始化方式 [#provisioning]
+
+- `CloudInit: false` 直接引导准备好的磁盘，不挂载初始化介质。仅需浏览器控制台时才启用 `Console`，其访问由守护进程操作权限控制。
+- 新云镜像可用 `CloudInit: true` 配合 `User` 和 `SshKey`，也可提供包含账户和密钥的完整 `CloudInitUserData`。自定义数据会替代生成的配置并保留在历史中，请勿包含秘密信息。重启不一定会重新执行首次启动模块。
+
+## 检查 QEMU 和客户机 [#verify]
+
+```sh
+nanocl state diff -s vm.yml --summary
+nanocl state apply -s vm.yml
+nanocl vm status global.desktop
+nanocl vm inspect global.desktop
+nanocl vm resources global.desktop
+```
+
+QEMU 运行时 Linux 可能仍在启动。请另行检查登录或服务。如果客户机 SSH 监听 22 端口，可使用以下完整配置通过 `ncproxy` 本地访问。
+
+<StatefileBlock example="advanced/vm-proxy" />
+
+```sh
+ssh -p 5555 YOUR_USER@127.0.0.1
+```
+
+## 正常关机 [#shutdown]
+
+[在线扩容虚拟机](/zh-Hans/open-source/nanocl/operations/vm-resize)，或执行 `nanocl vm stop global.desktop --timeout 120`。客户机需支持 ACPI 关机。超时后再次查看 `vm status`。`--force` 会立即断电，可能丢失写入。
+
+[无法连接虚拟机](/zh-Hans/open-source/nanocl/troubleshooting/vm)

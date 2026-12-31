@@ -1,0 +1,28 @@
+---
+title: "Nanocl CLI 0.18.1"
+description: "Проверяйте контексты, Cargo, Job и Statefile командами выпуска 0.18.1."
+timestamp: 1798742296000
+---
+
+# Nanocl CLI 0.18.1
+
+Проверяйте параметры через `--help` в версии 0.18.1. Не переносите `--wide` и `--json` из примеров 0.19 в старые команды.
+
+```sh
+nanocl --version
+nanocl context list
+nanocl state --help
+nanocl job --help
+```
+
+| Команда | Назначение |
+| --- | --- |
+| `nanocl context use NAME` | Выбрать сохранённый адрес. |
+| `nanocl cargo list --namespace global` | Показать Cargo в `global`. |
+| `nanocl cargo inspect global.docs-018` | Получить Cargo по ключу. |
+| `nanocl job inspect NAME` | Посмотреть данные Job. |
+| `nanocl state apply -s FILE` | Создать или обновить объекты. |
+| `nanocl state logs -s FILE -t 20` | Получить последние 20 строк журнала. |
+| `nanocl state remove -s FILE` | Удалить объекты после подтверждения. |
+
+[Первое развёртывание](/ru/open-source/nanocl/0.18/get-started/statefile) · [Nanocl 0.18](/ru/open-source/nanocl/0.18/references)

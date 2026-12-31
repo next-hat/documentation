@@ -1,0 +1,39 @@
+---
+title: "Domains and Edge"
+description: "Verify a domain, route HTTPS to your origin and check the response after the DNS change."
+keywords: [Edge, domains, DNS, TXT, ownership, hostname, origin, TLS passthrough]
+timestamp: 1798738541000
+---
+
+# Connect a hostname with Edge
+
+This example publishes `app.example.com` through Next Hat Edge. Replace it with a name you control. You need access to Edge, the DNS zone and a publicly reachable origin. For an organization, use an owner or administrator account.
+
+## Verify the parent domain [#ownership]
+
+1. In the [workspace](/platform#workspace) that will own the domain, open **Domains → Add domain**. Enter `example.com` and choose an available Edge destination.
+2. Create the TXT record shown in the Console. If your DNS provider appends `example.com`, enter only the relative name. Copy the full value.
+3. Select **Verify ownership**. Keep the TXT record for periodic checks. Traffic still uses the existing DNS records.
+
+## Configure the route before changing DNS [#route]
+
+Set **Hostname** to `app.example.com`. Use a separate public address such as `origin.example.net` for **Origin host or IP**. Pointing the origin back to the routed name would create a loop.
+
+- **HTTPS** — With **TLS passthrough**, the origin on port `443` must present a certificate valid for `app.example.com`.
+- **HTTP** — Forward to a listening HTTP port such as `80` or redirect to HTTPS once HTTPS works.
+
+![Edge route configuration with separate public hostname and origin and the HTTP and HTTPS settings.](/img/platform/edge.png)
+
+## Switch traffic and verify the application [#verify]
+
+Select **Create route and continue**. Record any existing DNS values so you can restore them. When ready, publish the exact records from **Traffic DNS** for this hostname. After propagation, choose **Check readiness**.
+
+```sh
+curl -i https://app.example.com/
+```
+
+Confirm the expected status and body. For a wildcard, test a real subdomain. If readiness succeeds but TLS fails, check the certificate served by the origin for the public hostname.
+
+[Deploy a private image](/guides/private-deployment) · [Troubleshooting](/platform/troubleshooting#edge)
+
+[Edge, VPN and Registry](/platform/references/network#edge)

@@ -1,0 +1,29 @@
+---
+title: "Что изменилось в Nanocl 0.19"
+description: "Подготовьтесь к переходу с 0.18, обновите команды и изучите новые руководства по эксплуатации."
+timestamp: 1798745411000
+---
+
+# Что изменилось в Nanocl 0.19
+
+[Стабильный выпуск 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · 2026-12-31
+
+> **Переходите с 0.18?** Запланируйте простой и [заново создайте кластер из Statefile](/ru/open-source/nanocl/migrate). Используйте CLI и демон версии 0.19 вместе. Отдельно сохраните данные приложений и диски ВМ.
+
+Впервые работаете с Nanocl? Начните с [первого развёртывания](/ru/open-source/nanocl#start).
+
+## Выбор команды [#operations]
+
+| Задача | Команда |
+| --- | --- |
+| [Проверить план изменений](/ru/open-source/nanocl/operations/statefiles) | `nanocl state diff --summary` |
+| [Проверить состояние и нагрузку](/ru/open-source/nanocl/operations/statefiles#status) | `nanocl state status` · `nanocl state stats` |
+| [Посмотреть результат запуска Job](/ru/open-source/nanocl/operations/jobs) | `nanocl job runs` |
+| [Изменить лимиты контейнера](/ru/open-source/nanocl/operations/resize) | `nanocl cargo resize` · `nanocl job resize` |
+| [Увеличить ресурсы ВМ и проверить сохранение](/ru/open-source/nanocl/operations/vm-resize) | `nanocl vm resize` · `nanocl vm resources` |
+
+## Обновление скриптов [#scripts]
+
+- `job history` теперь показывает версии конфигурации. Для идентификатора запуска используйте `job runs --id`.
+- Уберите `--filters` из команд вывода списков и `ps`. Для полных идентификаторов и меток времени найдите `--wide` в [справочнике CLI](/ru/open-source/nanocl/references/cli).
+- В [CI](/ru/open-source/nanocl/operations/automation) читайте один JSON-документ для `state diff --json` и по одной записи на строку для `state apply --yes --json`.

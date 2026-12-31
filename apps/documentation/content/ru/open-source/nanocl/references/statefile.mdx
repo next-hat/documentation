@@ -1,0 +1,37 @@
+---
+title: "Statefile"
+description: "Разделы Statefile Nanocl 0.19, соответствующие объекты и поля схемы демона."
+timestamp: 1798728749000
+---
+
+# Statefile
+
+import ApiSchema from '@/components/api_schema'
+
+Statefile описывает применяемую конфигурацию. Для Nanocl 0.19 укажите `ApiVersion: v0.19`. Для ресурсов контроллеров версия задаётся отдельно в `Kind`.
+
+```yaml filename="web.yml"
+ApiVersion: v0.19
+Namespace: global
+Cargoes:
+- Name: docs-web
+  Containers:
+  - Name: docs-web
+    Image: nginx:alpine
+```
+
+## Разделы файла [#sections]
+
+| Ключ | Назначение |
+| --- | --- |
+| [`Cargoes`](/ru/open-source/nanocl/references/objects/cargo) | Поддерживать работу именованных контейнеров в пространстве имён. |
+| [`VirtualMachines`](/ru/open-source/nanocl/references/objects/virtual-machine) | Загрузить гостевую систему с диска хоста. |
+| [`Jobs`](/ru/open-source/nanocl/references/objects/job) | Выполнить шаги по порядку под глобальным именем. |
+| [`Resources`](/ru/open-source/nanocl/references/objects/resource) | Настроить контроллер, например маршрут HTTP. |
+| [`Secrets`](/ru/open-source/nanocl/references/objects/secret) | Передать значения приложениям по ссылке. |
+
+Передавайте параметры через [`Args`](/ru/open-source/nanocl/configuration/state-args), объединяйте файлы через [`SubStates`](/ru/open-source/nanocl/configuration/substate). [Предпросмотр и развёртывание примера](/ru/open-source/nanocl/get-started/statefile).
+
+## Схема Statefile [#schema]
+
+<ApiSchema locale="ru" example={false} pointer="#/components/schemas/Statefile" />

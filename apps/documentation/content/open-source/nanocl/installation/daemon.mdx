@@ -1,0 +1,63 @@
+---
+title: "Install and verify the daemon"
+description: "Install the local components on a new Linux host, select the Docker socket and check the active Nanocl context."
+timestamp: 1798745411000
+---
+
+# Install and verify the daemon
+
+Use these steps on a **new Linux host** after [installing the CLI](/open-source/nanocl/installation/linux). For a remote daemon, select a [context](/open-source/nanocl/configuration/contexts) instead. If you have an older cluster, read the [migration guide](/open-source/nanocl/migrate) first.
+
+## Check the Docker server API [#docker-api]
+
+The Nanocl 0.19.0 installer uses Docker API 1.53. On the Linux host that will run Nanocl, check the maximum version the **server** accepts.
+
+```sh
+docker version --format '{{.Server.APIVersion}}'
+```
+
+Expect `1.53` or higher ([Docker Engine 29.2 or later](https://docs.docker.com/reference/api/engine/)). If the value is lower or the command fails, [check the Docker endpoint and version](/open-source/nanocl/troubleshooting#docker-api) before you continue.
+
+## Prepare the local socket group [#group]
+
+Check that the CLI reports 0.19 and that Docker responds. The installer expects an existing Unix group, `nanocl` by default. Members can manage workloads on this daemon. Only add authorized operators.
+
+```sh
+nanocl --version
+docker version
+getent group nanocl || sudo groupadd nanocl
+sudo usermod -aG nanocl "$USER"
+newgrp nanocl
+```
+
+## Install once [#install]
+
+In an empty directory, download the template that matches the stable 0.19.0 CLI. Check its digest and review the images, mounts and Docker socket before continuing. The installer starts the components immediately.
+
+```sh
+curl -fL https://raw.githubusercontent.com/next-hat/nanocl/9c4ecedb05317ff3801fbcb51554658a9d120d86/installer.yml -o installer.yml &&
+echo "45a16e324fa0265dce5ce4604fceaadbb3421682f6bc421601abb2ed0cf4e917  installer.yml" | sha256sum -c -
+```
+
+```sh
+cat installer.yml
+```
+
+```sh
+nanocl install --template ./installer.yml
+```
+
+The CLI detects the Docker endpoint. For a different socket or an existing custom group, pass `--docker-host unix:///var/run/docker.sock` or `--group GROUP` to the same [install command](/open-source/nanocl/references/cli/nanocl-install), adjusting the values for your host.
+
+## Check the selected daemon [#verify]
+
+```sh
+nanocl context list
+nanocl version
+nanocl ps
+nanocl metric list --wide --limit 5
+```
+
+On a fresh installation, wait for a recent `nanocl.io/metrs` sample from the target node. [Check node capacity](/open-source/nanocl/troubleshooting/cargo#placement) if the list stays empty.
+
+Check the active endpoint (normally `unix:///run/nanocl/nanocl.sock` on Linux) and both versions. If only `nanocl --version` works, check the selected context, socket access and installer output. An empty process list is fine on a new host. [Run your first Cargo](/open-source/nanocl/get-started/run-a-cargo).

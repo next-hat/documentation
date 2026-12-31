@@ -1,0 +1,41 @@
+---
+title: "nanocl vm history"
+description: "VM の履歴または設定を確認する。"
+timestamp: 1798731173000
+---
+
+# nanocl vm history
+
+VM の履歴または設定を確認する。
+
+## 書式 [#usage]
+
+```text
+nanocl vm history [OPTIONS] <KEY>
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `<KEY>` | VM の完全なキー |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `--id <UUID>` | ID で 1 件を確認 |
+| `--limit <LIMIT>` | 1 ページ 1～100 件。既定は 50 |
+| `--offset <OFFSET>` | 新しい順で読み飛ばす件数 |
+| `--display <DISPLAY>` | `yaml`、`toml`、`json`。既定では一覧は表、詳細は設定した形式 |
+| `-h, --help` | ヘルプを表示 |
+
+1 件の取得には `--id` を、ページ単位の取得には `--limit` と `--offset` を使います。`--display toml` には `--id` が必要です。
+
+## 例 [#example]
+
+```sh
+nanocl vm history global.desktop --limit 5
+```
+
+[Linux VM を起動する](/ja/open-source/nanocl/configuration/virtual-machine) · [`nanocl vm`](/ja/open-source/nanocl/references/cli/nanocl-vm) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

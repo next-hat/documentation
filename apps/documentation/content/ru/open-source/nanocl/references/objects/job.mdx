@@ -1,0 +1,18 @@
+---
+title: "Job"
+description: "Определите последовательность контейнеров и различайте конфигурацию задания и его запуски."
+timestamp: 1798728749000
+---
+
+# Job
+
+import ApiSchema from '@/components/api_schema'
+
+У Job глобальное имя `Name`. Каждый запуск создаёт новые контейнеры в порядке `Containers`. Ненулевой код завершения прерывает последовательность. Для постоянно работающего сервиса используйте [Cargo](/ru/open-source/nanocl/references/objects/cargo).
+
+- [`job history`](/ru/open-source/nanocl/references/cli/nanocl-job-history) показывает версии конфигурации, [`job runs`](/ru/open-source/nanocl/references/cli/nanocl-job-runs) — запуски и результаты.
+- [Запустите два шага](/ru/open-source/nanocl/operations/jobs) или [измените лимиты шага](/ru/open-source/nanocl/operations/resize).
+
+## JobPartial [#schema]
+
+<ApiSchema locale="ru" example={false} pointer="#/components/schemas/JobPartial" />

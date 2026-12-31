@@ -1,0 +1,52 @@
+---
+title: "nanocl"
+description: "Manage Nanocl workloads, deployments and installations."
+timestamp: 1798729204000
+---
+
+# nanocl
+
+Manage Nanocl workloads, deployments and installations.
+
+## Usage [#usage]
+
+```text
+nanocl [OPTIONS] <COMMAND>
+```
+
+## Subcommands [#commands]
+
+| Command | Description |
+| --- | --- |
+| [`nanocl state`](/open-source/nanocl/references/cli/nanocl-state) | Preview, apply, monitor or remove a Statefile deployment |
+| [`nanocl cargo`](/open-source/nanocl/references/cli/nanocl-cargo) | Manage Cargo workloads |
+| [`nanocl job`](/open-source/nanocl/references/cli/nanocl-job) | Manage Jobs and their executions |
+| [`nanocl vm`](/open-source/nanocl/references/cli/nanocl-vm) | Manage virtual machines |
+| [`nanocl resource`](/open-source/nanocl/references/cli/nanocl-resource) | Manage controller resources |
+| [`nanocl secret`](/open-source/nanocl/references/cli/nanocl-secret) | Manage secrets |
+| [`nanocl namespace`](/open-source/nanocl/references/cli/nanocl-namespace) | Manage namespaces |
+| [`nanocl context`](/open-source/nanocl/references/cli/nanocl-context) | Manage daemon contexts |
+| [`nanocl event`](/open-source/nanocl/references/cli/nanocl-event) | Query or follow events |
+| [`nanocl metric`](/open-source/nanocl/references/cli/nanocl-metric) | Query metrics |
+| [`nanocl node`](/open-source/nanocl/references/cli/nanocl-node) | Manage nodes (experimental) |
+| [`nanocl ps`](/open-source/nanocl/references/cli/nanocl-ps) | List runtime processes |
+| [`nanocl inspect`](/open-source/nanocl/references/cli/nanocl-inspect) | Inspect a process |
+| [`nanocl logs`](/open-source/nanocl/references/cli/nanocl-logs) | Read process logs |
+| [`nanocl stats`](/open-source/nanocl/references/cli/nanocl-stats) | Show process resource usage |
+| [`nanocl exec`](/open-source/nanocl/references/cli/nanocl-exec) | Execute a command inside a process |
+| [`nanocl kill`](/open-source/nanocl/references/cli/nanocl-kill) | Send a signal to a process |
+| [`nanocl info`](/open-source/nanocl/references/cli/nanocl-info) | Show information about the Nanocl host |
+| [`nanocl version`](/open-source/nanocl/references/cli/nanocl-version) | Show CLI and daemon versions |
+| [`nanocl backup`](/open-source/nanocl/references/cli/nanocl-backup) | Export the current configuration as Statefiles |
+| [`nanocl install`](/open-source/nanocl/references/cli/nanocl-install) | Install local Nanocl components |
+| [`nanocl uninstall`](/open-source/nanocl/references/cli/nanocl-uninstall) | Uninstall Nanocl components |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-H, --host <HOST>` | Daemon endpoint, normally `unix:///run/nanocl/nanocl.sock` on Linux |
+| `-h, --help` | Show help, or a summary with `-h` |
+| `-V, --version` | Print the CLI version |
+
+[Command index](/open-source/nanocl/references/cli/commands)

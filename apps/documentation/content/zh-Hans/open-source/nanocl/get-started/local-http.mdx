@@ -1,0 +1,46 @@
+---
+title: "通过本地 HTTP 访问 Cargo"
+description: "在代理主机上测试主机名，无需修改 DNS 或开放公网端口。"
+timestamp: 1798747218000
+---
+
+# 通过本地 HTTP 访问 Cargo
+
+import StatefileBlock from '@/components/statefile_block'
+
+## 保存规则 [#rule]
+
+在 Linux 测试主机上运行 `ncproxy` 和[监听 80 端口的 Nginx](/zh-Hans/open-source/nanocl/get-started/run-a-cargo)。先用 `nanocl resource list` 确认不会覆盖已有规则，再保存为 `proxy.yml`。
+
+<StatefileBlock example="get-started/proxy" locale="zh-Hans" />
+
+`Kind: ncproxy.io/rule` 使用[已注册的代理版本](/zh-Hans/open-source/nanocl/references/objects/resource#proxy-rule)。标准安装的 Nanocl 0.19 注册的是 `v0.16`。
+
+`Local` 只监听 `127.0.0.1`。后缀 `.c` 表示 Cargo。`Target.Port` 是副本内的端口。
+
+## 检查路由 [#verify]
+
+```sh
+nanocl state diff -s proxy.yml --summary
+nanocl state apply -s proxy.yml
+nanocl resource inspect docs-web.test
+curl --noproxy '*' -fsS --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+```
+
+在代理主机上运行 `curl`，应能看到 Nginx 页面。若失败，请检查主机名、目标键和 [Cargo 健康状态](/zh-Hans/open-source/nanocl/configuration/health-checks)。
+
+如果应用规则时返回 `502`，请[检查代理控制器](/zh-Hans/open-source/nanocl/troubleshooting/proxy#controller)。如果 `curl` 报错，请[跟踪 HTTP 请求](/zh-Hans/open-source/nanocl/troubleshooting/proxy#request)。
+
+## 结束练习 [#cleanup]
+
+只删除本练习中创建的两个对象。[下一步](/zh-Hans/open-source/nanocl/get-started/statefile)将用一个文件重新创建它们。
+
+请先停止 Cargo，再将其删除。存在运行中的副本时，普通删除操作会失败。
+
+```sh
+nanocl state remove -s proxy.yml
+nanocl cargo stop global.docs-web &&
+  nanocl cargo remove global.docs-web
+```
+
+[域名返回 502](/zh-Hans/open-source/nanocl/troubleshooting/proxy)

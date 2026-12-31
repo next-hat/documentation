@@ -1,0 +1,37 @@
+---
+title: "Choisir le démon cible"
+description: "Importez un contexte local, vérifiez le point d’accès et revenez au contexte précédent avant un déploiement."
+timestamp: 1798728899000
+---
+
+# Choisir le démon cible
+
+import StatefileBlock from '@/components/statefile_block'
+
+Un contexte choisit le démon auquel s’adresse la CLI. Un espace de noms regroupe des objets **dans** ce démon. Deux démons peuvent chacun héberger un Cargo `global.docs-web`.
+
+## Vérifier la sélection actuelle [#current]
+
+```sh
+nanocl context list --wide
+nanocl version
+```
+
+Relevez le nom du contexte et son adresse. Vérifiez si `HOST`, `NANOCL_HOST` ou l’option globale `--host` modifient la cible. En particulier, `HOST` remplace l’adresse sélectionnée.
+
+## Importer et sélectionner [#create-the-context]
+
+Sur un hôte Linux avec démon local, enregistrez cet exemple dans `lab.yml`. Choisissez un nom libre. L’import écrit `$HOME/.nanocl/contexts/lab.yml` et peut remplacer un fichier du même nom.
+
+<StatefileBlock example="advanced/context" />
+
+```sh
+nanocl context from lab.yml
+nanocl context use lab
+nanocl context list
+nanocl version
+```
+
+Pour un démon distant existant, utilisez le contexte et les fichiers de certificat client fournis par son administrateur. Conservez ces fichiers en lieu sûr. Vérifiez l’adresse et la version du serveur avant de [prévisualiser un changement](/fr/open-source/nanocl/operations/statefiles).
+
+Revenez avec `nanocl context use default` si vous étiez sur `default` ou remplacez ce nom par celui que vous avez noté. Contrôlez avec `nanocl context list`.

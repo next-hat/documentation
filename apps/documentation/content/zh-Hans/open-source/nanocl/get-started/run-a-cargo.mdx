@@ -1,0 +1,50 @@
+---
+title: "运行第一个 Cargo"
+description: "在测试主机上启动 Nginx，找到对应的 Cargo 并查看运行中的进程。"
+timestamp: 1798744990000
+---
+
+# 运行第一个 Cargo
+
+## 确认目标主机 [#target]
+
+使用[已安装 Nanocl](/zh-Hans/open-source/nanocl/installation) 的测试主机。创建资源前先检查当前上下文和两个版本。
+
+```sh
+nanocl --version
+nanocl context list
+nanocl version
+nanocl cargo list
+nanocl metric list --wide --limit 5
+```
+
+首次安装后，请等待目标节点上报新的 `nanocl.io/metrs` 指标。若列表持续为空，请[检查节点资源](/zh-Hans/open-source/nanocl/troubleshooting/cargo#placement)。
+
+`--version` 检查本地 CLI。`nanocl version` 还会连接守护进程。失败时请[检查安装和套接字](/zh-Hans/open-source/nanocl/installation/daemon)。两端都使用 0.19。如果已有 `global.docs-web`，请在整个教程中换用其他名称。
+
+## 启动 Nginx [#start]
+
+```sh
+nanocl cargo run docs-web nginx:alpine
+nanocl cargo inspect global.docs-web
+nanocl ps --namespace global --kind cargo
+```
+
+**Cargo** 用来描述应用。其键由命名空间（默认为 `global`）和名称（`docs-web`）组成。本例在一个副本内运行一个应用容器。在 `nanocl ps` 的输出中找到 `STATUS` 为 `running` 的 `nginx:alpine` 行，复制完整的 `NAME` 值。
+
+## 在容器内测试 [#test]
+
+将 `PROCESS` 替换为复制的值。应能看到 Nginx 欢迎页。请求仅在副本内发送，无需发布端口或固定 IP。
+
+```sh
+nanocl exec PROCESS -- wget -qO- http://127.0.0.1/
+```
+
+若要继续教程，请[更新此 Cargo](/zh-Hans/open-source/nanocl/get-started/update-a-cargo)。若要在此结束练习，请先停止再删除测试用的 Cargo。
+
+```sh
+nanocl cargo stop global.docs-web &&
+  nanocl cargo remove global.docs-web
+```
+
+[Cargo 无法启动](/zh-Hans/open-source/nanocl/troubleshooting/cargo)

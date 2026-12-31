@@ -1,0 +1,55 @@
+---
+title: "トラブルシューティング"
+description: "マシンのオフライン、メトリクスの欠落、イメージ取得失敗、Edge ルートのエラーを順に切り分けます。"
+keywords: ["Next Hat Platform","Monitoring","Edge","Registry","トラブルシューティング"]
+timestamp: 1798738541000
+---
+
+# トラブルシューティング
+
+トークンや DNS レコードを変更する前に、時刻、選択中の[ワークスペース](/ja/platform/organizations)、対象のリソースを記録します。再現できる症状から調べましょう。
+
+| 症状 | 最初の確認 |
+| --- | --- |
+| **Awaiting enrollment** | [コマンドとトークン](#enrollment) |
+| **Offline** | [最終ハートビート](#heartbeat) |
+| **Connected** · **Telemetry unavailable** | [最終計測時刻](#telemetry) |
+| `403` · `denied` | [アカウント、ロール、名前空間](#access) |
+| Edge · `502` · TLS | [オリジン、ルート、DNS](#edge) |
+
+## 最初の接続ができない [#enrollment]
+
+マシン名とワークスペースが対象と一致することを確認します。未使用のトークンが失効した場合は **Generate new token** で[登録](/ja/platform/monitoring-agent#enroll)をやり直します。チェックサムが一致しない場合は実行を中止し、コンソールから最新のコマンドをコピーします。
+
+**Awaiting first heartbeat** は登録が受理された状態です。[ネイティブサービス](/ja/platform/monitoring-agent#native)または [Docker コンテナ](/ja/platform/monitoring-agent#docker)を確認します。中断後はまず保存済みの認証情報を試し、使えない場合に限りエージェントを失効させて再登録します。
+
+## 接続済みのエージェントがオフラインになった [#heartbeat]
+
+接続後に 45 秒間ハートビートが届かないと **Offline** になります。サーバーは稼働している可能性があります。例では **Last observation** に **Stale** が付き、CPU 使用率は最後に取得した値です。
+
+![Agent offline の通知、古い計測時刻、以前の CPU 使用率。](/img/platform/agent-offline.png)
+
+Monitoring が有効か確認し、ホストの `date -u` とコンソールの時刻を比較します。エージェントのログで DNS や証明書のエラー、送信 HTTPS の遮断を調べます。復旧後は **Last heartbeat** が 2 回更新されることを確認します。
+
+## 接続済みでも計測値がない [#telemetry]
+
+最近のハートビートは API と通信できていることを示します。**Last observation** が横線なら有効な計測値がまだありません。CPU の 2 回目の計測を待ち、[取得できるメトリクス](/ja/platform/monitoring-agent#prepare)を確認します。
+
+![直近のハートビートと計測値がない状態を示す Telemetry unavailable の通知。](/img/platform/telemetry-unavailable.png)
+
+ルールが **Unknown** のときは、[インシデント](/ja/platform/alerts#incidents)が解消したと判断する前に該当の期間とメトリクスを確認します。欠測値をゼロとして扱わないでください。
+
+## サービスや操作が利用できない [#access]
+
+選択したワークスペースでサービスが有効か、[自分のロール](/ja/platform/organizations#permissions)が適切か確認します。Docker のログインに成功してもプッシュできない場合は **Registry** の名前空間とイメージ名の先頭を比較します。Member は取得のみ可能です。Nanocl で取得に失敗したら[コンテナの Secret を確認](/ja/guides/private-deployment#pull-secret)します。
+
+## Edge の応答が正しくない [#edge]
+
+[TLS パススルー](/ja/platform/domains#route)を使っている場合は例の 2 つのホスト名を置き換えます。HTTP と TLS の公開ホスト名を維持したまま、オリジンに直接接続して公開 URL と比較します。
+
+```sh
+curl -i --connect-to app.example.com:443:origin.example.net:443 https://app.example.com/
+curl -i https://app.example.com/
+```
+
+最初のリクエストが失敗する場合はオリジンの待ち受けポートと `app.example.com` 用の証明書を確認します。2 番目だけ失敗する場合は[ルート](/ja/platform/domains#verify)の **Origin host or IP**、ポート、**Traffic DNS** を確認し、必要なら元の DNS レコードに戻します。

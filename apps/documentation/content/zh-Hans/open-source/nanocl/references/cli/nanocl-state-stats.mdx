@@ -1,0 +1,38 @@
+---
+title: "nanocl state stats"
+description: "显示 Statefile 工作负载的资源用量。"
+timestamp: 1798729204000
+---
+
+# nanocl state stats
+
+显示 Statefile 工作负载的资源用量。
+
+## 用法 [#usage]
+
+```text
+nanocl state stats [OPTIONS] [-- <ARGS>...]
+```
+
+## 参数 [#arguments]
+
+| 参数 | 说明 |
+| --- | --- |
+| `[ARGS]...` | 在 `--` 后传入的 Statefile 参数 |
+
+## 选项 [#options]
+
+| 选项 | 说明 |
+| --- | --- |
+| `-s, --source <SOURCE>` | Statefile 路径或 URL |
+| `--no-stream` | 仅显示一次采样 |
+| `--wide` | 包含内存限制、网络与块设备 I/O 以及 PID 数量 |
+| `-h, --help` | 显示帮助 |
+
+## 示例 [#example]
+
+```sh
+nanocl state stats -s Statefile.yml --wide --no-stream
+```
+
+[检查 Statefile 部署](/zh-Hans/open-source/nanocl/operations/statefiles) · [`nanocl state`](/zh-Hans/open-source/nanocl/references/cli/nanocl-state) · [命令索引](/zh-Hans/open-source/nanocl/references/cli/commands)

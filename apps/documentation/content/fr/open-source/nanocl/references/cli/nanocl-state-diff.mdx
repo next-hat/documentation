@@ -1,0 +1,43 @@
+---
+title: "nanocl state diff"
+description: "Prévisualiser les changements sans modifier l’état du démon."
+timestamp: 1798729204000
+---
+
+# nanocl state diff
+
+Prévisualiser les changements sans modifier l’état du démon.
+
+## Syntaxe [#usage]
+
+```text
+nanocl state diff [OPTIONS] [-- <ARGS>...]
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `[ARGS]...` | Arguments du Statefile après `--` |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-s, --source <SOURCE>` | Chemin ou URL du Statefile |
+| `--json` | Émettre un document JSON en masquant les valeurs secrètes |
+| `--summary` | Afficher les actions prévues et leur nombre |
+| `--pager` | Paginer le résultat, comportement interactif par défaut des différences détaillées |
+| `--no-pager` | Afficher directement dans le terminal |
+| `--remove-orphans` | Prévisualiser les suppressions de `apply --remove-orphans` |
+| `-r, --reload` | Prévisualiser `apply --reload` |
+| `-h, --help` | Afficher l’aide |
+
+## Exemple [#example]
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state diff -s Statefile.yml --no-pager
+```
+
+[Contrôler un déploiement par Statefile](/fr/open-source/nanocl/operations/statefiles) · [`nanocl state`](/fr/open-source/nanocl/references/cli/nanocl-state) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands)

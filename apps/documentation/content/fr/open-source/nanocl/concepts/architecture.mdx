@@ -1,0 +1,41 @@
+---
+title: "Architecture d’un nœud"
+description: "Suivez une requête du client au démon, au stockage, à Docker et aux contrôleurs de routage."
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# Architecture d’un nœud
+
+<ConceptFlow kind="architecture" locale="fr" caption="Ce que le démon coordonne sur un nœud" />
+
+Ces guides partent d’un seul nœud. Les réseaux Docker nommés appartiennent à l’hôte. Prévoyez le placement et la capacité nécessaires.
+
+Le client `nanocl` envoie des requêtes API à `nanocld`. Le démon conserve les états souhaités
+et observés dans `nstore`, gère les processus Docker et publie des événements
+consommés par les contrôleurs proxy et DNS.
+
+L’installation par défaut comprend les composants suivants.
+
+- **nanocld / ndaemon** — contrôleur de l’API et des charges.
+- **nstore** — état persistant du plan de contrôle dans CockroachDB.
+- **nmetrics** — service de métriques hôte `metrsd`.
+- **ncproxy** — contrôleur proxy et plan de données Nginx intégrés dans le
+  même conteneur de service. Aucun service `nproxy` séparé.
+- **ncdns** — contrôleur DNS et plan de données dnsmasq intégrés dans le
+  même conteneur de service. Aucun service `ndns` séparé.
+- **ncvpnkit** — contrôleur réseau Docker Desktop, installé uniquement dans
+  cet environnement.
+
+## Identifier l’hôte [#scope]
+
+Identifiez le démon sélectionné avant tout changement. Les commandes Docker utilisent leur propre contexte. Si les inventaires divergent, comparez les deux points d’accès.
+
+```sh
+nanocl context list --wide
+nanocl version
+docker context show
+```
+
+[Contextes du démon](/fr/open-source/nanocl/configuration/contexts) · [Cargo, Job ou VM ?](/fr/open-source/nanocl/concepts/workloads)

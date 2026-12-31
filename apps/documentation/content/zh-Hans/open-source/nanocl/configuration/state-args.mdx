@@ -1,0 +1,32 @@
+---
+title: "向 Statefile 传递参数"
+description: "使用同一份 Statefile 指定不同的 Cargo 名称或镜像，在应用前检查渲染结果。"
+timestamp: 1798728899000
+---
+
+# 向 Statefile 传递参数
+
+import StatefileBlock from '@/components/statefile_block'
+
+将模板保存为 `web.yml`。两个 `String` 参数都没有默认值，必须在 `--` 后提供。分隔符之前的选项属于 Nanocl。
+
+<StatefileBlock example="advanced/args" />
+
+## 检查结果 [#preview]
+
+```sh
+nanocl state render -s web.yml -- --name docs-preview --image nginx:alpine
+nanocl state diff -s web.yml --summary -- --name docs-preview --image nginx:alpine
+```
+
+渲染会查询所选守护进程。确认 Cargo 名称为 `docs-preview`，镜像为 `nginx:alpine`，计划创建 `global.docs-preview`。若名称已占用，请在所有命令中更换。
+
+## 重复使用相同参数 [#apply]
+
+```sh
+nanocl state apply -s web.yml -- --name docs-preview --image nginx:alpine
+nanocl state status -s web.yml -- --name docs-preview --image nginx:alpine
+nanocl state remove -s web.yml -- --name docs-preview --image nginx:alpine
+```
+
+最后一条命令确认后删除示例。更改 `--name` 将选择其他工作负载。可通过[组合多个文件](/zh-Hans/open-source/nanocl/configuration/substate)集中管理相关参数。

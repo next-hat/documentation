@@ -1,0 +1,18 @@
+---
+title: "Job"
+description: "Définissez une suite de conteneurs et distinguez la configuration du Job de chaque exécution."
+timestamp: 1798728749000
+---
+
+# Job
+
+import ApiSchema from '@/components/api_schema'
+
+Un Job possède un `Name` global. Chaque exécution crée des conteneurs et suit l’ordre de `Containers`. Un code de sortie non nul interrompt la séquence. Pour un service continu, utilisez un [Cargo](/fr/open-source/nanocl/references/objects/cargo).
+
+- [`job history`](/fr/open-source/nanocl/references/cli/nanocl-job-history) liste les révisions de configuration. [`job runs`](/fr/open-source/nanocl/references/cli/nanocl-job-runs) liste les exécutions et leurs résultats.
+- [Exécuter deux étapes](/fr/open-source/nanocl/operations/jobs) ou [modifier les limites d’une étape](/fr/open-source/nanocl/operations/resize).
+
+## JobPartial [#schema]
+
+<ApiSchema locale="fr" example={false} pointer="#/components/schemas/JobPartial" />

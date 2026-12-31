@@ -1,0 +1,35 @@
+ApiVersion: $NANOCL_VERSION
+Namespace: global
+Cargoes:
+- Name: docs-node
+  PortBindings:
+    3000/tcp:
+    - HostIp: 127.0.0.1
+      HostPort: "18081"
+  Containers:
+  - Name: api
+    Image: node:24-alpine
+    User: node
+    Cmd:
+    - node
+    - -e
+    - |
+      const http = require('node:http')
+      http.createServer((req, res) => {
+        if (req.url === '/health') return res.end('ok\n')
+        if (req.url !== '/api') {
+          res.writeHead(404)
+          return res.end()
+        }
+        res.setHeader('Content-Type', 'application/json')
+        res.end(JSON.stringify({version: 'v1'}) + '\n')
+      }).listen(3000, '0.0.0.0')
+    Healthcheck:
+      Test:
+      - CMD
+      - node
+      - -e
+      - "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      Interval: 5000000000
+      Timeout: 3000000000
+      Retries: 3

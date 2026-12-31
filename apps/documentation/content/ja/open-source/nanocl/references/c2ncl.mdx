@@ -1,0 +1,34 @@
+---
+title: "c2ncl で Docker Compose を変換する"
+description: "Compose ファイルを変換し、生成した Statefile を Nanocl 0.19 のスキーマと照合して変更をプレビューします。"
+timestamp: 1798739298000
+---
+
+# c2ncl で Docker Compose を変換する
+
+`c2ncl` で `docker-compose.yml` から Statefile の下書きを作成します。インストール済みのオプションを確認し、出力先には新しいファイルを指定してください。出力形式はコンバーターのバージョンに依存します。
+
+```sh
+c2ncl --version
+c2ncl --help
+```
+
+| オプション | パス |
+| --- | --- |
+| `-i`, `--in-file` | Docker Compose · `docker-compose.yml` |
+| `-o`, `--out-file` | Nanocl · `review.yml` |
+
+```sh
+c2ncl --in-file docker-compose.yml --out-file review.yml
+```
+
+## Nanocl 0.19 向けに確認する [#review]
+
+`review.yml` を [Statefile リファレンス](/ja/open-source/nanocl/references/statefile)と照合します。`ApiVersion: v0.19` と各 Cargo の `Containers` 内の名前を確認します。テスト用デーモンを指定する前にポート、ネットワーク、マウント、環境変数を点検します。旧形式の場合は[移行ガイド](/ja/open-source/nanocl/migrate)に従います。
+
+```sh
+nanocl context list --wide
+nanocl state diff -s review.yml --summary
+```
+
+[`nanocl state diff`](/ja/open-source/nanocl/references/cli/nanocl-state-diff) · [デプロイレシピ](/ja/open-source/nanocl/recipes)

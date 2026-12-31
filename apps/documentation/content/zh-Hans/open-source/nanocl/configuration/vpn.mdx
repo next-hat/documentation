@@ -1,0 +1,32 @@
+---
+title: "通过 VPN 访问内部服务"
+description: "在内部地址上组合 ncdns 与 ncproxy，用已连接的设备检查解析与路由。"
+timestamp: 1798730755000
+---
+
+# 通过 VPN 访问内部服务
+
+import StatefileBlock from '@/components/statefile_block'
+
+使用已有 VPN，确保能路由到 Nanocl 内部网关，DNS 解析器能查询 `ncdns`。若使用 Next Hat Platform，请先[连接设备](/zh-Hans/platform/vpn)并检查目标 CIDR。
+
+## 使 DNS 与 HTTP 使用同一地址 [#route]
+
+保存为 `private.yml`。`IpAddress: Internal` 将名称解析为网桥地址，`Network: Internal` 在该地址监听。创建命名空间不会自动配置 VPN 路由。
+
+<StatefileBlock example="advanced/vpn-cargo" />
+
+```sh
+nanocl state diff -s private.yml --summary
+nanocl state apply -s private.yml
+nanocl state status -s private.yml
+```
+
+## 从已连接的 Linux 设备测试 [#check]
+
+```sh
+getent ahostsv4 docs-private.internal
+curl -fsS http://docs-private.internal/
+```
+
+若名称解析失败，检查解析器和 DNS 规则。若地址正确但请求超时，检查到该地址的路由。若代理返回错误，检查 [Cargo 和规则](/zh-Hans/open-source/nanocl/operations/statefiles)。用 `nanocl state remove -s private.yml` 删除示例。

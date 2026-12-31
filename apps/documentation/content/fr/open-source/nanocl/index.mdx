@@ -1,0 +1,43 @@
+---
+title: "Nanocl 0.19"
+description: "Choisissez l’installation ou la migration, déployez un serveur web et gérez vos Cargos, VM et Jobs avec des Statefiles."
+timestamp: 1798745411000
+---
+
+import License from '@/components/license'
+
+# Nanocl 0.19
+
+[Version stable 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · [Nightly](/fr/open-source/nanocl/nightly) · [0.18.1](/fr/open-source/nanocl/0.18)
+
+Nanocl exécute des conteneurs et des machines virtuelles sur votre infrastructure. Décrivez la configuration souhaitée dans un fichier YAML appelé **Statefile**, prévisualisez les changements avec `nanocl state diff`, puis laissez le démon les appliquer.
+
+> **Vous utilisez déjà la 0.18 ?** [Préparez la migration](/fr/open-source/nanocl/migrate) avant l’installation. La 0.19 impose de recréer le cluster depuis les Statefiles.
+
+## Déployer un serveur web [#start]
+
+1. [Installez la CLI et le démon](/fr/open-source/nanocl/installation), puis [lancez Nginx](/fr/open-source/nanocl/get-started/run-a-cargo) dans un Cargo.
+2. [Changez l’image et restaurez une révision](/fr/open-source/nanocl/get-started/update-a-cargo), puis [configurez la route HTTP locale](/fr/open-source/nanocl/get-started/local-http).
+3. [Déployez le même service avec un Statefile](/fr/open-source/nanocl/get-started/statefile). Si vous disposez déjà d’un hôte de test, vous pouvez commencer ici.
+
+## Recettes de déploiement [#recipes]
+
+[PostgreSQL](/fr/open-source/nanocl/recipes/postgresql) · [Redis](/fr/open-source/nanocl/recipes/redis) · [Node.js](/fr/open-source/nanocl/recipes/nodejs) · [Frontend et backend](/fr/open-source/nanocl/recipes/frontend-backend)
+
+[Choisir une recette](/fr/open-source/nanocl/recipes) · [Déployer une image privée](/fr/guides/private-deployment)
+
+## Exploiter un déploiement [#operations]
+
+| Objectif | Guide |
+| --- | --- |
+| Diagnostiquer un service dégradé | [Différences, état, journaux et mesures](/fr/open-source/nanocl/operations/statefiles) |
+| Exécuter une tâche ponctuelle | [Étapes, exécutions et historique d’un Job](/fr/open-source/nanocl/operations/jobs) |
+| Modifier les limites de CPU ou de mémoire | [Redimensionner un Cargo ou un Job](/fr/open-source/nanocl/operations/resize) |
+| Administrer un système Linux invité | [Démarrer une VM](/fr/open-source/nanocl/configuration/virtual-machine) · [Ajouter CPU, mémoire ou disque](/fr/open-source/nanocl/operations/vm-resize) |
+| Déployer depuis la CI | [Vérifier le flux JSON](/fr/open-source/nanocl/operations/automation) |
+
+[Nouveautés de la 0.19](/fr/open-source/nanocl/changelog) · [CLI](/fr/open-source/nanocl/references/cli) · [Statefile](/fr/open-source/nanocl/references/statefile) · [API v0.19](/fr/open-source/nanocl/references/api/v0.19)
+
+[Concepts de Nanocl](/fr/open-source/nanocl/concepts) · [Dépannage](/fr/open-source/nanocl/troubleshooting) · [Références](/fr/open-source/nanocl/references)
+
+<License locale="fr" />

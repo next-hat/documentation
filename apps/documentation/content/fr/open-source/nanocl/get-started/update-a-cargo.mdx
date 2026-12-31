@@ -1,0 +1,31 @@
+---
+title: "Changer l’image d’un Cargo"
+description: "Remplacez le serveur web et utilisez l’historique pour vérifier ou annuler la modification."
+timestamp: 1798739492000
+---
+
+# Changer l’image d’un Cargo
+
+## Relever la révision actuelle [#revision]
+
+Reprenez [le premier Cargo](/fr/open-source/nanocl/get-started/run-a-cargo). Notez l’identifiant de la révision qui utilise `nginx:alpine`. L’image suivante sert aussi du HTTP sur le port 80.
+
+```sh
+nanocl cargo history global.docs-web
+nanocl cargo patch global.docs-web --image httpd:alpine
+nanocl cargo inspect global.docs-web
+nanocl ps --namespace global --kind cargo
+```
+
+Vérifiez l’image et le processus. La clé du Cargo reste stable, mais l’identifiant du processus peut changer. Si la mise à jour bloque, consultez `nanocl cargo logs global.docs-web` et les [conditions de disponibilité](/fr/open-source/nanocl/configuration/health-checks).
+
+## Rétablir Nginx [#restore]
+
+Remplacez `REVISION_ID` par l’identifiant relevé. La restauration concerne la configuration. Les données des volumes montés ont leur propre cycle de vie.
+
+```sh
+nanocl cargo revert global.docs-web REVISION_ID
+nanocl cargo inspect global.docs-web
+```
+
+[Acheminer le trafic HTTP vers ce Cargo](/fr/open-source/nanocl/get-started/local-http)

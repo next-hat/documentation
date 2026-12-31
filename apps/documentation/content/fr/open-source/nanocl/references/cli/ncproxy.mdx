@@ -1,0 +1,18 @@
+---
+title: "ncproxy"
+description: "Repérez les répertoires de configuration et d’état du contrôleur proxy de Nanocl 0.19."
+timestamp: 1798729297000
+---
+
+# ncproxy
+
+`ncproxy` traduit les [règles de proxy](/fr/open-source/nanocl/references/objects/resource#proxy-rule) en configuration Nginx. Utilisez le [guide HTTP local](/fr/open-source/nanocl/get-started/local-http) pour publier un service via le contrôleur installé.
+
+```text
+ncproxy --state-dir <STATE_DIR> [--nginx-dir <NGINX_DIR>]
+```
+
+- `--state-dir` désigne le répertoire d’état obligatoire.
+- `--nginx-dir` vaut `/etc/nginx` par défaut.
+
+Réservez `--recover-nginx-fences` et `--acknowledge-nginx-stopped` à la récupération hors ligne. Tous les contrôleurs, processus Nginx et lanceurs partageant cet état ou `/run` doivent rester arrêtés pendant toute la récupération.

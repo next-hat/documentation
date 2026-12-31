@@ -1,0 +1,65 @@
+---
+title: "Nanocl Nightly のインストール"
+description: "公開された 0.19.0 Nightly CLI を使うか、同じリビジョンからビルドします。テスト用デーモンのチャンネルとリビジョンを確認します。"
+timestamp: 1798745411000
+---
+
+# Nanocl Nightly のインストール
+
+公開された 0.19.0 Nightly CLI を使うか、同じリビジョンからビルドします。テスト用デーモンのチャンネルとリビジョンを確認します。
+
+[0.19.0 Nightly](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0-nightly) · [ca26df87](https://github.com/next-hat/nanocl/tree/ca26df87a22e6c9ffa2b060f73c7b872d83655b0)
+
+## CLI アーカイブを選ぶ [#binary]
+
+隔離したホストで新しいディレクトリを作ります。使用する環境のアーカイブをダウンロードし、展開前に SHA-256 を照合します。一致しない場合は中止してください。以下の値は上記のスナップショット用です。安定版も同じファイル名を使います。
+
+[Linux · amd64](https://github.com/next-hat/nanocl/releases/download/nanocl-0.19.0-nightly/nanocl_0.19.0_linux_amd64.tar.gz) · [macOS · Apple Silicon](https://github.com/next-hat/nanocl/releases/download/nanocl-0.19.0-nightly/nanocl_0.19.0_mac_aarch64.tar.gz) · [Windows · amd64](https://github.com/next-hat/nanocl/releases/download/nanocl-0.19.0-nightly/nanocl_0.19.0_windows_amd64.tar.gz)
+
+```text
+b671efcfe7af467de80fe1cc72d6a852a488ed740b2cfbd65f30a39f05eb6ce3  nanocl_0.19.0_linux_amd64.tar.gz
+9f7ef4764dfc5db3906b18b4897dcd28171e6bb2f522bfedaac0a4fd4fc506e2  nanocl_0.19.0_mac_aarch64.tar.gz
+3bf6d9e63eb4b2f290a34848e6ac334eee22669fe35a5ac323e3164b0ebc152c  nanocl_0.19.0_windows_amd64.tar.gz
+```
+
+Linux · amd64
+
+```sh
+echo "b671efcfe7af467de80fe1cc72d6a852a488ed740b2cfbd65f30a39f05eb6ce3  nanocl_0.19.0_linux_amd64.tar.gz" | sha256sum -c - &&
+tar -xzf nanocl_0.19.0_linux_amd64.tar.gz &&
+export PATH="$PWD/bin:$PATH" &&
+nanocl --version
+```
+
+## Linux でソースからビルドする場合 [#build]
+
+ローカルでビルドする場合は Git、rustup、C コンパイラ、pkg-config、OpenSSL 開発用ヘッダー、systemd のユーザーセッションを用意します。以後の手順は同じ端末で実行します。
+
+```sh
+git clone --branch nanocl-0.19.0-nightly --depth 1 https://github.com/next-hat/nanocl.git nanocl-nightly
+cd nanocl-nightly
+test "$(git rev-parse HEAD)" = ca26df87a22e6c9ffa2b060f73c7b872d83655b0 &&
+systemd-run --user --scope -p CPUQuota=300% -- env NANOCL_CHANNEL=nightly CARGO_BUILD_JOBS=2 cargo build --locked --bin nanocl &&
+export PATH="$PWD/target/debug:$PATH" &&
+nanocl --version
+```
+
+## デーモンを確認する [#daemon]
+
+新しい Linux テストホストで [Docker API](/ja/open-source/nanocl/installation/daemon#docker-api) と[ソケットのグループ](/ja/open-source/nanocl/installation/daemon#group)を確認します。Nightly CLI のディレクトリで対応するテンプレートをダウンロードし、ハッシュ値、イメージ、マウントを確認してから進めてください。
+
+```sh
+curl -fL https://raw.githubusercontent.com/next-hat/nanocl/ca26df87a22e6c9ffa2b060f73c7b872d83655b0/installer.yml -o installer.yml &&
+echo "c990076970407275e926575ae637e6d2e33cb544df459b883ce2284fe956c841  installer.yml" | sha256sum -c - &&
+cat installer.yml
+```
+
+コマンドを実行するとコンポーネントがすぐに起動します。タグが指すイメージは変わる場合があります。両方の `Channel` が `nightly` であることを確認し、各 `Commit ID` を個別に記録してください。
+
+```sh
+nanocl install --template ./installer.yml
+nanocl context list --wide
+nanocl version
+```
+
+[HTTP API](/ja/open-source/nanocl/nightly/references/api) · [初回デプロイ](/ja/open-source/nanocl/nightly/get-started/statefile)

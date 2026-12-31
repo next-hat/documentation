@@ -1,0 +1,40 @@
+---
+title: "Servir du HTTPS avec un secret TLS"
+description: "Créez un secret TLS depuis des fichiers PEM existants et testez une route HTTPS sur l’hôte du proxy."
+timestamp: 1798728899000
+---
+
+# Servir du HTTPS avec un secret TLS
+
+import StatefileBlock from '@/components/statefile_block'
+
+## Créer le secret dans un environnement de test [#secret]
+
+Remplacez `app.example.com` par un nom que vous gérez. Sur le poste client, préparez sa chaîne de certificats PEM de confiance et la clé privée correspondante. Vérifiez que `cert.docs`, `docs-tls` et le nom de la route sont libres.
+
+```sh
+nanocl secret create cert.docs tls \
+  --certificate-path ./fullchain.pem \
+  --certificate-key-path ./privkey.pem
+```
+
+La CLI lit les fichiers localement et transmet leur contenu au démon sélectionné. Conservez les clés privées hors des fichiers de déploiement et des journaux partagés.
+
+## Référencer le secret dans ncproxy [#proxy]
+
+Enregistrez `https.yml` avec votre nom d’hôte. `Network: Local` limite l’écoute à l’hôte du proxy. `Ssl` référence le secret par son nom. Nginx reçoit du HTTP sur le port 80.
+
+<StatefileBlock example="advanced/secret-tls-cargo" />
+
+```sh
+nanocl state diff -s https.yml --summary
+nanocl state apply -s https.yml
+curl -fsS --resolve app.example.com:443:127.0.0.1 https://app.example.com/
+```
+
+Exécutez `curl` sur l’hôte du proxy. La page Nginx doit s’afficher. En cas d’échec de validation, vérifiez le nom, la chaîne de certificats et le magasin de confiance. Retirez la route et le Cargo avant de supprimer le secret de test.
+
+```sh
+nanocl state remove -s https.yml
+nanocl secret remove cert.docs
+```

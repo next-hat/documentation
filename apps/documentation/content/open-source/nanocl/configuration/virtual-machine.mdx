@@ -1,0 +1,48 @@
+---
+title: "Boot a Linux VM"
+description: "Boot an existing disk with DHCP, choose a provisioning method and check the QEMU state before shutdown."
+timestamp: 1798739492000
+---
+
+# Boot a Linux VM
+
+import StatefileBlock from '@/components/statefile_block'
+
+## Prepare the host and disk [#prepare]
+
+Use a Linux test host with the 0.19 QEMU runtime and a local Docker bridge named `vm-private`. Check `docker network inspect vm-private`. If the network does not exist, create it with `docker network create --driver bridge vm-private`. The runtime offers the Docker address to the guest over DHCP. Replacing the runtime can change the IP.
+
+Give each VM its own writable disk on the daemon host. Use a copy with a working DHCP client and your own login already configured. Never share a writable image between running VMs. Save as `vm.yml` and adjust the absolute path.
+
+Use an IPv4-only bridge with outbound access. Check that the guest accepts DHCP and that the host can run the selected QEMU image.
+
+<StatefileBlock example="advanced/vm" />
+
+## Choose provisioning before the first boot [#provisioning]
+
+- `CloudInit: false` boots the prepared disk without a seed. Leave `Console` off unless you need the browser console. Its access follows daemon operator permissions.
+- For a fresh cloud image, use `CloudInit: true` with `User` and `SshKey`, or supply complete `CloudInitUserData` including the accounts and keys. Custom data replaces generated provisioning. It is retained in history, so keep secrets out. Restarting alone may not rerun first-boot modules.
+
+## Check QEMU and the guest [#verify]
+
+```sh
+nanocl state diff -s vm.yml --summary
+nanocl state apply -s vm.yml
+nanocl vm status global.desktop
+nanocl vm inspect global.desktop
+nanocl vm resources global.desktop
+```
+
+QEMU can be running while Linux is still booting. Check the guest login or service separately. For local SSH through `ncproxy`, use this complete variant if the guest runs SSH on port 22.
+
+<StatefileBlock example="advanced/vm-proxy" />
+
+```sh
+ssh -p 5555 YOUR_USER@127.0.0.1
+```
+
+## Shut down gracefully [#shutdown]
+
+[Grow the running VM](/open-source/nanocl/operations/vm-resize) or run `nanocl vm stop global.desktop --timeout 120`. The guest must handle ACPI shutdown. After a timeout, check `vm status` again. `--force` cuts power immediately and can lose writes.
+
+[A VM is unreachable](/open-source/nanocl/troubleshooting/vm)

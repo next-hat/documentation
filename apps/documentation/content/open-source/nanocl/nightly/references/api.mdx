@@ -1,0 +1,18 @@
+---
+title: "Nanocl Nightly · HTTP"
+description: "Identify a nightly daemon and compare its API with the pinned OpenAPI contract."
+timestamp: 1798743696000
+---
+
+# Nanocl Nightly · HTTP
+
+The Unix socket connects to the local daemon, independently of the selected CLI context. The first request returns HTTP 202. The second reports the version. Run both as an authorized user on the daemon host.
+
+```sh
+curl -sSI --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/_ping
+curl -fsS --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/version
+```
+
+Check `Channel` and `CommitId` in the second response. Compare the version with the snapshot before using the shared v0.19 operation list. If the builds differ, inspect the specification from that daemon revision.
+
+[Snapshot](https://github.com/next-hat/nanocl/blob/ecdbaaf3da71248418b8316d439ce9ad0fef91aa/bin/nanocld/specs/swagger.yaml) · [OpenAPI v0.19](/open-source/nanocl/references/api/v0.19) · [CLI Nightly](/open-source/nanocl/nightly/references/cli)

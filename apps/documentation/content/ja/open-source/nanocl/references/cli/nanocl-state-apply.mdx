@@ -1,0 +1,46 @@
+---
+title: "nanocl state apply"
+description: "Statefile のオブジェクトを作成または更新する。"
+timestamp: 1798729204000
+---
+
+# nanocl state apply
+
+Statefile のオブジェクトを作成または更新する。
+
+## 書式 [#usage]
+
+```text
+nanocl state apply [OPTIONS] [-- <ARGS>...]
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `[ARGS]...` | `--` の後に渡す Statefile 引数 |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `-s, --source <SOURCE>` | Statefile のパスまたは URL |
+| `-f, --follow` | デプロイした Cargo のログを追跡 |
+| `-y, --yes` | 確認を省略して要約を表示 |
+| `--json` | 標準出力に 1 行 1 レコードの JSON を出力。`--yes` が必須 |
+| `--wide` | 適用後にプロセス、リビジョン、イメージの完全な ID を表示 |
+| `-r, --reload` | 変更がなくても再適用。ワークロードの置換や Job の再実行が発生する場合があります |
+| `--remove-orphans` | 孤立したオブジェクトを削除。先に `state diff` で同じオプションを確認 |
+| `-h, --help` | ヘルプを表示 |
+
+> 自動化で `--json` を使うには `--yes` が必要で、`--follow` や `--wide` とは併用できません。
+
+## 例 [#example]
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state apply -s Statefile.yml
+nanocl state status -s Statefile.yml
+```
+
+[Statefile から Web サーバーをデプロイする](/ja/open-source/nanocl/get-started/statefile) · [CI でデプロイを検証する](/ja/open-source/nanocl/operations/automation) · [`nanocl state`](/ja/open-source/nanocl/references/cli/nanocl-state) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

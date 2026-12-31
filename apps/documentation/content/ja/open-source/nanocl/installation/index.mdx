@@ -1,0 +1,46 @@
+---
+title: "Nanocl 0.19 のインストール"
+description: "OS に合う CLI を選び、Docker ホストを準備してローカルまたはリモートのデーモンを確認します。"
+timestamp: 1798745411000
+---
+
+# Nanocl 0.19 のインストール
+
+> **既存クラスタをお使いですか？** 先に [0.18 からの移行](/ja/open-source/nanocl/migrate)を計画してください。0.19 ではクラスタの再作成が必要です。
+
+> **安定版** · [Nanocl 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · [0.18.1](/ja/open-source/nanocl/0.18/installation) · [Nightly](/ja/open-source/nanocl/nightly/installation)
+
+## 1. CLI をインストールする [#installation-guides]
+
+コマンドを実行するマシンに `nanocl` をインストールします。方法を **1 つ**選び、[リリースファイル](https://github.com/next-hat/nanocl/releases)でバージョンとアーキテクチャを確認します。
+
+| OS | アーキテクチャ | インストール方法 |
+| --- | --- | --- |
+| [Linux](/ja/open-source/nanocl/installation/linux) | amd64 | `.deb` · `.tar.gz` · Cargo |
+| [macOS](/ja/open-source/nanocl/installation/macos) | Apple Silicon (aarch64) | `.tar.gz` · Cargo |
+| [Windows](/ja/open-source/nanocl/installation/windows) | amd64 | PowerShell · WSL |
+
+## 2. デーモンを選ぶ [#prerequisites]
+
+Nanocl 0.19.0 には [Docker API 1.53](/ja/open-source/nanocl/installation/daemon#docker-api) に対応する Linux ホストが必要です（Docker Engine 29.2 以降）。
+
+- **新しい Linux ホスト。** アプリケーションを実行するホストに [Docker Engine](https://docs.docker.com/engine/install/) をインストールします。`docker version` でクライアントとサーバーの両方を確認し、[デーモンとコントローラーをインストール](/ja/open-source/nanocl/installation/daemon)します。
+- **既存の 0.19 デーモン。** 管理者から接続先とクライアント設定を取得し、手元の端末で[コンテキストを選択](/ja/open-source/nanocl/configuration/contexts)します。端末には CLI だけで十分です。
+
+Docker Desktop では Docker のコンテキストと[インストールオプション](/ja/open-source/nanocl/references/cli/nanocl-install)を確認します。ソケットとグループの手順は Linux 上の Docker Engine 用です。
+
+## 3. 両方のバージョンを確認する [#verify]
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+両方の `Channel` が `stable`、バージョンがどちらも `0.19.0` であることを確認します。CLI とデーモンのコミット ID は別々です。
+
+接続先と CLI、デーモンがともに 0.19 であることを確認し、[テストホストで Nginx を起動します](/ja/open-source/nanocl/get-started/run-a-cargo)。
+
+## リリースチャネル [#release-channels]
+
+通常のデプロイには **stable** を使います。互換性のない変更を含む可能性がある **nightly** は分離したテストホストで試します。

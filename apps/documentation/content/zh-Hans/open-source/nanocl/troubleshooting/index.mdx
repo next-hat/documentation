@@ -1,0 +1,35 @@
+---
+title: "Nanocl 故障排查"
+description: "定位守护进程连接、Cargo、代理请求、虚拟机或 Job 首次失败的步骤。"
+timestamp: 1798747218000
+---
+
+# Nanocl 故障排查
+
+先检查选中的上下文。若部署的对象不同，请替换示例名称。配置转储、凭据和未经脱敏的日志应保密。
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+若 CLI 能显示版本但无法连接守护进程，请核对[所选端点](/zh-Hans/open-source/nanocl/configuration/contexts#current)、套接字权限和[守护进程监听地址](/zh-Hans/open-source/nanocl/references/api/overview)。检查工作负载前确认两端版本。
+
+| 现象 | 下一步检查 |
+| --- | --- |
+| [Cargo 无法启动](/zh-Hans/open-source/nanocl/troubleshooting/cargo) | 镜像、初始化、进程和探针 |
+| [HTTP 路由出现 502 错误](/zh-Hans/open-source/nanocl/troubleshooting/proxy) | 主机名、控制器规则和内部端口 |
+| [无法连接虚拟机](/zh-Hans/open-source/nanocl/troubleshooting/vm) | QEMU、磁盘、DHCP 和 SSH |
+| [Job 提前终止](/zh-Hans/open-source/nanocl/troubleshooting/job) | 运行 ID、失败步骤和副作用 |
+
+## 安装时出现 Docker API 错误 [#docker-api]
+
+如果 `nanocl install` 报告 `client version 1.53 is too new`，说明 Docker 可以连接，但当前引擎不支持此构建使用的 API。
+
+```sh
+docker context show
+docker version
+```
+
+检查上下文和 `Server` 部分。如果服务器没有响应，检查套接字路径、访问权限和守护进程状态。Docker Engine 29.1 最高支持 API 1.52。请在新的测试主机上[安装 Docker Engine](https://docs.docker.com/engine/install/) 29.2 或更高版本，并[再次检查 API](/zh-Hans/open-source/nanocl/installation/daemon#docker-api) 后重试。

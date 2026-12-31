@@ -1,0 +1,44 @@
+---
+title: "nanocl vm create"
+description: "Create a VM."
+timestamp: 1798729204000
+---
+
+# nanocl vm create
+
+Create a VM.
+
+## Usage [#usage]
+
+```text
+nanocl vm create [OPTIONS] <NAME> <IMAGE>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<NAME>` | VM name |
+| `<IMAGE>` | Absolute disk image path on the daemon host |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-n, --namespace <NAMESPACE>` | Namespace for the new VM, default `global` |
+| `--hostname <HOSTNAME>` | Guest hostname |
+| `--cloud-init <CLOUD_INIT>` | Enable cloud-init (`true` by default, or `false`) |
+| `--cloud-init-user-data <FILE>` | Complete cloud-init user data as a UTF-8 file, at most 64 KiB |
+| `--console <CONSOLE>` | Enable the browser console (`false` by default, or `true`) |
+| `--cpu <CPU>` | Initial vCPU count, default 1 |
+| `--mem <MEMORY>` | Initial RAM in MiB, default 512 |
+| `--max-cpu <MAX_CPU>` | Boot-time vCPU ceiling, defaults to the initial count |
+| `--max-memory <MAX_MEMORY>` | Boot-time RAM ceiling in MiB, defaults to initial RAM |
+| `--net-iface <NET_IFACE>` | VM network interface |
+| `--user <USER>` | Default guest user |
+| `--password <PASSWORD>` | Default guest password |
+| `--ssh-key <SSH_KEY>` | User’s SSH public key |
+| `--kvm` | Enable KVM acceleration |
+| `-h, --help` | Print help |
+
+[Boot a Linux VM](/open-source/nanocl/configuration/virtual-machine) · [`nanocl vm`](/open-source/nanocl/references/cli/nanocl-vm) · [Command index](/open-source/nanocl/references/cli/commands)

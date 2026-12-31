@@ -2,6 +2,7 @@
 title: 工作站
 description: 注册 Linux 工作站，关联目录用户，并确认另一台设备可以恢复最新的 Home 版本。
 keywords: [Workstations, Home, Linux, 托管配置文件, 目录用户]
+timestamp: 1798728342000
 ---
 
 # 设置托管的 Home 配置文件
@@ -11,8 +12,14 @@ keywords: [Workstations, Home, Linux, 托管配置文件, 目录用户]
 ## 注册工作站 [#enroll]
 
 1. 在受支持的 Linux 工作站上安装 Home 代理。
-2. 在控制台生成一次性令牌，注册机器并启动代理。
-3. 将目录用户关联到组织中的 Next Hat 账户，并配置托管登录以使用此关联。
+2. 在 **Workstations → Devices** 中选择 **Enroll workstation → Generate enrollment token**。在工作站上使用一次性令牌并启动代理。
+3. 刷新列表。确认 **Registration** 为 **Active** 且 **Last seen** 为最近时间。
+
+![Devices 列表中的活动 Linux 工作站和最近一次代理连接时间。](/img/platform/workstations.png)
+
+## 关联用户账号 [#directory]
+
+打开 **Directory → Link directory account**。选择 **Organization member** 和匹配的 FreeIPA **Directory account**。在工作站配置托管登录前确认两者对应。
 
 ## 切换工作站 [#verify]
 

@@ -1,0 +1,32 @@
+---
+title: "Edge, VPN et Registry"
+description: "Associez le nom public à la route Edge, choisissez les destinations WireGuard et identifiez une image par son empreinte."
+timestamp: 1798741864000
+---
+
+# Edge, VPN et Registry
+
+Associez le nom public à la route Edge, choisissez les destinations WireGuard et identifiez une image par son empreinte.
+
+## Edge [#edge]
+
+| Console | Signification |
+| --- | --- |
+| TXT | Prouve la maîtrise du domaine parent. Conservez cet enregistrement pour les contrôles suivants. |
+| Hostname | Nom public utilisé par les clients, par exemple `app.example.com`. |
+| Origin host or IP | Serveur d’origine public distinct. Une résolution vers la route Edge crée une boucle. |
+| TLS passthrough | L’origine sur le port 443 présente le certificat du nom public. |
+| Traffic DNS | Enregistrements fournis par la Console pour diriger les clients vers [Edge](/fr/platform/domains#verify). |
+
+## WireGuard [#vpn]
+
+`Tunnel CIDR` réserve les adresses des pairs. `Destination CIDRs` désigne les sous-réseaux à atteindre. Ainsi `10.20.0.0/16` contient `10.20.8.12`. Avec `AllowedIPs = 0.0.0.0/0`, tout le trafic IPv4 passe par la [passerelle](/fr/platform/vpn#routes).
+
+## Registry [#registry]
+
+```text
+cr.next-hat.com/<namespace>/<repository>:<tag>
+cr.next-hat.com/<namespace>/<repository>@sha256:<digest>
+```
+
+Un tag peut désigner une autre image plus tard. Pour reproduire un déploiement, placez l’[empreinte du manifeste](/fr/platform/registry#verify) entière, préfixe `sha256:` compris, après `@`.

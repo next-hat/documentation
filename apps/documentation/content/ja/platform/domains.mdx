@@ -1,0 +1,39 @@
+---
+title: "ドメインと Edge"
+description: "ドメイン所有権を確認し、HTTPS をオリジンに転送して DNS 更新後の応答を検証します。"
+keywords: [Edge, ドメイン, DNS, TXT, 所有権, ホスト名, オリジン, TLS パススルー]
+timestamp: 1798738541000
+---
+
+# Edge でホスト名を公開する
+
+ここでは Next Hat Edge で `app.example.com` を公開します。管理するホスト名に置き換えてください。Edge と DNS ゾーンへのアクセス、外部から到達できるオリジンが必要です。組織ではオーナーか管理者が設定します。
+
+## 親ドメインを確認する [#ownership]
+
+1. ドメインを所有する[ワークスペース](/ja/platform#workspace)で **Domains → Add domain** を開きます。`example.com` を入力し、利用可能な Edge の接続先を選びます。
+2. コンソールに表示された TXT レコードを作成します。DNS 事業者が `example.com` を補完する場合は相対名だけを入力し、値は全文をコピーします。
+3. **Verify ownership** を選択します。定期確認のため TXT は残します。この時点では既存の DNS 設定でトラフィックが届きます。
+
+## DNS 切り替え前にルートを設定する [#route]
+
+**Hostname** に `app.example.com` を入力します。**Origin host or IP** には `origin.example.net` など、別の公開アドレスを指定します。Edge に戻る名前を指定するとループします。
+
+- **HTTPS** — **TLS passthrough** では、ポート `443` のオリジンが `app.example.com` 用の有効な証明書を提示します。
+- **HTTP** — `80` などの HTTP ポートへ転送するか、HTTPS の動作確認後に HTTPS へリダイレクトします。
+
+![公開ホスト名、個別のオリジン、HTTP と HTTPS の設定がある Edge ルート画面。](/img/platform/edge.png)
+
+## トラフィックを切り替えてアプリを確認する [#verify]
+
+**Create route and continue** を選びます。切り戻し用に現在の DNS の値を控え、準備ができたら **Traffic DNS** に表示される対象ホストのレコードをそのまま公開します。反映後に **Check readiness** を選択します。
+
+```sh
+curl -i https://app.example.com/
+```
+
+期待するステータスと本文を確認します。ワイルドカードでは実際のサブドメインをテストします。準備完了でも TLS に失敗する場合は、オリジンが公開ホスト名に提示する証明書を確認します。
+
+[プライベートイメージのデプロイ](/ja/guides/private-deployment) · [トラブルシューティング](/ja/platform/troubleshooting#edge)
+
+[Edge、VPN、Registry](/ja/platform/references/network#edge)

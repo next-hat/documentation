@@ -1,0 +1,30 @@
+---
+title: "États de l’agent et des alertes"
+description: "Le signal de vie confirme le contact avec l’agent. L’observation contient les mesures. Une mesure absente doit rester vide dans le calcul d’utilisation."
+timestamp: 1798741864000
+---
+
+# États de l’agent et des alertes
+
+Le signal de vie confirme le contact avec l’agent. L’observation contient les mesures. Une mesure absente doit rester vide dans le calcul d’utilisation.
+
+| Console | Signification |
+| --- | --- |
+| Awaiting enrollment | La machine est enregistrée. Terminez l’enrôlement sur l’hôte. |
+| Awaiting first heartbeat | L’enrôlement a réussi. Le premier signal de vie est attendu. |
+| Connected · Telemetry unavailable | Comparez **Last heartbeat** et **Last observation**. Il faut deux échantillons pour calculer l’utilisation du CPU. |
+| Offline | Vérifiez le processus de l’agent et les connexions HTTPS sortantes sur l’hôte. |
+| Condition firing | La condition de déclenchement reste vraie. |
+| Unknown | L’évaluation est indéterminée. Vérifiez les dernières mesures avant de clore un incident. |
+
+## Capacités des agents [#agents]
+
+[Native Linux](/fr/platform/monitoring-agent#native) · `next-hat-host-agent.service` · `/etc/next-hat-host-agent` · `/var/lib/next-hat-host-agent`
+
+Les deux agents remontent le CPU et la mémoire. L’agent natif collecte aussi l’utilisation des systèmes de fichiers, les débits réseau et les mises à jour APT en cache sur les versions compatibles d’Ubuntu.
+
+[Docker](/fr/platform/monitoring-agent#docker) · `next-hat-host-agent`
+
+Le volume nommé conserve l’identité de l’agent. Les compteurs d’octets des interfaces nécessitent le montage facultatif du fichier de l’hôte.
+
+[Monitoring](/fr/platform/monitoring#verify) · [Incidents](/fr/platform/alerts#incidents) · [Diagnostic](/fr/platform/troubleshooting#heartbeat)

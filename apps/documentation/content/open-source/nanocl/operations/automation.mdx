@@ -1,0 +1,30 @@
+---
+title: "Check a deployment in CI"
+description: "Preview a change as JSON and check both the final result and the Nanocl exit status."
+timestamp: 1798739492000
+---
+
+# Check a deployment in CI
+
+## Review before applying [#review]
+
+```sh
+nanocl context list
+nanocl state diff -s Statefile.yml --json
+```
+
+`diff` emits one JSON document. Review the target and actions before running the next step. `--yes` skips confirmation. Use the same reviewed file and arguments and restrict access to job output.
+
+## Check the result with Bash and jq [#verify]
+
+```bash
+set -eo pipefail
+nanocl state apply -s Statefile.yml --yes --json |
+  jq -en 'reduce inputs as $event (null;
+    if $event.type == "result" then $event else . end)
+    | .schema_version == 1 and .success == true'
+```
+
+`apply` writes one record per line. This check keeps only the last `result`. It fails on invalid JSON, a missing or unsuccessful result, or a nonzero exit from either command. Never combine this apply mode with `--follow` or `--wide`.
+
+`summary` lists declarations. An `item` without `success` reports progress. `cargo_receipt` is a snapshot that may be unavailable. After an interrupted stream, [inspect the deployment](/open-source/nanocl/operations/statefiles) before retrying. Check application responses and [Job results](/open-source/nanocl/operations/jobs) separately.

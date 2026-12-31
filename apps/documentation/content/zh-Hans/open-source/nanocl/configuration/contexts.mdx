@@ -1,0 +1,37 @@
+---
+title: "选择目标守护进程"
+description: "导入本地上下文，验证端点并切回原先的上下文。"
+timestamp: 1798728899000
+---
+
+# 选择目标守护进程
+
+import StatefileBlock from '@/components/statefile_block'
+
+上下文选择 CLI 连接的守护进程，命名空间则在该守护进程内划分资源。两个守护进程可以各有一个名为 `global.docs-web` 的 Cargo。
+
+## 检查当前选择 [#current]
+
+```sh
+nanocl context list --wide
+nanocl version
+```
+
+记下当前上下文名称和端点。检查 `HOST`、`NANOCL_HOST` 或全局选项 `--host` 是否改变目标。尤其要注意 `HOST` 会覆盖所选地址。
+
+## 导入与切换 [#create-the-context]
+
+在运行本地守护进程的 Linux 主机上将示例保存为 `lab.yml`。导入会写入 `$HOME/.nanocl/contexts/lab.yml`，可能覆盖同名文件，请使用未占用的名称。
+
+<StatefileBlock example="advanced/context" />
+
+```sh
+nanocl context from lab.yml
+nanocl context use lab
+nanocl context list
+nanocl version
+```
+
+如需连接已有远程守护进程，请使用管理员提供的上下文和客户端证书文件并妥善保管。[预览变更](/zh-Hans/open-source/nanocl/operations/statefiles)前核实端点和服务端版本。
+
+如果原先使用 `default`，运行 `nanocl context use default` 切回，否则换成记下的名称。再次运行 `nanocl context list` 确认。

@@ -1,0 +1,49 @@
+---
+title: "Inspect a Statefile deployment"
+description: "Distinguish a configuration change, an unhealthy process and a past failure using diff, status and stats."
+timestamp: 1798728072000
+---
+
+# Inspect a Statefile deployment
+
+## What will change? [#plan]
+
+Use the [web example](/open-source/nanocl/get-started/statefile). Compare the same file, context and [arguments](/open-source/nanocl/configuration/state-args) that you intend to apply.
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state diff -s Statefile.yml --no-pager
+```
+
+The summary lists actions and counts. The detailed diff shows normalized configuration and hides sensitive fields, so a change limited to those fields can leave the diff blank. If you plan to use `--reload` or `--remove-orphans`, include the same flag in the preview. An explicit empty section can select every orphan of that kind in scope.
+
+## Is the service ready? [#status]
+
+```sh
+nanocl state status -s Statefile.yml --wide
+nanocl state status -s Statefile.yml --watch
+```
+
+`--watch` refreshes every two seconds until Ctrl+C. Read `HEALTH` alongside the actual and desired states. `PROC` counts running processes out of observed processes, including init containers and sandboxes. A completed init container can lower that ratio on a healthy Cargo.
+
+## Investigate a failure [#diagnose]
+
+```sh
+nanocl state logs -s Statefile.yml -t 50 --timestamps
+nanocl state stats -s Statefile.yml --wide --no-stream
+nanocl event watch --plain
+```
+
+Compare timestamps. A recent failure can remain visible for 24 hours after the event even when the object has recovered. `stats` takes one snapshot here. `event watch` follows new events until Ctrl+C. For one container, use [process commands](/open-source/nanocl/configuration/process-operations).
+
+## Pause the example [#lifecycle]
+
+```sh
+nanocl state stop -s Statefile.yml
+nanocl state status -s Statefile.yml
+nanocl state start -s Statefile.yml
+```
+
+These commands target Cargoes, VMs and Jobs. The proxy rule remains configured while the backend is down. In a file containing a Job, `start` can dispatch a new execution. [Review the Job first](/open-source/nanocl/operations/jobs).
+
+[Troubleshoot Nanocl](/open-source/nanocl/troubleshooting)

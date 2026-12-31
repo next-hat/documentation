@@ -1,0 +1,43 @@
+---
+title: "nanocl vm patch"
+description: "Modifier une VM en remplaçant son environnement d’exécution."
+timestamp: 1798729204000
+---
+
+# nanocl vm patch
+
+Modifier une VM en remplaçant son environnement d’exécution.
+
+## Syntaxe [#usage]
+
+```text
+nanocl vm patch [OPTIONS] <KEY>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<KEY>` | Clé canonique de la VM |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `--user <USER>` | Utilisateur par défaut du système invité |
+| `--password <PASSWORD>` | Mot de passe par défaut de l’invité |
+| `--ssh-key <SSH_KEY>` | Clé publique SSH de l’utilisateur |
+| `--hostname <HOSTNAME>` | Nom d’hôte du système invité |
+| `--cloud-init <CLOUD_INIT>` | Activer cloud-init (`true` ou `false`) |
+| `--cloud-init-user-data <FILE>` | Données cloud-init complètes dans un fichier UTF-8 de 64 Kio au maximum |
+| `--clear-cloud-init-user-data` | Rétablir la configuration générée depuis `User`, `Password` et `SshKey` |
+| `--console <CONSOLE>` | Activer la console web (`true` ou `false`) |
+| `--cpu <CPU>` | Nombre de vCPU, inchangé si omis |
+| `--mem <MEMORY>` | Mémoire en Mio, inchangée si omise |
+| `--max-cpu <MAX_CPU>` | Plafond de vCPU au démarrage. Sa modification remplace l’environnement d’exécution |
+| `--max-memory <MAX_MEMORY>` | Plafond mémoire en Mio au démarrage. Sa modification remplace l’environnement d’exécution |
+| `--kvm` | Activer l’accélération KVM |
+| `--net-iface <NET_IFACE>` | Interface réseau de la VM |
+| `-h, --help` | Afficher l’aide |
+
+[Démarrer une VM Linux](/fr/open-source/nanocl/configuration/virtual-machine) · [`nanocl vm`](/fr/open-source/nanocl/references/cli/nanocl-vm) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands)

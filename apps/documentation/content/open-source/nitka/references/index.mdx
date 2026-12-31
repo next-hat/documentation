@@ -1,0 +1,34 @@
+---
+title: "Nitka reference"
+description: "Choose one configuration root. Validation runs offline. A successful check still needs a request through a running listener."
+timestamp: 1798741957000
+---
+
+# Nitka reference
+
+Choose one configuration root. Validation runs offline. A successful check still needs a request through a running listener.
+
+## CLI [#cli]
+
+| Option or command | Effect |
+| --- | --- |
+| `--config FILE` | Select a `.k`, `.yaml` or `.yml` file. |
+| `--config-dir DIR` | The directory must contain exactly one of `config.k`, `config.yaml`, `config.yml`. |
+| `--state-dir PATH` | Absolute private directory for persistent state. Required to run the proxy. |
+| `--check-config` | Compile the static tree or check the managed bootstrap only. |
+| `--check-sources` | Validate managed source syntax, schemas and duplicates without publishing. |
+| `init-config --dir DIR --format kcl` | Create a static scaffold in a new directory. Also accepts `yaml`. |
+| `openapi --output FILE` | Export the Linux management API. Add `--check` to compare an existing file without writing it. |
+
+## Configuration modes [#modes]
+
+The [static example](/open-source/nitka/configuration#start) uses `http.server` for the listener, `server_name` for host selection and `location.proxy_pass` for the named `http.upstream`. Nested `http.include`, `tls.include` and `stream.include` load static fragments relative to the root.
+
+A nonempty root `includes` list selects managed resources from absolute directories. Keep the bootstrap outside them. Choose either `includes` or legacy `yaml_sources`. Run both checks separately. A source check cannot confirm publication or resolve all references against stored state.
+
+```sh
+nitka --config config.k --check-config
+nitka --config config.k --check-sources
+```
+
+[Diagnose a failed route](/open-source/nitka/troubleshooting)

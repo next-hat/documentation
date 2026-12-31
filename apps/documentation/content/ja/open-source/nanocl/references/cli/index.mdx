@@ -1,0 +1,69 @@
+---
+title: "Nanocl 0.19 CLI"
+description: "コマンドを選び、オブジェクトキーとプロセス ID の違いを確認し、シェル補完を有効にします。"
+timestamp: 1798739492000
+---
+
+# Nanocl 0.19 CLI
+
+[0.19 コマンド一覧](/ja/open-source/nanocl/references/cli/commands) · [グローバルオプション](/ja/open-source/nanocl/references/cli/nanocl) · [Nanocl のインストール](/ja/open-source/nanocl/installation)
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+nanocl state diff --help
+```
+
+`--version` はローカルで動作します。`version` は[選択したデーモン](/ja/open-source/nanocl/configuration/contexts)にも問い合わせます。任意の階層で `--help` を付けると書式を確認できます。
+
+## 識別子を選ぶ [#keys]
+
+| コマンド | 対象 |
+| --- | --- |
+| [`state`](/ja/open-source/nanocl/references/cli/nanocl-state) | `-s Statefile.yml` |
+| [`cargo`](/ja/open-source/nanocl/references/cli/nanocl-cargo) · [`vm`](/ja/open-source/nanocl/references/cli/nanocl-vm) | `namespace.name` → `global.docs-web` |
+| [`job`](/ja/open-source/nanocl/references/cli/nanocl-job) | `docs-check` → [`runs`](/ja/open-source/nanocl/references/cli/nanocl-job-runs) / [`history`](/ja/open-source/nanocl/references/cli/nanocl-job-history) |
+| [`resource`](/ja/open-source/nanocl/references/cli/nanocl-resource) · [`secret`](/ja/open-source/nanocl/references/cli/nanocl-secret) | `docs-web.test` · `env.docs` |
+| [`inspect`](/ja/open-source/nanocl/references/cli/nanocl-inspect) · [`exec`](/ja/open-source/nanocl/references/cli/nanocl-exec) | [`ps`](/ja/open-source/nanocl/references/cli/nanocl-ps) のプロセス名または完全な Docker ID |
+
+[複数コンテナの Cargo](/ja/open-source/nanocl/configuration/multi-container-cargoes) では `ps` で対象の[プロセス](/ja/open-source/nanocl/configuration/process-operations)を特定します。全列表示には `--wide` を使います。0.19 は従来の `--filters` を受け付けません。
+
+## シェル補完を有効にする [#completion]
+
+使用するシェルの起動ファイルに対応するブロックを追加します。`COMPLETE` はコマンドの実行時のみ設定します。新しいシェルで `nanocl car` の後に Tab を押します。オブジェクト名の補完はデーモンに問い合わせる場合があります。
+
+### Bash · `$HOME/.bashrc` [#bash]
+
+```bash
+source <(COMPLETE=bash nanocl)
+```
+
+### Zsh · `$HOME/.zshrc` [#zsh]
+
+既に `compinit` を実行している場合は、その後に 2 行目のみを追加します。
+
+```zsh
+autoload -Uz compinit && compinit
+source <(COMPLETE=zsh nanocl)
+```
+
+### Fish · `$HOME/.config/fish/completions/nanocl.fish` [#fish]
+
+```fish
+COMPLETE=fish nanocl | source
+```
+
+### PowerShell · `$PROFILE` [#powershell]
+
+```powershell
+$env:COMPLETE = 'powershell'
+nanocl | Out-String | Invoke-Expression
+Remove-Item Env:\COMPLETE
+```
+
+### Elvish · `$HOME/.elvish/rc.elv` [#elvish]
+
+```text
+eval (E:COMPLETE=elvish nanocl | slurp)
+```

@@ -1,0 +1,62 @@
+---
+title: "Install Nanocl 0.18.1"
+description: "Use an explicit release for the CLI. Keep the binary in a separate directory so you can still run the client that matches your other environments."
+timestamp: 1798747653000
+---
+
+# Install Nanocl 0.18.1
+
+Use an explicit release for the CLI. Keep the binary in a separate directory so you can still run the client that matches your other environments.
+
+[nanocl-0.18.1](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.18.1)
+
+## Linux CLI · amd64 [#linux]
+
+Use an empty directory on Linux amd64. Download the matching release archive and check its provenance before extracting it.
+
+```sh
+curl -fLO https://github.com/next-hat/nanocl/releases/download/nanocl-0.18.1/nanocl_0.18.1_linux_amd64.tar.gz &&
+echo "2803d571c132817e17af05ce6b9922d7a7cbc4ae0f09b652ff9705f40526166e  nanocl_0.18.1_linux_amd64.tar.gz" | sha256sum -c -
+```
+
+```sh
+tar -xzf nanocl_0.18.1_linux_amd64.tar.gz
+export PATH="$PWD/bin:$PATH"
+nanocl --version
+```
+
+## Daemon on a new host [#daemon]
+
+For a new Linux test host with Docker Engine, check the socket group and verify the 0.18.1 installation template. Restrict group membership to authorized operators. Skip this section if the daemon already exists.
+
+```sh
+docker version
+getent group nanocl || sudo groupadd nanocl
+sudo usermod -aG nanocl "$USER"
+newgrp nanocl
+```
+
+In the new shell, confirm that `nanocl --version` still reports `0.18.1` before downloading the template.
+
+```sh
+getent group nanocl &&
+curl -fL https://raw.githubusercontent.com/next-hat/nanocl/fb3f8e5324ebe86b69f4635dd19d77929b435887/installer.yml -o installer.yml &&
+echo "5689f6434173f8d6b0094b80d446dcc9307bd4ff1d6131b82886199419acea28  installer.yml" | sha256sum -c -
+```
+
+Only after the checksum passes, review the template and run the installer. It starts the containers immediately.
+
+```sh
+cat installer.yml
+```
+
+```sh
+nanocl install --template ./installer.yml
+```
+
+```sh
+nanocl context list
+nanocl version
+```
+
+[First deployment](/open-source/nanocl/0.18/get-started/statefile) · [CLI 0.18.1](/open-source/nanocl/0.18/references/cli)

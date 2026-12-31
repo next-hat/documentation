@@ -1,0 +1,42 @@
+---
+title: "nanocl job runs"
+description: "列出保留的运行记录或查看单次执行及步骤。Docker 日志不会归档。"
+timestamp: 1798731173000
+---
+
+# nanocl job runs
+
+列出保留的运行记录或查看单次执行及步骤。Docker 日志不会归档。
+
+## 用法 [#usage]
+
+```text
+nanocl job runs [OPTIONS] <KEY>
+```
+
+## 参数 [#arguments]
+
+| 参数 | 说明 |
+| --- | --- |
+| `<KEY>` | Job 名称 |
+
+## 选项 [#options]
+
+| 选项 | 说明 |
+| --- | --- |
+| `--id <UUID>` | 按 ID 查看单条记录 |
+| `--limit <LIMIT>` | 每页 1–100 条，默认 50 |
+| `--offset <OFFSET>` | 按从新到旧顺序跳过的条数 |
+| `--display <DISPLAY>` | `yaml`、`toml` 或 `json`。列表默认显示表格，详情使用配置格式 |
+| `-h, --help` | 显示帮助 |
+
+使用 `--id` 查询单条记录，或使用 `--limit` 和 `--offset` 分页查询。`--display toml` 需要同时指定 `--id`。
+
+## 示例 [#example]
+
+```sh
+nanocl job runs docs-check --limit 10
+nanocl job runs docs-check --id RUN_UUID --display json
+```
+
+[运行 Job 并查看历史](/zh-Hans/open-source/nanocl/operations/jobs) · [`nanocl job`](/zh-Hans/open-source/nanocl/references/cli/nanocl-job) · [命令索引](/zh-Hans/open-source/nanocl/references/cli/commands)

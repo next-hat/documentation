@@ -1,0 +1,50 @@
+---
+title: "Un Cargo ne démarre pas"
+description: "Remontez de l’image demandée aux conteneurs d’initialisation et au contrôle de santé de l’application."
+timestamp: 1798744990000
+---
+
+# Un Cargo ne démarre pas
+
+Reprenez `Statefile.yml` du [déploiement web](/fr/open-source/nanocl/get-started/statefile). Vérifiez l’espace de noms et incluez les processus arrêtés. Si le déploiement a échoué avant la création du Cargo, examinez d’abord l’erreur initiale et le plan.
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state status -s Statefile.yml --wide
+nanocl cargo inspect global.docs-web
+nanocl ps --namespace global --kind cargo --all --wide
+```
+
+## Aucune réplique n’a été placée [#placement]
+
+Sur un nouvel hôte, le démon peut répondre à `nanocl version` avant de disposer des informations nécessaires pour placer un Cargo. Si l’opération a échoué et qu’aucun processus n’apparaît, vérifiez les nœuds disponibles et leurs dernières mesures de capacité.
+
+```sh
+nanocl node list --wide
+nanocl metric list --wide --limit 20
+```
+
+Recherchez une ligne `nanocl.io/metrs` datant de moins de cinq minutes pour le nœud cible. Si elle manque, vérifiez que `system.nmetrics.c` fonctionne sur l’hôte Docker. Si les mesures arrivent, contrôlez les règles de placement et les besoins en ressources du Cargo. Relisez l’état et le plan avant de réessayer.
+
+## Trouver le premier processus en échec [#first]
+
+Après l’arrêt, un processus peut encore apparaître dans `nanocl ps` avec le `STATUS` `exited`. Vérifiez le nom et l’état du processus sans attendre que le tableau soit vide.
+
+| Observation | Contrôle suivant |
+| --- | --- |
+| Échec du téléchargement | Vérifiez le dépôt, le tag et le [secret du registre](/fr/guides/private-deployment). |
+| Init terminé | Un code zéro peut être normal. En cas d’échec, contrôlez la commande, le volume et les droits avant l’application. |
+| `running` · `unhealthy` | Vérifiez la commande de la sonde, le port du conteneur et le délai de démarrage. |
+| `PROC` | Un init terminé peut réduire le compteur. Comparez l’état souhaité et `HEALTH`. |
+
+## Recouper les journaux [#logs]
+
+Après `read`, collez le nom exact du processus ou son identifiant complet fourni par `ps`. Comparez les heures avec le dernier déploiement. Un incident passé peut rester visible après le rétablissement.
+
+```sh
+read -r process
+nanocl logs -t 50 --timestamps "$process"
+nanocl state logs -s Statefile.yml -t 50 --timestamps
+```
+
+[Contrôles de santé](/fr/open-source/nanocl/configuration/health-checks) · [Processus](/fr/open-source/nanocl/configuration/process-operations) · [Un domaine renvoie une erreur 502](/fr/open-source/nanocl/troubleshooting/proxy)

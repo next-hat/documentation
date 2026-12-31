@@ -1,0 +1,26 @@
+ApiVersion: $NANOCL_VERSION
+Namespace: global
+Secrets:
+- Name: docs.pg
+  Kind: nanocl.io/env
+  Data:
+  - "POSTGRES_PASSWORD=${{ Envs.DOCS_PG_PASSWORD }}"
+Cargoes:
+- Name: docs-postgres
+  NetworkMode: none
+  Containers:
+  - Name: db
+    Image: postgres:17-alpine
+    Env:
+    - POSTGRES_DB=app
+    Secrets:
+    - docs.pg
+    HostConfig:
+      Binds:
+      - docs-pgdata:/var/lib/postgresql/data
+    Healthcheck:
+      Test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "app"]
+      Interval: 5000000000
+      Timeout: 3000000000
+      Retries: 6
+      StartPeriod: 30000000000

@@ -1,0 +1,27 @@
+---
+title: "Nanocl 0.19 参考"
+description: "按守护进程版本查找 CLI 命令、Statefile 字段或 HTTP 操作。"
+timestamp: 1798741864000
+---
+
+# Nanocl 0.19 参考
+
+按守护进程版本查找 CLI 命令、Statefile 字段或 HTTP 操作。
+
+| 目标 | 参考 |
+| --- | --- |
+| 查询命令或选项 | [CLI](/zh-Hans/open-source/nanocl/references/cli) · [命令索引](/zh-Hans/open-source/nanocl/references/cli/commands) |
+| 描述部署 | [Statefile v0.19](/zh-Hans/open-source/nanocl/references/statefile) · [c2ncl](/zh-Hans/open-source/nanocl/references/c2ncl) |
+| 选择工作负载 | [Cargo](/zh-Hans/open-source/nanocl/references/objects/cargo) · [Job](/zh-Hans/open-source/nanocl/references/objects/job) · [VM](/zh-Hans/open-source/nanocl/references/objects/virtual-machine) |
+| 配置控制器或共享值 | [Resource](/zh-Hans/open-source/nanocl/references/objects/resource) · [Secret](/zh-Hans/open-source/nanocl/references/objects/secret) |
+| 查看请求或响应 | [curl](/zh-Hans/open-source/nanocl/references/api) · [HTTP v0.19](/zh-Hans/open-source/nanocl/references/api/v0.19) · [nanocld](/zh-Hans/open-source/nanocl/references/api/overview) |
+
+## 核对守护进程版本 [#version]
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+第一条命令显示本地 CLI 版本，最后一条命令访问所选的守护进程。发送 HTTP 请求时使用守护进程的 API 版本。使用旧版本时，请先阅读 [0.18 参考](/zh-Hans/open-source/nanocl/0.18/references)，再修改 Statefile。

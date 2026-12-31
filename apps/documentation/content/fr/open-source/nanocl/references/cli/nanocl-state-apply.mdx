@@ -1,0 +1,46 @@
+---
+title: "nanocl state apply"
+description: "Créer ou modifier les objets d’un Statefile."
+timestamp: 1798729204000
+---
+
+# nanocl state apply
+
+Créer ou modifier les objets d’un Statefile.
+
+## Syntaxe [#usage]
+
+```text
+nanocl state apply [OPTIONS] [-- <ARGS>...]
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `[ARGS]...` | Arguments du Statefile après `--` |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-s, --source <SOURCE>` | Chemin ou URL du Statefile |
+| `-f, --follow` | Suivre les journaux du Cargo déployé |
+| `-y, --yes` | Ignorer la confirmation et afficher un bref résumé |
+| `--json` | Écrire un objet JSON par ligne sur la sortie standard. Exige `--yes` |
+| `--wide` | Afficher les identifiants complets des processus, révisions et images après application |
+| `-r, --reload` | Réappliquer les objets inchangés. Peut remplacer des applications ou relancer des Jobs |
+| `--remove-orphans` | Supprimer les objets orphelins. Prévisualiser cette option avec `state diff` |
+| `-h, --help` | Afficher l’aide |
+
+> En automatisation, `--json` exige `--yes` et ne se combine ni avec `--follow` ni avec `--wide`.
+
+## Exemple [#example]
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state apply -s Statefile.yml
+nanocl state status -s Statefile.yml
+```
+
+[Déployer un serveur web avec un Statefile](/fr/open-source/nanocl/get-started/statefile) · [Contrôler un déploiement en CI](/fr/open-source/nanocl/operations/automation) · [`nanocl state`](/fr/open-source/nanocl/references/cli/nanocl-state) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands)

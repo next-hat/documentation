@@ -1,0 +1,31 @@
+---
+title: "Diagnostiquer une route en échec"
+description: "Distinguez une erreur de configuration, un port indisponible et un serveur d’origine en panne."
+timestamp: 1798741957000
+---
+
+# Diagnostiquer une route en échec
+
+Partez du fichier exact et des deux ports de l’[exemple HTTP](/fr/open-source/nitka/configuration). Utilisez le même compte que le proxy.
+
+## La validation échoue [#config]
+
+```sh
+nitka --config config.k --check-config
+```
+
+Si la racine est ambiguë, plusieurs fichiers de configuration coexistent. Indiquez-en un explicitement. En mode géré, vérifiez le fichier signalé, le nom de la ressource et les doublons avec [les deux contrôles hors ligne](/fr/open-source/nitka/references#modes).
+
+## La requête échoue [#request]
+
+```sh
+curl --noproxy '*' -i http://127.0.0.1:18081/hello
+curl --noproxy '*' -i -H 'Host: app.example.test' http://127.0.0.1:18080/hello
+```
+
+| Résultat | Prochain contrôle |
+| --- | --- |
+| `18081 ≠ 200` | Processus d’origine et fichier `hello`. |
+| `18080 · ECONNREFUSED` | Journaux de démarrage, adresse d’écoute et disponibilité du port. |
+| `18080 · 404` | Comparez l’en-tête `Host` et le chemin à `server_name` et `location`. |
+| `18080 · 502` | Contrôlez `proxy_pass`, l’adresse et le port d’origine depuis l’hôte proxy. |

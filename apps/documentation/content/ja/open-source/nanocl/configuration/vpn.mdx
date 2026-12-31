@@ -1,0 +1,32 @@
+---
+title: "VPN から内部サービスに接続する"
+description: "内部アドレスで ncdns と ncproxy を組み合わせ、接続した端末で名前解決とルートを確認します。"
+timestamp: 1798730755000
+---
+
+# VPN から内部サービスに接続する
+
+import StatefileBlock from '@/components/statefile_block'
+
+Nanocl の内部ゲートウェイへの経路と `ncdns` に問い合わせできるリゾルバーがある VPN を使います。Next Hat Platform では先に[デバイスを接続](/ja/platform/vpn)し、宛先の CIDR を確認します。
+
+## DNS と HTTP に同じアドレスを使う [#route]
+
+次を `private.yml` に保存します。`IpAddress: Internal` は名前をブリッジのアドレスに解決し、`Network: Internal` はそこで待ち受けます。名前空間だけでは VPN 経路は設定されません。
+
+<StatefileBlock example="advanced/vpn-cargo" />
+
+```sh
+nanocl state diff -s private.yml --summary
+nanocl state apply -s private.yml
+nanocl state status -s private.yml
+```
+
+## 接続した Linux 端末から確認する [#check]
+
+```sh
+getent ahostsv4 docs-private.internal
+curl -fsS http://docs-private.internal/
+```
+
+解決に失敗したらリゾルバーと DNS ルール、IP が正しくタイムアウトする場合は経路を確認します。プロキシのエラーは [Cargo とルール](/ja/open-source/nanocl/operations/statefiles)を調べます。終了時は `nanocl state remove -s private.yml` で削除します。

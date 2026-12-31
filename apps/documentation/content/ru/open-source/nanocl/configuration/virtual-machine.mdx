@@ -1,0 +1,48 @@
+---
+title: "Запуск ВМ Linux"
+description: "Загрузите диск с DHCP, выберите способ настройки гостевой системы и проверьте состояние QEMU перед выключением."
+timestamp: 1798739492000
+---
+
+# Запуск ВМ Linux
+
+import StatefileBlock from '@/components/statefile_block'
+
+## Подготовка узла и диска [#prepare]
+
+Нужен тестовый узел Linux с окружением QEMU для 0.19 и локальным мостом Docker `vm-private`. Проверьте `docker network inspect vm-private`. Если сети нет, создайте её командой `docker network create --driver bridge vm-private`. Гость получит адрес Docker по DHCP. При замене окружения IP может измениться.
+
+Для каждой ВМ выделите отдельный диск на узле демона. Используйте доступную для записи копию с DHCP и своей учётной записью. Не подключайте один диск на запись к нескольким работающим ВМ. Сохраните `vm.yml` и укажите абсолютный путь.
+
+Используйте мост только с IPv4 и исходящим доступом. Убедитесь, что гостевая ОС принимает DHCP, а хост может запустить выбранный образ QEMU.
+
+<StatefileBlock example="advanced/vm" />
+
+## Настройка перед первым запуском [#provisioning]
+
+- `CloudInit: false` загружает подготовленный диск без начальных данных. Включайте `Console` только для веб-консоли. Доступ определяется правами оператора демона.
+- Для нового облачного образа задайте `CloudInit: true` с `User` и `SshKey` или полные `CloudInitUserData` с учётными записями и ключами. Они заменяют сгенерированные данные и сохраняются в истории. Не включайте секреты. Перезагрузка может не повторить начальную настройку.
+
+## Проверка QEMU и гостя [#verify]
+
+```sh
+nanocl state diff -s vm.yml --summary
+nanocl state apply -s vm.yml
+nanocl vm status global.desktop
+nanocl vm inspect global.desktop
+nanocl vm resources global.desktop
+```
+
+QEMU может работать, пока Linux ещё загружается. Отдельно проверьте вход или сервис гостя. Для локального SSH через `ncproxy` используйте полный вариант ниже, если SSH слушает порт 22.
+
+<StatefileBlock example="advanced/vm-proxy" />
+
+```sh
+ssh -p 5555 YOUR_USER@127.0.0.1
+```
+
+## Штатное выключение [#shutdown]
+
+[Увеличьте ресурсы ВМ](/ru/open-source/nanocl/operations/vm-resize) или выполните `nanocl vm stop global.desktop --timeout 120`. Гость должен поддерживать завершение через ACPI. После тайм-аута проверьте `vm status`. `--force` немедленно отключает питание с риском потери данных.
+
+[ВМ недоступна](/ru/open-source/nanocl/troubleshooting/vm)

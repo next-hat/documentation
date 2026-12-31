@@ -1,0 +1,42 @@
+---
+title: "部署示例"
+description: "为数据库、缓存、HTTP 服务或前后端组合选择 Nanocl 0.19 的 Statefile。"
+timestamp: 1798746404000
+---
+
+# 部署示例
+
+在已安装 [0.19 版 CLI 和守护进程](/zh-Hans/open-source/nanocl/installation) 的 Linux 测试主机上，为每个示例准备一个空目录。各示例都能独立运行。
+
+**复制 Statefile** 和**下载**使用示例中的同一份 YAML。仅 PostgreSQL 需要环境变量 `DOCS_PG_PASSWORD`，下载的文件不包含其值。
+
+## 选择部署示例 [#choose]
+
+| 示例 | 验证内容 | 主机端口 |
+| --- | --- | --- |
+| [PostgreSQL](/zh-Hans/open-source/nanocl/recipes/postgresql) | 重建 Cargo 后数据仍在 | — |
+| [Redis](/zh-Hans/open-source/nanocl/recipes/redis) | 键在 30 秒后过期 | — |
+| [Node.js](/zh-Hans/open-source/nanocl/recipes/nodejs) | API 和健康检查均有响应 | `127.0.0.1:18081` |
+| [前端与后端](/zh-Hans/open-source/nanocl/recipes/frontend-backend) | Nginx 可访问同一副本里的 Node.js | `127.0.0.1:18082` |
+
+## 开始之前 [#before]
+
+```sh
+docker version --format '{{.Server.APIVersion}}'
+nanocl version
+nanocl context list --wide
+nanocl cargo list --namespace global
+nanocl metric list --wide --limit 5
+```
+
+首次安装后，请等待目标节点上报新的 `nanocl.io/metrs` 指标。若列表持续为空，请[检查节点资源](/zh-Hans/open-source/nanocl/troubleshooting/cargo#placement)。
+
+在 Docker 主机上执行命令。确认当前守护进程指向测试主机，并且示例中的名称尚未使用。首次拉取需要能访问镜像仓库。无需配置域名或外部反向代理。
+
+Nanocl 0.19.0 要求 Linux 主机支持 [Docker API 1.53](/zh-Hans/open-source/nanocl/installation/daemon#docker-api)（Docker Engine 29.2 或更高版本）。
+
+## 下一步 [#next]
+
+如果副本一直不健康，请[检查进程和日志](/zh-Hans/open-source/nanocl/operations/statefiles)。本地验证完成后，可以[发布私有镜像并通过 Edge 绑定主机名](/zh-Hans/guides/private-deployment)。
+
+[Nanocl 故障排查](/zh-Hans/open-source/nanocl/troubleshooting)

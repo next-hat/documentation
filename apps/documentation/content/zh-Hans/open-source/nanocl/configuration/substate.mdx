@@ -1,0 +1,24 @@
+---
+title: "使用 SubStates 组合 Statefile"
+description: "通过父文件传入参数，重复使用 Web 模板。"
+timestamp: 1798728899000
+---
+
+# 使用 SubStates 组合 Statefile
+
+import StatefileBlock from '@/components/statefile_block'
+
+将[参数化模板](/zh-Hans/open-source/nanocl/configuration/state-args)保存为 `web.yml`。在同一目录下创建以下 `stack.yml`。如果 `global.docs-preview` 已存在，请更换名称。
+
+<StatefileBlock example="advanced/substate" />
+
+`Path` 相对于父文件解析。无参数的子文件只需写成 `- ./web.yml`。这里由父文件提供两个必需的参数。
+
+```sh
+nanocl state diff -s stack.yml --summary
+nanocl state apply -s stack.yml
+nanocl state status -s stack.yml
+nanocl state stats -s stack.yml --no-stream
+```
+
+在输出中查找 `global.docs-preview`。完成后运行 `nanocl state remove -s stack.yml`，确认删除前检查子文件所含对象。

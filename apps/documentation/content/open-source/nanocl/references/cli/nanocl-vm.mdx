@@ -1,0 +1,37 @@
+---
+title: "nanocl vm"
+description: "Manage virtual machines."
+timestamp: 1798729204000
+---
+
+# nanocl vm
+
+Manage virtual machines.
+
+## Usage [#usage]
+
+```text
+nanocl vm <COMMAND>
+```
+
+## Subcommands [#commands]
+
+| Command | Description |
+| --- | --- |
+| [`nanocl vm run`](/open-source/nanocl/references/cli/nanocl-vm-run) | Create and boot a VM |
+| [`nanocl vm create`](/open-source/nanocl/references/cli/nanocl-vm-create) | Create a VM |
+| [`nanocl vm list`](/open-source/nanocl/references/cli/nanocl-vm-list) | List VMs |
+| [`nanocl vm remove`](/open-source/nanocl/references/cli/nanocl-vm-remove) | Remove VMs by canonical key |
+| [`nanocl vm inspect`](/open-source/nanocl/references/cli/nanocl-vm-inspect) | Inspect a VM by canonical key |
+| [`nanocl vm history`](/open-source/nanocl/references/cli/nanocl-vm-history) | List VM revisions or inspect one configuration |
+| [`nanocl vm revert`](/open-source/nanocl/references/cli/nanocl-vm-revert) | Restore a saved VM configuration. Disk contents stay unchanged |
+| [`nanocl vm start`](/open-source/nanocl/references/cli/nanocl-vm-start) | Start VMs by canonical key |
+| [`nanocl vm stop`](/open-source/nanocl/references/cli/nanocl-vm-stop) | Request guest shutdown by VM key |
+| [`nanocl vm restart`](/open-source/nanocl/references/cli/nanocl-vm-restart) | Shut down and restart VMs by key |
+| [`nanocl vm status`](/open-source/nanocl/references/cli/nanocl-vm-status) | Check the actual QEMU execution state |
+| [`nanocl vm resize`](/open-source/nanocl/references/cli/nanocl-vm-resize) | Increase CPU, memory or boot disk capacity without restarting the VM |
+| [`nanocl vm resources`](/open-source/nanocl/references/cli/nanocl-vm-resources) | Check QEMU allocations and whether CPU and memory persist after restart |
+| [`nanocl vm attach`](/open-source/nanocl/references/cli/nanocl-vm-attach) | Attach to a VM |
+| [`nanocl vm patch`](/open-source/nanocl/references/cli/nanocl-vm-patch) | Update a VM by replacing its runtime |
+
+[Boot a Linux VM](/open-source/nanocl/configuration/virtual-machine) · [`nanocl`](/open-source/nanocl/references/cli/nanocl) · [Command index](/open-source/nanocl/references/cli/commands)

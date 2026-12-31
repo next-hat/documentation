@@ -2,6 +2,7 @@
 title: ワークステーション
 description: Linux ワークステーションを登録し、ディレクトリユーザーを関連付け、別の端末で最新の Home を使えるか確認します。
 keywords: [Workstations, Home, Linux, 管理対象プロファイル, ディレクトリ]
+timestamp: 1798728342000
 ---
 
 # 管理対象の Home を設定する
@@ -11,8 +12,14 @@ keywords: [Workstations, Home, Linux, 管理対象プロファイル, ディレ�
 ## ワークステーションを登録する [#enroll]
 
 1. 対応する Linux ワークステーションに Home エージェントをインストールします。
-2. コンソールでワンタイムトークンを発行し、マシンを登録してエージェントを起動します。
-3. ディレクトリユーザーと組織内の Next Hat アカウントを関連付け、その設定を使ってサインインできるようにします。
+2. **Workstations → Devices** で **Enroll workstation → Generate enrollment token** を選択し、端末で使い切りのトークンを使用してエージェントを起動します。
+3. 一覧を更新し、**Registration** が **Active** で、**Last seen** が最近の時刻であることを確認します。
+
+![登録済みの Linux 端末と最終接続時刻を表示する Devices 一覧。](/img/platform/workstations.png)
+
+## ユーザーを関連付ける [#directory]
+
+**Directory → Link directory account** で **Organization member** と対応する FreeIPA の **Directory account** を選びます。端末で管理対象のログインを設定する前に組み合わせを確認します。
 
 ## 別の端末に移る [#verify]
 

@@ -1,0 +1,68 @@
+---
+title: Сеть Cargo — Nanocl
+description: Настройка сетей Docker, портов, DNS и внутреннего шлюза на уровне Cargo.
+keywords:
+- документация
+- nanocl
+- cargo
+- docker
+- сеть
+- привязки портов
+- внутренний шлюз
+image: /img/logo.webp
+timestamp: 1798739492000
+---
+
+# Сеть Cargo
+
+В Nanocl 0.19 сеть настраивается на уровне Cargo. Укажите `NetworkMode`, `PortBindings`, `Hostname` и `Dns` рядом с `Containers`, а не внутри отдельного контейнера.
+
+Сохраните `network.yml` на тестовом хосте Linux, где свободны имя `global.docs-network` и порт `8080`. Используйте тестовую мостовую сеть. Порт 80 публикуется только на петлевом адресе хоста.
+
+```yaml filename="network.yml"
+ApiVersion: v0.19
+Namespace: global
+Cargoes:
+- Name: docs-network
+  NetworkMode: private-api
+  PortBindings:
+    80/tcp:
+    - HostIp: 127.0.0.1
+      HostPort: "8080"
+  Containers:
+  - Name: web
+    Image: nginx:alpine
+```
+
+`NetworkMode` принимает непустое имя сети Docker либо поддерживаемые встроенные режимы `default`, `bridge`, `host` и `none`. Без этого поля используется сеть Nanocl по умолчанию. Пользовательские значения `container:...` отклоняются, поскольку Nanocl управляет общим сетевым пространством имён реплики с несколькими контейнерами.
+
+Для именованной локальной сети, например `private-api`:
+
+- Nanocl использует существующую сеть Docker без изменений.
+- Если её нет, создаёт локальную bridge-сеть с возможностью подключения.
+- Сохраняет полученные параметры сети, чтобы `ncproxy` и `ncdns` разрешали селекторы именованных сетей.
+- Удаление Cargo не удаляет сеть Docker автоматически.
+
+Сети — локальные ресурсы Docker узла, а не объекты Nanocl пространств имён. Nanocl 0.19 не предоставляет API Statefile для выбора драйвера или подсети.
+
+Привязка портов хоста на уровне Cargo не поддерживается с `NetworkMode: host` и `NetworkMode: none`. Фиксированные порты также могут требовать остановки старого поколения перед запуском кандидата обновления и не гарантируют непрерывное переключение.
+
+## Внутренний шлюз [#internal-gateway]
+
+Nanocl подставляет `$$INTERNAL_GATEWAY` в любой части сериализованной конфигурации контейнера. Для именованной сети это её шлюз. Для встроенных режимов Docker используется шлюз `nanoclbr0`.
+
+
+## Проверка примера [#test]
+
+```sh
+nanocl state diff -s network.yml --summary
+nanocl state apply -s network.yml
+nanocl state status -s network.yml
+curl -fsS http://127.0.0.1:8080/
+```
+
+Выполните `curl` на хосте Docker. Должна открыться страница Nginx. После проверки удалите Cargo. Мост останется доступным другим приложениям.
+
+```sh
+nanocl state remove -s network.yml
+```

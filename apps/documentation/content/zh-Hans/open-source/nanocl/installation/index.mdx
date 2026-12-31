@@ -1,0 +1,46 @@
+---
+title: "安装 Nanocl 0.19"
+description: "选择适合操作系统的 CLI，准备 Docker 主机并验证本地或远程守护进程。"
+timestamp: 1798745411000
+---
+
+# 安装 Nanocl 0.19
+
+> **已有集群？** 请先[规划从 0.18 迁移](/zh-Hans/open-source/nanocl/migrate)。0.19 要求重新创建集群。
+
+> **稳定版** · [Nanocl 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · [0.18.1](/zh-Hans/open-source/nanocl/0.18/installation) · [Nightly](/zh-Hans/open-source/nanocl/nightly/installation)
+
+## 1. 安装 CLI [#installation-guides]
+
+在执行命令的机器上安装 `nanocl`。只选择**一种**安装方法。请在[发布文件](https://github.com/next-hat/nanocl/releases)中确认版本与架构。
+
+| 系统 | 架构 | 安装方式 |
+| --- | --- | --- |
+| [Linux](/zh-Hans/open-source/nanocl/installation/linux) | amd64 | `.deb` · `.tar.gz` · Cargo |
+| [macOS](/zh-Hans/open-source/nanocl/installation/macos) | Apple Silicon (aarch64) | `.tar.gz` · Cargo |
+| [Windows](/zh-Hans/open-source/nanocl/installation/windows) | amd64 | PowerShell · WSL |
+
+## 2. 选择守护进程 [#prerequisites]
+
+Nanocl 0.19.0 要求 Linux 主机支持 [Docker API 1.53](/zh-Hans/open-source/nanocl/installation/daemon#docker-api)（Docker Engine 29.2 或更高版本）。
+
+- **新的 Linux 主机。** 在运行工作负载的主机上安装 [Docker Engine](https://docs.docker.com/engine/install/)。确认 `docker version` 同时返回客户端和服务器信息。在该主机上[安装守护进程和控制器](/zh-Hans/open-source/nanocl/installation/daemon)。
+- **现有的 0.19 守护进程。** 向管理员获取端点和客户端配置。在工作站上[选择上下文](/zh-Hans/open-source/nanocl/configuration/contexts)。这台机器只需安装 CLI。
+
+使用 Docker Desktop 时请检查当前 Docker 上下文和[安装选项](/zh-Hans/open-source/nanocl/references/cli/nanocl-install)。套接字和用户组步骤适用于 Linux 下的 Docker Engine。
+
+## 3. 验证两个版本 [#verify]
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+请检查两个 `Channel` 字段均为 `stable` 且版本号均为 `0.19.0`。CLI 与守护进程的提交 ID 各不相同。
+
+确认端点正确，CLI 和守护进程均为 0.19。[在测试主机上运行 Nginx](/zh-Hans/open-source/nanocl/get-started/run-a-cargo)。
+
+## 发布渠道 [#release-channels]
+
+常规部署使用 **stable** 版本。**nightly** 可能包含不兼容的更改，请在隔离测试主机上试用。

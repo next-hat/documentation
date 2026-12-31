@@ -1,0 +1,36 @@
+---
+title: "nanocl install"
+description: "Install local Nanocl components."
+timestamp: 1798729204000
+---
+
+# nanocl install
+
+Install local Nanocl components.
+
+## Usage [#usage]
+
+```text
+nanocl install [OPTIONS]
+```
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `--docker-host <DOCKER_HOST>` | Docker endpoint, normally `unix:///var/run/docker.sock` |
+| `--docker-desktop` | Select Docker Desktop, detected from the `desktop-linux` Docker context |
+| `--state-dir <STATE_DIR>` | Daemon state directory, default `/var/lib/nanocl` |
+| `--conf-dir <CONF_DIR>` | Configuration directory, default `/etc/nanocl` |
+| `--gateway <GATEWAY>` | Gateway address, detected by default |
+| `--advertise-addr <ADVERTISE_ADDR>` | Daemon addresses, detected by default |
+| `--daemon-hosts <DAEMON_HOSTS>` | Daemon addresses, detected by default |
+| `--group <GROUP>` | Socket group, default `nanocl` |
+| `--hostname <HOSTNAME>` | Daemon hostname, detected by default |
+| `-t, --template <TEMPLATE>` | Installation template, detected by default |
+| `-p, --force-pull` | Download component images again |
+| `-f` | Follow container logs after installation |
+| `--json` | Write one JSON record per line to stdout |
+| `-h, --help` | Print help |
+
+[Install and verify the daemon](/open-source/nanocl/installation/daemon) · [Check a deployment in CI](/open-source/nanocl/operations/automation) · [`nanocl`](/open-source/nanocl/references/cli/nanocl) · [Command index](/open-source/nanocl/references/cli/commands)

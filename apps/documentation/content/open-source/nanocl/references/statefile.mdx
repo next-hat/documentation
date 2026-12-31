@@ -1,0 +1,37 @@
+---
+title: "Statefile"
+description: "Map Nanocl 0.19 Statefile sections to the objects they manage and look up fields in the daemon schema."
+timestamp: 1798728749000
+---
+
+# Statefile
+
+import ApiSchema from '@/components/api_schema'
+
+A Statefile declares the configuration to apply. Use `ApiVersion: v0.19` for Nanocl 0.19. A controller resource has its own version in `Kind`.
+
+```yaml filename="web.yml"
+ApiVersion: v0.19
+Namespace: global
+Cargoes:
+- Name: docs-web
+  Containers:
+  - Name: docs-web
+    Image: nginx:alpine
+```
+
+## Choose a section [#sections]
+
+| Key | Purpose |
+| --- | --- |
+| [`Cargoes`](/open-source/nanocl/references/objects/cargo) | Keep named containers running in the selected namespace. |
+| [`VirtualMachines`](/open-source/nanocl/references/objects/virtual-machine) | Boot a guest from a disk on the host. |
+| [`Jobs`](/open-source/nanocl/references/objects/job) | Execute ordered steps under a global name. |
+| [`Resources`](/open-source/nanocl/references/objects/resource) | Configure a controller, for example an HTTP route. |
+| [`Secrets`](/open-source/nanocl/references/objects/secret) | Supply values to workloads by reference. |
+
+Use [`Args`](/open-source/nanocl/configuration/state-args) for parameters and [`SubStates`](/open-source/nanocl/configuration/substate) to compose files. [Preview and deploy a complete example](/open-source/nanocl/get-started/statefile).
+
+## Statefile schema [#schema]
+
+<ApiSchema example={false} pointer="#/components/schemas/Statefile" />

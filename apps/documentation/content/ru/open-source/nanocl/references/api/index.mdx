@@ -1,0 +1,29 @@
+---
+title: "Запросы к демону Nanocl через curl"
+description: "Проверьте сокет Unix, узнайте версию демона и найдите соответствующую операцию HTTP в справочнике API."
+timestamp: 1798733070000
+---
+
+# Запросы к демону Nanocl через curl
+
+Выполните оба запроса на хосте Linux с [Nanocl 0.19](/ru/open-source/nanocl/installation/daemon) от имени пользователя с доступом к сокету. Команды обращаются к локальному демону, даже если в CLI выбран удалённый контекст.
+
+## Проверка соединения [#ping]
+
+```sh
+curl -sSI --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/_ping
+```
+
+Параметр `-I` отправляет запрос `HEAD`. Ожидается ответ `202 Accepted` с заголовком `x-api-version`. Это подтверждает доступность API. [Состояние приложений](/ru/open-source/nanocl/operations/statefiles) проверяйте отдельно.
+
+## Сведения о сборке [#version]
+
+```sh
+curl -fsS --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/version
+```
+
+В ответе JSON поля `Version`, `Arch`, `Channel` и `CommitId` описывают сборку демона. В [справочнике v0.19](/ru/open-source/nanocl/references/api/v0.19) найдите `get_version` и откройте схему ответа. В справочнике указан путь `GET /version`. При отправке запроса добавьте префикс `/v0.19`.
+
+Если curl не может открыть сокет, проверьте [адрес демона](/ru/open-source/nanocl/references/api/overview) и права пользователя. Если версия не поддерживается, посмотрите `x-api-version` и выберите нужную версию справочника в боковом меню.
+
+<a href="/specs/nanocld/0.19.yaml" download className="mt-6 inline-block text-primary underline underline-offset-4 hover:no-underline">Скачать спецификацию OpenAPI v0.19 (YAML)</a>

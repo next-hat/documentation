@@ -1,0 +1,52 @@
+---
+title: Installer sur Linux - Nanocl
+description: "Vérifiez l’archive ou le paquet Debian de la CLI Nanocl 0.19.0 sur Linux amd64."
+keywords:
+- nanocl
+- installation
+- linux
+- deb
+- tar
+image: /img/logo.webp
+timestamp: 1798745411000
+---
+
+import vars from '@/lib/vars';
+import QuickInstall from '@/components/nanocl_quick_install';
+import UnixTarInstall from '@/components/nanocl_unix_tar_install';
+import SourceInstall from '@/components/nanocl_source_install';
+import Verify from '@/components/nanocl_verify_install';
+import Terminal from '@/components/terminal';
+
+# Installer sur Linux
+
+> **Version stable** · [Nanocl 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · [0.18.1](/fr/open-source/nanocl/0.18/installation) · [Nightly](/fr/open-source/nanocl/nightly/installation)
+
+<QuickInstall platform="linux" locale="fr" />
+
+## Installation manuelle [#manual-install]
+
+### Installer les fichiers extraits · facultatif [#get-the-cli-tarball]
+
+<UnixTarInstall locale="fr" />
+
+### Debian/Ubuntu [#debianubuntu]
+
+Un paquet `.deb` est aussi disponible pour les distributions basées sur Debian, comme Debian et Ubuntu.
+
+<Terminal language="sh" filename="sh">
+{`curl -fLO ${vars.nanoclDebUrl} &&
+echo "${vars.nanoclChecksums.deb}  ${vars.nanoclDebName}" | sha256sum -c - &&
+sudo dpkg -i ${vars.nanoclDebName}
+`}
+</Terminal>
+
+## Compiler depuis les sources [#compile-from-source]
+
+<SourceInstall locale="fr" />
+
+## Vérifier l’installation [#verify-installation]
+
+<Verify locale="fr" />
+
+Suivez ensuite les [étapes après installation](/fr/open-source/nanocl/installation/daemon) pour installer les composants Nanocl.

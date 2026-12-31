@@ -1,0 +1,34 @@
+---
+title: "nanocl job logs"
+description: "Afficher les journaux du Job."
+timestamp: 1798729204000
+---
+
+# nanocl job logs
+
+Afficher les journaux du Job.
+
+## Syntaxe [#usage]
+
+```text
+nanocl job logs [OPTIONS] <NAME>
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `<NAME>` | Nom du Job |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-s <SINCE>` | Début, en horodatage Unix |
+| `-u <UNTIL>` | Fin, en horodatage Unix |
+| `-t <TAIL>` | Nombre de lignes récentes ou `all` |
+| `--timestamps` | Inclure les horodatages |
+| `-f` | Suivre les nouvelles lignes |
+| `-h, --help` | Afficher l’aide |
+
+[Exécuter un Job et lire son historique](/fr/open-source/nanocl/operations/jobs) · [`nanocl job`](/fr/open-source/nanocl/references/cli/nanocl-job) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands)

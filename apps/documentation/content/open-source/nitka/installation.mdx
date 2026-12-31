@@ -1,0 +1,33 @@
+---
+title: "Install Nitka on Linux"
+description: "Use a Linux test machine and a Nitka binary from your distributor, or build from a source checkout you already have access to. The examples use one unprivileged user."
+timestamp: 1798741957000
+---
+
+# Install Nitka on Linux
+
+Use a Linux test machine and a Nitka binary from your distributor, or build from a source checkout you already have access to. The examples use one unprivileged user.
+
+## Check an installed binary [#binary]
+
+```sh
+command -v nitka
+nitka --version
+nitka --help
+```
+
+If these commands print a path, version and supported flags, go straight to the [local route](/open-source/nitka/configuration).
+
+## Build from a checkout [#source]
+
+From the repository root, use rustup, a C/C++ toolchain, CMake, OpenSSL development headers, Perl, Git and pkg-config. The first build fetches the locked dependencies. The following example uses a systemd user session.
+
+```sh
+systemd-run --user --scope -p CPUQuota=300% -- env CARGO_BUILD_JOBS=1 cargo build --locked --bin nitka
+export PATH="$PWD/target/debug:$PATH"
+nitka --version
+```
+
+The debug binary is now in this shell’s `PATH`. KCL evaluation is built in. Keep this terminal open for the local test.
+
+[Test a local HTTP route](/open-source/nitka/configuration) · [Nitka reference](/open-source/nitka/references)

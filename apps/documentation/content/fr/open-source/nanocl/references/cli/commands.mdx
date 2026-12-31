@@ -1,0 +1,183 @@
+---
+title: "Index des commandes"
+description: "Choisissez une commande pour consulter la syntaxe, les options et les exemples. Chaque groupe donne accès à ses sous-commandes."
+timestamp: 1798729204000
+---
+
+# Index des commandes
+
+Choisissez une commande pour consulter la syntaxe, les options et les exemples. Chaque groupe donne accès à ses sous-commandes.
+
+## nanocl state [#state]
+
+[`nanocl state`](/fr/open-source/nanocl/references/cli/nanocl-state) · Prévisualiser, appliquer, suivre ou supprimer un déploiement par Statefile
+
+| Commande | Description |
+| --- | --- |
+| [`nanocl state man`](/fr/open-source/nanocl/references/cli/nanocl-state-man) | Afficher la documentation d’un Statefile |
+| [`nanocl state apply`](/fr/open-source/nanocl/references/cli/nanocl-state-apply) | Créer ou modifier les objets d’un Statefile |
+| [`nanocl state diff`](/fr/open-source/nanocl/references/cli/nanocl-state-diff) | Prévisualiser les changements sans modifier l’état du démon |
+| [`nanocl state status`](/fr/open-source/nanocl/references/cli/nanocl-state-status) | Afficher les processus actifs, la santé et les échecs récents d’un Statefile |
+| [`nanocl state stats`](/fr/open-source/nanocl/references/cli/nanocl-state-stats) | Afficher les ressources consommées par les applications du Statefile |
+| [`nanocl state start`](/fr/open-source/nanocl/references/cli/nanocl-state-start) | Démarrer les Cargos, VM et Jobs du Statefile |
+| [`nanocl state stop`](/fr/open-source/nanocl/references/cli/nanocl-state-stop) | Arrêter les Cargos, VM et Jobs du Statefile |
+| [`nanocl state render`](/fr/open-source/nanocl/references/cli/nanocl-state-render) | Produire le Statefile avec ses arguments sur la sortie standard ou dans un fichier |
+| [`nanocl state logs`](/fr/open-source/nanocl/references/cli/nanocl-state-logs) | Lire les journaux d’un déploiement par Statefile |
+| [`nanocl state remove`](/fr/open-source/nanocl/references/cli/nanocl-state-remove) | Supprimer les objets déclarés dans un Statefile |
+
+## nanocl cargo [#cargo]
+
+[`nanocl cargo`](/fr/open-source/nanocl/references/cli/nanocl-cargo) · Gérer les Cargos
+
+| Commande | Description |
+| --- | --- |
+| [`nanocl cargo resize`](/fr/open-source/nanocl/references/cli/nanocl-cargo-resize) | Modifier les limites du conteneur sur les répliques sans remplacer le Cargo |
+| [`nanocl cargo list`](/fr/open-source/nanocl/references/cli/nanocl-cargo-list) | Lister les Cargos |
+| [`nanocl cargo create`](/fr/open-source/nanocl/references/cli/nanocl-cargo-create) | Créer un Cargo |
+| [`nanocl cargo start`](/fr/open-source/nanocl/references/cli/nanocl-cargo-start) | Démarrer des Cargos par clé canonique |
+| [`nanocl cargo stop`](/fr/open-source/nanocl/references/cli/nanocl-cargo-stop) | Arrêter des Cargos par clé canonique |
+| [`nanocl cargo restart`](/fr/open-source/nanocl/references/cli/nanocl-cargo-restart) | Redémarrer des Cargos par clé canonique |
+| [`nanocl cargo remove`](/fr/open-source/nanocl/references/cli/nanocl-cargo-remove) | Supprimer des Cargos par clé canonique |
+| [`nanocl cargo inspect`](/fr/open-source/nanocl/references/cli/nanocl-cargo-inspect) | Examiner un Cargo par clé canonique |
+| [`nanocl cargo patch`](/fr/open-source/nanocl/references/cli/nanocl-cargo-patch) | Modifier un Cargo par clé canonique |
+| [`nanocl cargo history`](/fr/open-source/nanocl/references/cli/nanocl-cargo-history) | Lister les révisions d’un Cargo ou consulter une configuration |
+| [`nanocl cargo revert`](/fr/open-source/nanocl/references/cli/nanocl-cargo-revert) | Restaurer une configuration du Cargo |
+| [`nanocl cargo logs`](/fr/open-source/nanocl/references/cli/nanocl-cargo-logs) | Afficher les journaux du Cargo |
+| [`nanocl cargo run`](/fr/open-source/nanocl/references/cli/nanocl-cargo-run) | Créer et démarrer un Cargo |
+| [`nanocl cargo stats`](/fr/open-source/nanocl/references/cli/nanocl-cargo-stats) | Afficher la consommation des Cargos |
+
+## nanocl job [#job]
+
+[`nanocl job`](/fr/open-source/nanocl/references/cli/nanocl-job) · Gérer les Jobs et leurs exécutions
+
+| Commande | Description |
+| --- | --- |
+| [`nanocl job resize`](/fr/open-source/nanocl/references/cli/nanocl-job-resize) | Modifier les limites d’une étape sans remplacer le Job |
+| [`nanocl job list`](/fr/open-source/nanocl/references/cli/nanocl-job-list) | Lister les Jobs |
+| [`nanocl job remove`](/fr/open-source/nanocl/references/cli/nanocl-job-remove) | Supprimer les Jobs par nom |
+| [`nanocl job inspect`](/fr/open-source/nanocl/references/cli/nanocl-job-inspect) | Examiner un Job par son nom |
+| [`nanocl job history`](/fr/open-source/nanocl/references/cli/nanocl-job-history) | Lister les révisions ou en consulter une par identifiant |
+| [`nanocl job revert`](/fr/open-source/nanocl/references/cli/nanocl-job-revert) | Restaurer la déclaration et le calendrier du Job sans exécution immédiate |
+| [`nanocl job runs`](/fr/open-source/nanocl/references/cli/nanocl-job-runs) | Lister les exécutions conservées ou consulter leurs étapes. Les journaux Docker ne sont pas archivés |
+| [`nanocl job logs`](/fr/open-source/nanocl/references/cli/nanocl-job-logs) | Afficher les journaux du Job |
+| [`nanocl job wait`](/fr/open-source/nanocl/references/cli/nanocl-job-wait) | Attendre une exécution du Job et renvoyer son résultat |
+| [`nanocl job start`](/fr/open-source/nanocl/references/cli/nanocl-job-start) | Démarrer une nouvelle exécution du Job |
+| [`nanocl job stop`](/fr/open-source/nanocl/references/cli/nanocl-job-stop) | Arrêter l’exécution du Job en cours |
+
+## nanocl vm [#vm]
+
+[`nanocl vm`](/fr/open-source/nanocl/references/cli/nanocl-vm) · Gérer les machines virtuelles
+
+| Commande | Description |
+| --- | --- |
+| [`nanocl vm run`](/fr/open-source/nanocl/references/cli/nanocl-vm-run) | Créer et démarrer une VM |
+| [`nanocl vm create`](/fr/open-source/nanocl/references/cli/nanocl-vm-create) | Créer une VM |
+| [`nanocl vm list`](/fr/open-source/nanocl/references/cli/nanocl-vm-list) | Lister les VM |
+| [`nanocl vm remove`](/fr/open-source/nanocl/references/cli/nanocl-vm-remove) | Supprimer des VM par clé canonique |
+| [`nanocl vm inspect`](/fr/open-source/nanocl/references/cli/nanocl-vm-inspect) | Examiner une VM par clé canonique |
+| [`nanocl vm history`](/fr/open-source/nanocl/references/cli/nanocl-vm-history) | Lister les révisions d’une VM ou consulter une configuration |
+| [`nanocl vm revert`](/fr/open-source/nanocl/references/cli/nanocl-vm-revert) | Restaurer une configuration de VM. Le contenu du disque reste inchangé |
+| [`nanocl vm start`](/fr/open-source/nanocl/references/cli/nanocl-vm-start) | Démarrer des VM par clé canonique |
+| [`nanocl vm stop`](/fr/open-source/nanocl/references/cli/nanocl-vm-stop) | Demander l’arrêt du système invité par clé de VM |
+| [`nanocl vm restart`](/fr/open-source/nanocl/references/cli/nanocl-vm-restart) | Arrêter puis redémarrer les VM par clé |
+| [`nanocl vm status`](/fr/open-source/nanocl/references/cli/nanocl-vm-status) | Vérifier l’état d’exécution réel de QEMU |
+| [`nanocl vm resize`](/fr/open-source/nanocl/references/cli/nanocl-vm-resize) | Augmenter CPU, mémoire ou disque de démarrage sans redémarrage de la VM |
+| [`nanocl vm resources`](/fr/open-source/nanocl/references/cli/nanocl-vm-resources) | Vérifier les ressources QEMU et la persistance du CPU et de la mémoire au redémarrage |
+| [`nanocl vm attach`](/fr/open-source/nanocl/references/cli/nanocl-vm-attach) | S’attacher à une VM |
+| [`nanocl vm patch`](/fr/open-source/nanocl/references/cli/nanocl-vm-patch) | Modifier une VM en remplaçant son environnement d’exécution |
+
+## nanocl resource [#resource]
+
+[`nanocl resource`](/fr/open-source/nanocl/references/cli/nanocl-resource) · Gérer les ressources des contrôleurs
+
+| Commande | Description |
+| --- | --- |
+| [`nanocl resource remove`](/fr/open-source/nanocl/references/cli/nanocl-resource-remove) | Supprimer des ressources |
+| [`nanocl resource list`](/fr/open-source/nanocl/references/cli/nanocl-resource-list) | Lister les ressources |
+| [`nanocl resource inspect`](/fr/open-source/nanocl/references/cli/nanocl-resource-inspect) | Examiner une ressource |
+| [`nanocl resource history`](/fr/open-source/nanocl/references/cli/nanocl-resource-history) | Lister les révisions d’une ressource ou consulter une configuration |
+| [`nanocl resource revert`](/fr/open-source/nanocl/references/cli/nanocl-resource-revert) | Restaurer une configuration de ressource |
+
+## nanocl secret [#secret]
+
+[`nanocl secret`](/fr/open-source/nanocl/references/cli/nanocl-secret) · Gérer les secrets
+
+| Commande | Description |
+| --- | --- |
+| [`nanocl secret remove`](/fr/open-source/nanocl/references/cli/nanocl-secret-remove) | Supprimer des secrets |
+| [`nanocl secret list`](/fr/open-source/nanocl/references/cli/nanocl-secret-list) | Lister les secrets |
+| [`nanocl secret inspect`](/fr/open-source/nanocl/references/cli/nanocl-secret-inspect) | Examiner un secret |
+| [`nanocl secret create`](/fr/open-source/nanocl/references/cli/nanocl-secret-create) | Créer un secret du type choisi |
+| [`nanocl secret create env`](/fr/open-source/nanocl/references/cli/nanocl-secret-create-env) | Créer un secret d’environnement (`nanocl.io/env`) |
+| [`nanocl secret create tls`](/fr/open-source/nanocl/references/cli/nanocl-secret-create-tls) | Créer un secret TLS (`nanocl.io/tls`) |
+| [`nanocl secret create container-registry`](/fr/open-source/nanocl/references/cli/nanocl-secret-create-container-registry) | Créer un secret pour un registre de conteneurs |
+| [`nanocl secret patch`](/fr/open-source/nanocl/references/cli/nanocl-secret-patch) | Modifier les données d’un secret |
+| [`nanocl secret patch env`](/fr/open-source/nanocl/references/cli/nanocl-secret-patch-env) | Modifier les variables d’environnement |
+| [`nanocl secret patch tls`](/fr/open-source/nanocl/references/cli/nanocl-secret-patch-tls) | Modifier les données TLS |
+| [`nanocl secret patch container-registry`](/fr/open-source/nanocl/references/cli/nanocl-secret-patch-container-registry) | Modifier les identifiants du registre |
+
+## nanocl namespace [#namespace]
+
+[`nanocl namespace`](/fr/open-source/nanocl/references/cli/nanocl-namespace) · Gérer les espaces de noms
+
+| Commande | Description |
+| --- | --- |
+| [`nanocl namespace create`](/fr/open-source/nanocl/references/cli/nanocl-namespace-create) | Créer un espace de noms |
+| [`nanocl namespace inspect`](/fr/open-source/nanocl/references/cli/nanocl-namespace-inspect) | Examiner un espace de noms |
+| [`nanocl namespace remove`](/fr/open-source/nanocl/references/cli/nanocl-namespace-remove) | Supprimer un espace de noms |
+| [`nanocl namespace list`](/fr/open-source/nanocl/references/cli/nanocl-namespace-list) | Lister les espaces de noms |
+
+## nanocl context [#context]
+
+[`nanocl context`](/fr/open-source/nanocl/references/cli/nanocl-context) · Gérer les contextes d’accès au démon
+
+| Commande | Description |
+| --- | --- |
+| [`nanocl context list`](/fr/open-source/nanocl/references/cli/nanocl-context-list) | Lister les contextes et repérer le contexte actif |
+| [`nanocl context use`](/fr/open-source/nanocl/references/cli/nanocl-context-use) | Choisir le contexte actif |
+| [`nanocl context from`](/fr/open-source/nanocl/references/cli/nanocl-context-from) | Importer un contexte depuis un fichier |
+
+## nanocl event [#event]
+
+[`nanocl event`](/fr/open-source/nanocl/references/cli/nanocl-event) · Consulter ou suivre les événements
+
+| Commande | Description |
+| --- | --- |
+| [`nanocl event list`](/fr/open-source/nanocl/references/cli/nanocl-event-list) | Lister les événements |
+| [`nanocl event watch`](/fr/open-source/nanocl/references/cli/nanocl-event-watch) | Suivre les événements en temps réel |
+| [`nanocl event inspect`](/fr/open-source/nanocl/references/cli/nanocl-event-inspect) | Examiner un événement |
+
+## nanocl metric [#metric]
+
+[`nanocl metric`](/fr/open-source/nanocl/references/cli/nanocl-metric) · Consulter les métriques
+
+| Commande | Description |
+| --- | --- |
+| [`nanocl metric list`](/fr/open-source/nanocl/references/cli/nanocl-metric-list) | Lister les métriques |
+| [`nanocl metric inspect`](/fr/open-source/nanocl/references/cli/nanocl-metric-inspect) | Examiner une métrique |
+
+## nanocl node [#node]
+
+[`nanocl node`](/fr/open-source/nanocl/references/cli/nanocl-node) · Gérer les nœuds (expérimental)
+
+| Commande | Description |
+| --- | --- |
+| [`nanocl node list`](/fr/open-source/nanocl/references/cli/nanocl-node-list) | Lister les nœuds |
+
+## Processus et système [#other]
+
+| Commande | Description |
+| --- | --- |
+| [`nanocl ps`](/fr/open-source/nanocl/references/cli/nanocl-ps) | Lister les processus d’exécution |
+| [`nanocl inspect`](/fr/open-source/nanocl/references/cli/nanocl-inspect) | Examiner un processus |
+| [`nanocl logs`](/fr/open-source/nanocl/references/cli/nanocl-logs) | Lire les journaux des processus |
+| [`nanocl stats`](/fr/open-source/nanocl/references/cli/nanocl-stats) | Afficher la consommation des processus |
+| [`nanocl exec`](/fr/open-source/nanocl/references/cli/nanocl-exec) | Exécuter une commande dans un processus |
+| [`nanocl kill`](/fr/open-source/nanocl/references/cli/nanocl-kill) | Envoyer un signal à un processus |
+| [`nanocl info`](/fr/open-source/nanocl/references/cli/nanocl-info) | Afficher les informations de l’hôte Nanocl |
+| [`nanocl version`](/fr/open-source/nanocl/references/cli/nanocl-version) | Afficher les versions de la CLI et du démon |
+| [`nanocl backup`](/fr/open-source/nanocl/references/cli/nanocl-backup) | Exporter la configuration actuelle sous forme de Statefiles |
+| [`nanocl install`](/fr/open-source/nanocl/references/cli/nanocl-install) | Installer les composants locaux de Nanocl |
+| [`nanocl uninstall`](/fr/open-source/nanocl/references/cli/nanocl-uninstall) | Désinstaller les composants Nanocl |
+
+[nanocld](/fr/open-source/nanocl/references/cli/nanocld) · [ncproxy](/fr/open-source/nanocl/references/cli/ncproxy)

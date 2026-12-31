@@ -1,0 +1,36 @@
+---
+title: "Nanocl 0.18.1"
+description: "Используйте CLI выпуска 0.18.1 с демоном 0.18. Проверьте имеющуюся установку и выполните небольшое развёртывание на временном хосте."
+timestamp: 1798745411000
+---
+
+# Nanocl 0.18.1
+
+> Этот раздел описывает предыдущую версию 0.18. Для нового кластера см. [Nanocl 0.19.0](/ru/open-source/nanocl/installation).
+
+Используйте CLI выпуска 0.18.1 с демоном 0.18. Проверьте имеющуюся установку и выполните небольшое развёртывание на временном хосте.
+
+[nanocl-0.18.1](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.18.1) · [Установка](/ru/open-source/nanocl/0.18/installation) · [Первое развёртывание](/ru/open-source/nanocl/0.18/get-started/statefile) · [Справочники](/ru/open-source/nanocl/0.18/references)
+
+## Проверка CLI и демона [#version]
+
+Параметр `--version` показывает версию локальной CLI. Проверьте контекст перед подключением к демону через `nanocl version`.
+
+```sh
+nanocl --version
+nanocl context list
+nanocl version
+```
+
+В этом выпуске доступны `state apply`, `state logs` и `state remove`. Для `state diff`, `state status` и `job runs` нужна версия 0.19.
+
+## Перед обновлением [#backup]
+
+Запускайте экспорт в пустом закрытом каталоге. В файлах могут быть секреты. Сохраните данные приложений, тома и диски ВМ отдельно. Для перехода на 0.19 нужен новый кластер.
+
+```sh
+umask 077
+nanocl backup -o ./nanocl-0.18-backup
+```
+
+[Переход на 0.19](/ru/open-source/nanocl/migrate)

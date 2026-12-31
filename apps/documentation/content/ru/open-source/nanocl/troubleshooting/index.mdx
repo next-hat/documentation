@@ -1,0 +1,35 @@
+---
+title: "Диагностика Nanocl"
+description: "Найдите первое место сбоя подключения к демону, запуска Cargo, запроса к прокси, ВМ или Job."
+timestamp: 1798747218000
+---
+
+# Диагностика Nanocl
+
+Начните с выбранного контекста. Замените имена примеров, если вы развернули другие объекты. Храните выгрузки конфигурации, учётные данные и исходные журналы в закрытом месте.
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+Если клиент показывает версию, но демон недоступен, сравните [выбранный адрес](/ru/open-source/nanocl/configuration/contexts#current), права на сокет и [настройки демона](/ru/open-source/nanocl/references/api/overview). Проверьте обе версии перед диагностикой нагрузки.
+
+| Наблюдение | Следующая проверка |
+| --- | --- |
+| [Cargo не запускается](/ru/open-source/nanocl/troubleshooting/cargo) | Образ, инициализация, процесс и проверка |
+| [Ошибка 502 на HTTP-маршруте](/ru/open-source/nanocl/troubleshooting/proxy) | Имя хоста, правило и внутренний порт |
+| [ВМ недоступна](/ru/open-source/nanocl/troubleshooting/vm) | QEMU, диск, DHCP и SSH |
+| [Job завершился досрочно](/ru/open-source/nanocl/troubleshooting/job) | Идентификатор запуска, шаг и побочные эффекты |
+
+## Установка прерывается из-за ошибки Docker API [#docker-api]
+
+Если `nanocl install` возвращает `client version 1.53 is too new`, Docker доступен. Выбранный сервер не поддерживает API, который использует эта сборка.
+
+```sh
+docker context show
+docker version
+```
+
+Проверьте контекст и раздел `Server`. Если сервер не отвечает, проверьте путь к сокету, права доступа и состояние демона. Docker Engine 29.1 поддерживает API до версии 1.52. На новом тестовом узле [установите Docker Engine](https://docs.docker.com/engine/install/) 29.2 или новее и [снова проверьте API](/ru/open-source/nanocl/installation/daemon#docker-api), прежде чем повторить установку.

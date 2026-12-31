@@ -1,0 +1,71 @@
+---
+title: "Фронтенд и бэкенд"
+description: "Отдавайте страницу через Nginx и передавайте запросы /api в контейнер Node.js той же реплики Nanocl."
+timestamp: 1798744990000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# Фронтенд и бэкенд
+
+Два контейнера работают в одном Cargo. Nginx отдаёт страницу и передаёт запросы `/api` в Node.js по [общей сети](/ru/open-source/nanocl/configuration/multi-container-cargoes). Порт хоста нужен только Nginx.
+
+## Путь запроса [#flow]
+
+| Клиент | Назначение | Результат |
+| --- | --- | --- |
+| Браузер | `127.0.0.1:18082/` | HTML |
+| `fetch("/api")` | `127.0.0.1:18082/api` | Nginx → Node.js |
+| Nginx | `127.0.0.1:3000/api` | `{"version":"v1"}` |
+
+Первые два адреса относятся к [тестовому хосту](/ru/open-source/nanocl/recipes#before), последний — к реплике. Контейнеры используют общий локальный интерфейс, поэтому [Nginx](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass) обращается к API без публикации порта `3000`. Убедитесь, что порт хоста `18082` свободен, и сохраните `stack.yml`.
+
+<StatefileBlock example="recipes/frontend-backend" locale="ru" />
+
+## Проверка и применение [#deploy]
+
+```sh
+nanocl context list
+nanocl state diff -s stack.yml --summary
+```
+
+План должен создать один Cargo. При других изменениях или неверном контексте сначала [проверьте цель](/ru/open-source/nanocl/configuration/contexts).
+
+```sh
+nanocl state apply -s stack.yml
+nanocl state status -s stack.yml
+nanocl ps --namespace global --kind cargo --wide
+```
+
+## Проверка результата [#verify]
+
+Перед отправкой запросов дождитесь, пока `nanocl state status` покажет исправную реплику. Если проверка не проходит, [посмотрите журналы контейнера](/ru/open-source/nanocl/troubleshooting/cargo#first).
+
+```sh
+curl -fsS http://127.0.0.1:18082/
+curl -fsS http://127.0.0.1:18082/api
+```
+
+Первый ответ содержит HTML, второй — `{"version":"v1"}`. Откройте `http://127.0.0.1:18082/` в браузере на том же хосте. После запроса появится заголовок **API v1**.
+
+## Диагностика ответа 502 [#debug]
+
+Если страница открывается, а `/api` не отвечает, введите в `read` точное имя процесса `web` из `nanocl ps`. Обратитесь к бэкенду из этого контейнера напрямую.
+
+```sh
+read -r web
+nanocl exec "$web" -- wget -qO- http://127.0.0.1:3000/api
+nanocl exec "$web" -- nginx -t
+```
+
+Если wget работает, проверьте location и целевой порт Nginx. Иначе [проверьте журналы](/ru/open-source/nanocl/configuration/process-operations) процесса `api`. Проверка состояния обращается к `/api` через Nginx и охватывает оба процесса.
+
+## Удаление ресурсов [#cleanup]
+
+```sh
+nanocl state remove -s stack.yml
+```
+
+Для выпуска упакуйте файлы в образы и [разверните их из приватного реестра](/ru/guides/private-deployment).
+
+[Домен возвращает 502](/ru/open-source/nanocl/troubleshooting/proxy)

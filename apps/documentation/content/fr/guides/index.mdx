@@ -1,0 +1,34 @@
+---
+title: "Guides"
+description: "Choisissez un déploiement sur VPS ou via un registre privé, connectez un domaine et vérifiez l’état du serveur."
+timestamp: 1798739020000
+---
+
+# Guides
+
+Partez du résultat attendu. Les deux premiers parcours permettent de vérifier qu’une même version répond sur le serveur de test et sur un nom public, avec des outils différents.
+
+## Déployer une application [#deploy]
+
+| Objectif | Outils | Résultat à vérifier |
+| --- | --- | --- |
+| [Déployer une image privée](/fr/guides/private-deployment) | Registry · Nanocl · Edge | `docs-v1` · Monitoring |
+| [De localhost au VPS](/fr/guides/localhost-to-vps) | Docker · SSH · Nginx | `/api` · HTTPS |
+| [Configurer l’accès SSH](/fr/guides/server-access) | Ubuntu · OpenSSH | Seconde session par clé |
+| [Recettes de déploiement](/fr/open-source/nanocl/recipes) | Nanocl · Statefile | PostgreSQL · Redis · Node.js · Frontend et API |
+
+## Exploiter un service [#platform]
+
+Avant de commencer, sélectionnez [l’espace Next Hat Platform](/fr/platform#workspace) qui possède les ressources.
+
+| Je souhaite… | Guide |
+| --- | --- |
+| Inviter un collègue et vérifier ses droits | [Organisations et rôles](/fr/platform/organizations) |
+| Voir les premières mesures de CPU | [Supervision de l’infrastructure](/fr/platform/monitoring) · [Installer l’agent de supervision](/fr/platform/monitoring-agent) |
+| Analyser un incident ou une mesure manquante | [Alertes et incidents](/fr/platform/alerts) · [Dépannage](/fr/platform/troubleshooting) |
+| Vérifier un tag ou relier un nom d’hôte | [Registre de conteneurs](/fr/platform/registry) · [Domaines et Edge](/fr/platform/domains) |
+| Connecter un appareil ou configurer un Home géré | [Réseau privé](/fr/platform/vpn) · [Postes de travail](/fr/platform/workstations) |
+
+## Héberger sur votre infrastructure [#self-host]
+
+[Nanocl](/fr/open-source/nanocl) exécute des conteneurs, des machines virtuelles et des Jobs. [Nitka](/fr/open-source/nitka) achemine le trafic HTTP, TCP et UDP. Retrouvez les procédures d’installation et de configuration dans les [projets open source](/fr/open-source).

@@ -1,0 +1,23 @@
+---
+title: "Roles and credentials"
+description: "Workspace permissions apply to enabled services. A role belongs to one organization. Switching workspaces also changes the registry namespace and machine inventory."
+timestamp: 1798741864000
+---
+
+# Roles and credentials
+
+Workspace permissions apply to enabled services. A role belongs to one organization. Switching workspaces also changes the registry namespace and machine inventory.
+
+| Minimum role | Action |
+| --- | --- |
+| Member | View machines and pull private images. |
+| Admin | Register hosts, change Edge routes, push images, delete tags, invite Members and Admins. |
+| Owner | Grant the Owner role. Keep at least one active owner. |
+
+## Which credential? [#credentials]
+
+- [Invitation](/platform/organizations#invite) — The recipient signs in with the invited email address. The default expiry is seven days.
+
+- [Monitoring](/platform/monitoring-agent#enroll) — A single-use enrollment token expires after 15 minutes. A replacement invalidates the unused token.
+
+- [Registry](/platform/registry#login) — Use your verified email and the credential issued in this workspace. The secret appears once.

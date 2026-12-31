@@ -1,0 +1,63 @@
+---
+title: "Redis を一時キャッシュとして使う"
+description: "ループバックで Redis を起動し、有効期限を設定したキーがコンテナ内で失効することを確認します。"
+timestamp: 1798744990000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# Redis を一時キャッシュとして使う
+
+破棄できるデータにのみ使います。Redis はレプリカ内のループバックで待ち受けるため、クライアントも同じレプリカ内で実行します。
+
+## キャッシュを定義する [#cache]
+
+[検証用 Linux ホスト](/ja/open-source/nanocl/recipes#before)で `redis.yml` を保存します。[Redis イメージ](https://hub.docker.com/_/redis)のスナップショットと AOF を無効にし、`/data` に一時ストレージを使います。`32m` はこのファイルシステムだけの上限です。
+
+<StatefileBlock example="recipes/redis" locale="ja" />
+
+## 変更を確認して適用する [#deploy]
+
+```sh
+nanocl context list
+nanocl state diff -s redis.yml --summary
+```
+
+新しい Cargo が 1 つ表示されることを確認します。コンテキストや変更内容が違う場合は[接続先を確認](/ja/open-source/nanocl/configuration/contexts)してから進めてください。
+
+```sh
+nanocl state apply -s redis.yml
+nanocl state status -s redis.yml
+nanocl ps --namespace global --kind cargo --wide
+```
+
+## キーの有効期限を確認する [#ttl]
+
+`nanocl state status` でレプリカが正常になるまで待ちます。`read` の入力待ちになったら、`nanocl ps` に表示される `global.docs-redis` の実行中のコンテナ `cache` の `NAME` をそのまま貼り付けます。
+
+```sh
+read -r cache
+nanocl exec "$cache" -- redis-cli PING
+nanocl exec "$cache" -- redis-cli SET docs:ping hello EX 30
+nanocl exec "$cache" -- redis-cli GET docs:ping
+nanocl exec "$cache" -- redis-cli TTL docs:ping
+```
+
+`PONG`、`OK`、`hello`、残り秒数が順に返ります。30 秒後にもう一度確認します。
+
+```sh
+nanocl exec "$cache" -- redis-cli TTL docs:ping
+nanocl exec "$cache" -- redis-cli EXISTS docs:ping
+```
+
+[TTL の結果](https://redis.io/docs/latest/commands/ttl/)は `-2`、`EXISTS` は `0` になります。TTL が `-1` の場合は有効期限がないため、`EX 30` 付きで設定し直します。
+
+## 後片付け [#cleanup]
+
+ホスト上のクライアントからこのループバックには接続できません。別のクライアントコンテナを追加する場合は[共有ネットワーク](/ja/open-source/nanocl/configuration/multi-container-cargoes)を参照してください。Cargo の削除でキャッシュの全キーが消えます。
+
+```sh
+nanocl state remove -s redis.yml
+```
+
+[Cargo が起動しない](/ja/open-source/nanocl/troubleshooting/cargo)

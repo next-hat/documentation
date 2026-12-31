@@ -1,0 +1,50 @@
+---
+title: "A Cargo fails to start"
+description: "Trace a failed Cargo from the requested image through init containers to the application health check."
+timestamp: 1798744990000
+---
+
+# A Cargo fails to start
+
+Use `Statefile.yml` from the [web deployment](/open-source/nanocl/get-started/statefile). Check the namespace and include stopped processes. If the deployment failed before creating the Cargo, start with the original error and the plan.
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state status -s Statefile.yml --wide
+nanocl cargo inspect global.docs-web
+nanocl ps --namespace global --kind cargo --all --wide
+```
+
+## No replica was scheduled [#placement]
+
+On a new host the daemon can answer `nanocl version` before it has enough information to place a Cargo. If the operation failed and no process appeared, check the available nodes and recent capacity samples.
+
+```sh
+nanocl node list --wide
+nanocl metric list --wide --limit 20
+```
+
+Find a `nanocl.io/metrs` row for the target node from the last five minutes. If it is missing, verify that `system.nmetrics.c` is running on the Docker host. If samples are arriving, check the Cargo’s placement rules and resource requirements. Review the current state and diff again before retrying.
+
+## Find the first failed process [#first]
+
+A stopped process can still appear in `nanocl ps` with `STATUS` set to `exited`. Check the name and status together. An empty table is not required.
+
+| Observation | Next check |
+| --- | --- |
+| Image pull failed | Check the repository, tag and [pull secret](/guides/private-deployment). |
+| Init exited | A zero exit can be normal. On failure check the command, volume and permissions before looking at the app. |
+| `running` · `unhealthy` | Check the probe command, container port and startup delay. |
+| `PROC` | An exited init process can lower the count. Compare the desired state and `HEALTH`. |
+
+## Correlate the logs [#logs]
+
+After `read` paste the exact process name or full ID from `ps`. Match the timestamps to the latest deployment. A past failure can remain visible after recovery.
+
+```sh
+read -r process
+nanocl logs -t 50 --timestamps "$process"
+nanocl state logs -s Statefile.yml -t 50 --timestamps
+```
+
+[Health checks](/open-source/nanocl/configuration/health-checks) · [Processes](/open-source/nanocl/configuration/process-operations) · [A domain returns 502](/open-source/nanocl/troubleshooting/proxy)

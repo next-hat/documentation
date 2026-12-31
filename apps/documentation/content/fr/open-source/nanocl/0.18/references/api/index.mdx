@@ -1,0 +1,16 @@
+---
+title: "Nanocl 0.18 · HTTP"
+description: "Interrogez le démon local 0.18 via son socket et consultez les opérations correspondantes."
+timestamp: 1798742296000
+---
+
+# Nanocl 0.18 · HTTP
+
+Le socket Unix contacte le démon local indépendamment du contexte CLI. La première requête renvoie HTTP 202, la seconde indique la version. Exécutez-les avec un compte autorisé sur l’hôte du démon.
+
+```sh
+curl -sSI --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.18/_ping
+curl -fsS --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.18/version
+```
+
+[OpenAPI v0.18](/fr/open-source/nanocl/0.18/references/api/v0.18) · [`get_version`](/fr/open-source/nanocl/0.18/references/api/v0.18#operation/get_version)

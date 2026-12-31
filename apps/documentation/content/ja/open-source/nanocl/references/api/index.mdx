@@ -1,0 +1,29 @@
+---
+title: "curl で Nanocl デーモンに問い合わせる"
+description: "Unix ソケットを確認し、デーモンのバージョンを取得して API リファレンスで HTTP 操作を探します。"
+timestamp: 1798733070000
+---
+
+# curl で Nanocl デーモンに問い合わせる
+
+[Nanocl 0.19](/ja/open-source/nanocl/installation/daemon) を実行している Linux ホストで、ソケットへのアクセス権を持つアカウントを使って 2 つのリクエストを送ります。CLI でリモートのコンテキストを選んでいても、接続先はローカルのホストです。
+
+## 接続を確認する [#ping]
+
+```sh
+curl -sSI --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/_ping
+```
+
+`-I` は `HEAD` リクエストを送信します。`202 Accepted` と `x-api-version` ヘッダーが返れば、API は応答しています。[ワークロードの状態](/ja/open-source/nanocl/operations/statefiles) は別途確認してください。
+
+## ビルド情報を確認する [#version]
+
+```sh
+curl -fsS --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.19/version
+```
+
+JSON 応答の `Version`、`Arch`、`Channel`、`CommitId` でデーモンのビルドを特定できます。[v0.19 リファレンス](/ja/open-source/nanocl/references/api/v0.19) で `get_version` を検索して応答スキーマを確認します。リファレンスには `GET /version` と表示されます。リクエストでは先頭に `/v0.19` を付けます。
+
+curl がソケットを開けない場合は、[デーモンの待ち受け先](/ja/open-source/nanocl/references/api/overview) とアカウントの権限を確認します。バージョンがサポートされていない場合は `x-api-version` を確認し、サイドバーで対応するリファレンスを選択します。
+
+<a href="/specs/nanocld/0.19.yaml" download className="mt-6 inline-block text-primary underline underline-offset-4 hover:no-underline">OpenAPI v0.19 仕様をダウンロード（YAML）</a>

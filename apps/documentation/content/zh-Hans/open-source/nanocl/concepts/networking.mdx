@@ -1,0 +1,23 @@
+---
+title: "网络与服务发现"
+description: "区分主机端口、副本内回环地址和 DNS 记录。"
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# 网络与服务发现
+
+在双容器示例中，对主机 18082 端口的请求到达 Nginx 的 80 端口。Nginx 在副本内通过 `127.0.0.1:3000` 将 `/api` 转发给 Node.js。
+
+<ConceptFlow kind="networking" locale="zh-Hans" caption="/api 请求路径" />
+
+## localhost 指向哪里？ [#scope]
+
+同一副本的容器共享网络命名空间。第二个副本有独立的回环接口。在 Cargo 上设置 `NetworkMode` 和 `PortBindings`。命名网桥属于 Docker 主机。相同的 Nanocl 命名空间本身不会连接两台主机。
+
+## 名称解析 [#dns]
+
+[DNS 规则](/zh-Hans/open-source/nanocl/references/objects/resource#dns-rule)为使用 `ncdns` 的客户端提供地址。代理规则根据键和端口选择上游。先[用 curl 检查路由](/zh-Hans/open-source/nanocl/get-started/local-http#verify)，再对比客户端解析出的地址。
+
+[Nginx + Node.js](/zh-Hans/open-source/nanocl/recipes/frontend-backend) · [存储与持久化](/zh-Hans/open-source/nanocl/concepts/storage)

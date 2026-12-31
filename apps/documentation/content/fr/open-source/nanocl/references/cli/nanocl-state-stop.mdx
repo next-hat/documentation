@@ -1,0 +1,32 @@
+---
+title: "nanocl state stop"
+description: "Arrêter les Cargos, VM et Jobs du Statefile."
+timestamp: 1798729204000
+---
+
+# nanocl state stop
+
+Arrêter les Cargos, VM et Jobs du Statefile.
+
+## Syntaxe [#usage]
+
+```text
+nanocl state stop [OPTIONS] [-- <ARGS>...]
+```
+
+## Arguments [#arguments]
+
+| Argument | Description |
+| --- | --- |
+| `[ARGS]...` | Arguments du Statefile après `--` |
+
+## Options [#options]
+
+| Option | Description |
+| --- | --- |
+| `-s, --source <SOURCE>` | Chemin ou URL du Statefile |
+| `-y, --yes` | Ignorer la confirmation |
+| `--json` | Écrire un objet JSON par ligne sur la sortie standard. Exige `--yes` |
+| `-h, --help` | Afficher l’aide |
+
+[Contrôler un déploiement par Statefile](/fr/open-source/nanocl/operations/statefiles) · [Contrôler un déploiement en CI](/fr/open-source/nanocl/operations/automation) · [`nanocl state`](/fr/open-source/nanocl/references/cli/nanocl-state) · [Index des commandes](/fr/open-source/nanocl/references/cli/commands)

@@ -1,0 +1,32 @@
+---
+title: "Edge, VPN и Registry"
+description: "Сопоставьте домен с маршрутом Edge, выберите адреса назначения WireGuard и укажите образ по дайджесту."
+timestamp: 1798741864000
+---
+
+# Edge, VPN и Registry
+
+Сопоставьте домен с маршрутом Edge, выберите адреса назначения WireGuard и укажите образ по дайджесту.
+
+## Edge [#edge]
+
+| Консоль | Значение |
+| --- | --- |
+| TXT | Подтверждает владение родительским доменом. Сохраните запись для повторных проверок. |
+| Hostname | Публичное имя для клиентов, например `app.example.com`. |
+| Origin host or IP | Отдельный публичный адрес сервера. Если он ведёт на тот же маршрут Edge, возникает цикл. |
+| TLS passthrough | Сервер на порту 443 предъявляет сертификат для публичного имени. |
+| Traffic DNS | Записи из консоли для направления клиентов в [Edge](/ru/platform/domains#verify). |
+
+## WireGuard [#vpn]
+
+`Tunnel CIDR` задаёт адреса узлов. `Destination CIDRs` определяет целевые подсети. Например, `10.20.0.0/16` включает `10.20.8.12`. При `AllowedIPs = 0.0.0.0/0` весь трафик IPv4 идёт через [шлюз](/ru/platform/vpn#routes).
+
+## Registry [#registry]
+
+```text
+cr.next-hat.com/<namespace>/<repository>:<tag>
+cr.next-hat.com/<namespace>/<repository>@sha256:<digest>
+```
+
+Тег может указывать на другой образ. Для повторного развёртывания вставьте после `@` полный [дайджест манифеста](/ru/platform/registry#verify), включая `sha256:`.

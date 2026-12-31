@@ -1,0 +1,32 @@
+---
+title: "nanocl state remove"
+description: "Statefile のオブジェクトを削除する。"
+timestamp: 1798729204000
+---
+
+# nanocl state remove
+
+Statefile のオブジェクトを削除する。
+
+## 書式 [#usage]
+
+```text
+nanocl state remove [OPTIONS] [-- <ARGS>...]
+```
+
+## 引数 [#arguments]
+
+| 引数 | 説明 |
+| --- | --- |
+| `[ARGS]...` | `--` の後に渡す Statefile 引数 |
+
+## オプション [#options]
+
+| オプション | 説明 |
+| --- | --- |
+| `-s, --source <SOURCE>` | Statefile のパスまたは URL |
+| `-y, --yes` | 確認を省略 |
+| `--json` | 標準出力に 1 行 1 レコードの JSON を出力。`--yes` が必須 |
+| `-h, --help` | ヘルプを表示 |
+
+[Statefile から Web サーバーをデプロイする](/ja/open-source/nanocl/get-started/statefile) · [CI でデプロイを検証する](/ja/open-source/nanocl/operations/automation) · [`nanocl state`](/ja/open-source/nanocl/references/cli/nanocl-state) · [コマンド索引](/ja/open-source/nanocl/references/cli/commands)

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import test from 'node:test';
 import { parse } from 'yaml';
 import { daemonVersions, resolvePointer, schemaSpec, type RedocSpec, type Schema } from './openapi.ts';
+import { nanoclLatestBinaryVersion, nanoclMajorVersion, ncdnsMajorVersion, ncproxyMajorVersion } from './vars.ts';
 import { prepareRedocSpec } from './redoc-spec.ts';
 import { redocLabels } from './redoc-labels.ts';
 import { apiModel, embeddedSchema } from './redoc-model.ts';
@@ -52,14 +53,117 @@ test('description links still target omitted schemas in the full API reference',
     Root: { type: 'string', description: 'See [Other](Other).' },
     Other: { type: 'integer' },
   });
-  const subset = schemaSpec(prepareRedocSpec(spec, '/references/api'), '#/components/schemas/Root');
-  assert.equal(subset.components.schemas.Root.description, 'See [Other](/references/api#schema/Other).');
+  const subset = schemaSpec(prepareRedocSpec(spec, '/open-source/nanocl/references/api'), '#/components/schemas/Root');
+  assert.equal(subset.components.schemas.Root.description, 'See [Other](/open-source/nanocl/references/api#schema/Other).');
   assert.deepEqual(Object.keys(subset.components.schemas), ['Root']);
 });
 
+test('the default API matches the CLI release and the operations used in the guides', () => {
+  const [version] = daemonVersions;
+  assert.equal(version, nanoclMajorVersion);
+  const spec = parse(readFileSync(new URL(`../public/specs/nanocld/${version}.yaml`, import.meta.url), 'utf8'));
+  assert.equal(spec.info.version, `v${nanoclLatestBinaryVersion}`);
+  assert.ok(spec.paths['/_ping'].head.responses['202']);
+  assert.equal(spec.paths['/version'].get.operationId, 'get_version');
+  assert.equal(spec.paths['/cargoes/{key}/resize'].post.operationId, 'resize_cargo');
+  assert.equal(spec.paths['/jobs/{name}/resize'].post.operationId, 'resize_job');
+  assert.equal(spec.paths['/jobs/{name}/runs'].get.operationId, 'list_job_runs');
+  assert.equal(spec.paths['/vms/{key}/resize'].post.operationId, 'resize_vm');
+  assert.equal(spec.paths['/vms/{key}/resources'].get.operationId, 'vm_resources');
+  assert.ok(spec.components.schemas.VmHostConfig.properties.MaxMemory);
+  assert.ok(spec.components.schemas.JobPartial.properties.Containers);
+});
+
+test('Statefile examples use their own workload and controller schemas', () => {
+  const specifications = new Map([nanoclMajorVersion, '0.18'].map(version => {
+    const spec: RedocSpec = parse(readFileSync(new URL(`../public/specs/nanocld/${version}.yaml`, import.meta.url), 'utf8'));
+    return [version, spec.components.schemas];
+  }));
+  const app = new URL('../', import.meta.url);
+  const examples = globSync(['examples/**/*.yml', 'content/{open-source/nanocl,guides}/**/*.mdx'], {
+    cwd: app, exclude: ['examples/advanced/context.yml'],
+  });
+  const tested = new Set<string>();
+  for (const file of examples) {
+    const version = file.startsWith('content/open-source/nanocl/0.18/') ? '0.18' : nanoclMajorVersion;
+    const schemas = specifications.get(version)!;
+    const source = readFileSync(new URL(file, app), 'utf8');
+    const documents = file.endsWith('.yml') ? [source] :
+      [...source.matchAll(/^```ya?ml[^\n]*\n(ApiVersion:[\s\S]*?)^```/gm)].map(match => match[1]);
+    const check = (type: string, value: Record<string, unknown>) => {
+      const schema = schemas[type];
+      for (const key of schema.required ?? []) {
+        assert.ok(Object.hasOwn(value, key), `${file}: ${type} requires ${key}`);
+      }
+      if (schema.additionalProperties === false && schema.properties) {
+        for (const key of Object.keys(value)) {
+          assert.ok(Object.hasOwn(schema.properties, key), `${file}: unknown ${type} field ${key}`);
+        }
+      }
+    };
+    for (const document of documents) {
+      const state = parse(document
+        .replaceAll('$NANOCL_VERSION', `v${nanoclMajorVersion}`)
+        .replaceAll('$NCPROXY_VERSION', `v${ncproxyMajorVersion}`)
+        .replaceAll('$NCDNS_VERSION', `v${ncdnsMajorVersion}`));
+      check('Statefile', state);
+      assert.equal(state.ApiVersion, `v${version}`, file);
+      for (const cargo of state.Cargoes ?? []) {
+        check('CargoSpec', cargo);
+        assert.ok(cargo.Containers.length, file);
+        const containers = [...cargo.Containers, ...(cargo.InitContainers ?? [])];
+        assert.equal(new Set(containers.map(container => container.Name)).size, containers.length, file);
+        for (const container of containers) {
+          check('ContainerSpec', container);
+          if (container.HostConfig) check('ContainerSpecHostConfig', container.HostConfig);
+          if (container.Healthcheck) check('ContainerSpecHealthConfig', container.Healthcheck);
+          if (container.ImagePullPolicy) {
+            assert.ok(schemas.ImagePullPolicy.enum?.includes(container.ImagePullPolicy), file);
+          }
+        }
+      }
+      for (const vm of state.VirtualMachines ?? []) {
+        check('VmSpecPartial', vm);
+        if (vm.HostConfig) check('VmHostConfig', vm.HostConfig);
+      }
+      for (const job of state.Jobs ?? []) check('JobPartial', job);
+      for (const secret of state.Secrets ?? []) {
+        check('SecretPartial', secret);
+        if (secret.Kind === 'nanocl.io/env') {
+          // SecretPartial.Data is generic. The daemon decodes an environment secret as SecretEnv.
+          assert.equal(schemas.SecretEnv.type, 'array');
+          assert.ok(Array.isArray(secret.Data) && secret.Data.length > 0, file);
+          for (const entry of secret.Data) {
+            assert.equal(typeof entry, 'string', file);
+            assert.match(entry, /^[^=]+=/, file);
+          }
+        }
+      }
+      for (const resource of state.Resources ?? []) {
+        check('ResourcePartial', resource);
+        if (resource.Kind.startsWith('ncdns.io/rule/')) {
+          assert.equal(resource.Kind, `ncdns.io/rule/v${ncdnsMajorVersion}`, file);
+          check('ResourceDnsRule', resource.Data);
+          for (const entry of resource.Data.Entries) check('DnsEntry', entry);
+        }
+        if (resource.Kind.startsWith('ncproxy.io/rule/')) {
+          assert.equal(resource.Kind, `ncproxy.io/rule/v${ncproxyMajorVersion}`, file);
+          check('ResourceProxyRule', resource.Data);
+          for (const rule of resource.Data.Rules) {
+            check(rule.Protocol ? 'ProxyRuleStream' : 'ProxyRuleHttp', rule);
+            for (const location of rule.Locations ?? []) check('ProxyHttpLocation', location);
+          }
+        }
+      }
+      tested.add(version);
+    }
+  }
+  assert.deepEqual(tested, new Set(specifications.keys()), 'Missing versioned Statefile examples');
+});
+
 test('all current embedded schemas produce smaller payloads with resolvable references', () => {
-  const spec = parse(readFileSync(new URL('../public/specs/nanocld/0.18.yaml', import.meta.url), 'utf8'));
-  const prepared = prepareRedocSpec(spec, '/references/nanocl/daemon/v0.18');
+  const spec = parse(readFileSync(new URL(`../public/specs/nanocld/${nanoclMajorVersion}.yaml`, import.meta.url), 'utf8'));
+  const prepared = prepareRedocSpec(spec, `/open-source/nanocl/references/api/v${nanoclMajorVersion}`);
   const fullBytes = Buffer.byteLength(JSON.stringify(prepared));
   for (const name of ['Statefile', 'ProxySslConfig', 'VmSpecPartial', 'CargoSpec', 'JobPartial', 'ResourceProxyRule', 'ResourceDnsRule']) {
     const subset = schemaSpec(prepared, `#/components/schemas/${name}`);
@@ -137,10 +241,13 @@ test('API search opens the menu target for every published operation and schema'
         }
       }
     }
+    // The v0.18 schema puts null first in NetworkMode.oneOf.
     if (version === '0.18') {
       const cargo = JSON.parse(model.examples['components/schemas/CargoSpec']);
       assert.equal(cargo.NetworkMode, null);
       assert.equal(model.schemas['components/schemas/CargoSpec'].properties?.NetworkMode.example, undefined);
+    }
+    if (version === '0.18' || version === nanoclMajorVersion) {
       for (const query of ['LIST_CARGO', 'list cargo', ' GET /cargoes ', '/cargoes']) {
         assert.equal(searchApi(index, query)[0].id, 'tag/Cargoes/operation/list_cargo', query);
       }

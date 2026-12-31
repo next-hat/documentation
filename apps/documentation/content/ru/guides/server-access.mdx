@@ -1,0 +1,81 @@
+---
+title: "Настройка доступа по SSH"
+description: "Настройте ключ SSH в Ubuntu, проверьте сервер и откройте второй сеанс перед изменением способа входа."
+timestamp: 1798738884000
+---
+
+# Настройка доступа по SSH
+
+Понадобится новый сервер Ubuntu с [OpenSSH](https://ubuntu.com/server/docs/service-openssh/) и доступом к консоли провайдера. Замените `origin.example.net` на прямой адрес сервера, а `deploy` на имя своего пользователя. Не закрывайте консоль и административный сеанс до конца настройки.
+
+## Создание ключа на рабочей машине [#local]
+
+Выберите свободное имя файла и задайте парольную фразу. Скопируйте только строку из вывода `cat`. Файл без расширения `.pub` содержит закрытый ключ и остаётся на вашем компьютере.
+
+```sh
+mkdir -p "$HOME/.ssh"
+ssh-keygen -t ed25519 -f "$HOME/.ssh/docs_vps"
+ssh-keygen -lf "$HOME/.ssh/docs_vps.pub"
+cat "$HOME/.ssh/docs_vps.pub"
+```
+
+## Добавление открытого ключа на сервере [#server]
+
+В консоли провайдера отдельно запишите отпечаток ключа ED25519 сервера. Создайте `deploy`, только если пользователя ещё нет. Для привилегированных действий используйте существующую учётную запись администратора.
+
+```sh
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+sudo adduser deploy
+```
+
+Переключитесь на эту учётную запись и выполните второй блок. Вставьте по запросу всю строку открытого ключа `ssh-ed25519`. Сверьте добавленный отпечаток с открытым ключом на вашем компьютере.
+
+```sh
+sudo -iu deploy
+```
+
+```bash
+(
+  set -e
+  umask 077
+  mkdir -p "$HOME/.ssh"
+  chmod 700 "$HOME/.ssh"
+  read -r -p "Public key: " pub
+  [[ "$pub" == ssh-ed25519\ * ]] || exit 1
+  printf "\n%s\n" "$pub" >> "$HOME/.ssh/authorized_keys"
+  chmod 600 "$HOME/.ssh/authorized_keys"
+  ssh-keygen -lf "$HOME/.ssh/authorized_keys"
+)
+```
+
+## Проверка второго сеанса [#verify]
+
+В другом терминале на компьютере перед подтверждением сравните отпечаток **сервера** с записью из консоли провайдера. При расхождении прервите подключение. После входа `whoami` должен вывести `deploy`.
+
+```sh
+ssh -i "$HOME/.ssh/docs_vps" -o IdentitiesOnly=yes \
+  -o PreferredAuthentications=publickey -o HostKeyAlgorithms=ssh-ed25519 \
+  deploy@origin.example.net
+```
+
+При ошибке проверьте в консоли имя пользователя, владельца и права файлов, затем выполните `sudo journalctl -u ssh -n 40`. Сохраните действующий способ входа до успешной проверки ключа.
+
+## Дополнительно для отдельного тестового сервера [#password]
+
+Прежде чем отключать [вход по паролю](https://man.openbsd.org/sshd_config#PasswordAuthentication) на сервере, проверьте доступ по ключу для всех нужных пользователей, включая администраторов. Пропустите шаг, если провайдер управляет SSH или используется интерактивная либо многофакторная проверка. В административном сеансе создайте **новый** файл командой `sudoedit /etc/ssh/sshd_config.d/00-docs-keys.conf`.
+
+```text
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+```
+
+Проверьте синтаксис и [действующие настройки](https://man.openbsd.org/sshd.8). В стандартной Ubuntu без правил `Match` все три значения должны совпасть с файлом. Более ранняя директива может иметь приоритет.
+
+```sh
+sudo sshd -t && sudo sshd -T | grep -E '^(pubkeyauthentication|passwordauthentication|kbdinteractiveauthentication) '
+```
+
+Только после проверки выполните `sudo systemctl reload ssh` и снова войдите в новом окне. При ошибке через консоль переместите созданный файл из `sshd_config.d`, выполните `sudo sshd -t` и повторно загрузите конфигурацию SSH.
+
+[С локальной машины на VPS](/ru/guides/localhost-to-vps) · [Настроить мониторинг](/ru/platform/monitoring-agent)

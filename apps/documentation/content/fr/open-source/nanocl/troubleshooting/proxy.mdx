@@ -1,0 +1,53 @@
+---
+title: "Erreur 502 sur une route HTTP"
+description: "Identifiez le moment de l’échec et vérifiez le contrôleur, la règle de proxy et le port de l’application."
+timestamp: 1798747653000
+---
+
+# Erreur 502 sur une route HTTP
+
+## L’application de la règle échoue [#controller]
+
+Si `nanocl state apply` renvoie `502 Bad Gateway` et `ncproxy.io/rule: Connector has been disconnected`, vérifiez la liaison entre le démon et le contrôleur de proxy. Après un redémarrage de l’hôte, le démon peut déjà répondre à la CLI alors que le contrôleur redémarre encore. Avec l’installation standard, lancez ces contrôles sur l’hôte Docker.
+
+```sh
+docker inspect --type container --format '{{.State.Status}} {{.RestartCount}}' system.ncproxy.c
+docker logs --timestamps --tail 50 system.ncproxy.c
+```
+
+Vérifiez que l’état reste `running` et que le compteur de redémarrages se stabilise. S’il augmente, cherchez la première erreur du contrôleur dans les journaux. Une étape précédente a pu créer le Cargo. Avant de réessayer, lancez `nanocl resource list` et refaites un `nanocl state diff` sur le même fichier.
+
+### Opération Nginx interrompue [#nginx-recovery]
+
+```text
+nginx fence: Incomplete nginx operation requires operator intervention
+```
+
+Ce message indique que `ncproxy` ne peut pas confirmer la fin d’une opération précédente. Il bloque le démarrage pour protéger la configuration. Suspendez les tentatives de déploiement. Conservez les fichiers de verrouillage et les marqueurs d’opération en cours.
+
+Suivez la [procédure de récupération de ncproxy](https://github.com/next-hat/nanocl/blob/9c4ecedb05317ff3801fbcb51554658a9d120d86/bin/ncproxy/readme.md#startup-fencing-and-upgrading) pendant une fenêtre de maintenance. Avant de confirmer l’arrêt, vérifiez que `ncproxy` et tous les processus et lanceurs Nginx partageant le répertoire d’état ou le fichier PID sont arrêtés et ne peuvent pas redémarrer automatiquement. Contrôlez à nouveau le statut du contrôleur avant d’appliquer la règle.
+
+## Une requête vers le site échoue [#request]
+
+Une réponse HTTP 502 indique qu’une passerelle a répondu. Identifiez-la avant de modifier le DNS. Pour l’[exemple local](/fr/open-source/nanocl/get-started/local-http), lancez la requête sur l’hôte du proxy. `--resolve` conserve le nom et utilise la boucle locale pour cette seule requête.
+
+```sh
+curl --noproxy '*' -i --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+```
+
+| Observation | Contrôle suivant |
+| --- | --- |
+| `200` | Si seule la requête habituelle échoue, comparez le résultat DNS et les paramètres de proxy du client. |
+| `Connection refused` | Vérifiez `ncproxy`, le port d’écoute et `Network: Local` sur cet hôte. |
+| `404` | Comparez `Domain`, le chemin demandé et les routes de l’application. |
+| `502` | Contrôlez la cible enregistrée, la réplique et son port ci-dessous. |
+
+## Suivre la cible [#backend]
+
+```sh
+nanocl resource inspect docs-web.test
+nanocl cargo inspect global.docs-web
+nanocl ps --kind cargo --namespace global --wide
+```
+
+La règle cible `global.docs-web.c` sur le port interne `80`. Vérifiez que l’application y écoute, puis répétez la même requête. Dans une réplique à deux conteneurs, [testez Node.js depuis Nginx](/fr/open-source/nanocl/recipes/frontend-backend#debug). Avec Edge, contrôlez séparément l’[origine Platform](/fr/platform/troubleshooting#edge).

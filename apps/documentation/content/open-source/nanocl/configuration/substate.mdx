@@ -1,0 +1,24 @@
+---
+title: "Compose Statefiles with SubStates"
+description: "Keep a reusable web template and supply its arguments from a parent file."
+timestamp: 1798728899000
+---
+
+# Compose Statefiles with SubStates
+
+import StatefileBlock from '@/components/statefile_block'
+
+Save [the parameterized template](/open-source/nanocl/configuration/state-args) as `web.yml`. In the same directory, create `stack.yml` with the following content. Use a fresh name if `global.docs-preview` is already in use.
+
+<StatefileBlock example="advanced/substate" />
+
+`Path` is relative to the parent file. For a child without parameters, the entry can be just `- ./web.yml`. Here the parent supplies both required arguments.
+
+```sh
+nanocl state diff -s stack.yml --summary
+nanocl state apply -s stack.yml
+nanocl state status -s stack.yml
+nanocl state stats -s stack.yml --no-stream
+```
+
+Look for `global.docs-preview` in the output. When you finish, run `nanocl state remove -s stack.yml`. Review the child objects before confirming removal.

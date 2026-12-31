@@ -1,0 +1,26 @@
+---
+title: "nanocl job revert"
+description: "Восстановить задание и расписание без немедленного запуска."
+timestamp: 1798729204000
+---
+
+# nanocl job revert
+
+Восстановить задание и расписание без немедленного запуска.
+
+## Синтаксис [#usage]
+
+```text
+nanocl job revert <NAME> <HISTORY_ID>
+```
+
+## Аргументы [#arguments]
+
+| Аргумент | Описание |
+| --- | --- |
+| `<NAME>` | Имя задания для восстановления |
+| `<HISTORY_ID>` | ID сохранённой версии конфигурации |
+
+> Активный запуск останавливается. Задание удаляется перед пересозданием. При ошибке проверьте его наличие.
+
+[Запуск Job и просмотр истории](/ru/open-source/nanocl/operations/jobs) · [`nanocl job`](/ru/open-source/nanocl/references/cli/nanocl-job) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands)

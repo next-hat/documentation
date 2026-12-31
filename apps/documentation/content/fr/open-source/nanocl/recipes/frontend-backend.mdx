@@ -1,0 +1,71 @@
+---
+title: "Frontend et backend"
+description: "Servez une page avec Nginx et transmettez /api au conteneur Node.js de la même réplique Nanocl."
+timestamp: 1798744990000
+---
+
+import StatefileBlock from '@/components/statefile_block'
+
+# Frontend et backend
+
+Un Cargo exécute deux conteneurs nommés. Nginx sert la page et transmet `/api` à Node.js sur le [réseau partagé](/fr/open-source/nanocl/configuration/multi-container-cargoes). Seul Nginx publie un port sur l’hôte.
+
+## Suivre une requête [#flow]
+
+| Source | Destination | Résultat |
+| --- | --- | --- |
+| Navigateur | `127.0.0.1:18082/` | HTML |
+| `fetch("/api")` | `127.0.0.1:18082/api` | Nginx → Node.js |
+| Nginx | `127.0.0.1:3000/api` | `{"version":"v1"}` |
+
+Les deux premières adresses sont celles de [l’hôte de test](/fr/open-source/nanocl/recipes#before). La dernière est interne à la réplique. Les deux conteneurs partagent sa boucle locale. [Nginx](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass) peut donc joindre l’API sans publier le port `3000`. Réservez le port `18082` de l’hôte et enregistrez `stack.yml`.
+
+<StatefileBlock example="recipes/frontend-backend" locale="fr" />
+
+## Prévisualiser et appliquer [#deploy]
+
+```sh
+nanocl context list
+nanocl state diff -s stack.yml --summary
+```
+
+Le plan doit créer un seul Cargo. Si le contexte ou le résultat diffère, [vérifiez la cible](/fr/open-source/nanocl/configuration/contexts) avant de poursuivre.
+
+```sh
+nanocl state apply -s stack.yml
+nanocl state status -s stack.yml
+nanocl ps --namespace global --kind cargo --wide
+```
+
+## Vérifier le résultat [#verify]
+
+Avant d’envoyer des requêtes, attendez que `nanocl state status` indique une réplique saine. Si la sonde échoue, [consultez les journaux du conteneur](/fr/open-source/nanocl/troubleshooting/cargo#first).
+
+```sh
+curl -fsS http://127.0.0.1:18082/
+curl -fsS http://127.0.0.1:18082/api
+```
+
+La première réponse contient le HTML et la seconde renvoie `{"version":"v1"}`. Ouvrez `http://127.0.0.1:18082/` dans un navigateur sur le même hôte. Le titre devient **API v1** une fois la requête terminée.
+
+## Diagnostiquer une réponse 502 [#debug]
+
+Si la page se charge mais que `/api` échoue, copiez le nom exact du processus `web` affiché par `nanocl ps` à l’invite de `read`. Interrogez directement le backend depuis ce conteneur.
+
+```sh
+read -r web
+nanocl exec "$web" -- wget -qO- http://127.0.0.1:3000/api
+nanocl exec "$web" -- nginx -t
+```
+
+Si wget réussit, vérifiez la directive location et le port cible de Nginx. Sinon, [lisez les journaux](/fr/open-source/nanocl/configuration/process-operations) de `api`. La sonde passe par Nginx pour tester `/api` et vérifie ainsi les deux processus.
+
+## Nettoyer [#cleanup]
+
+```sh
+nanocl state remove -s stack.yml
+```
+
+Pour publier une version, intégrez les fichiers aux images et [déployez-les depuis un registre privé](/fr/guides/private-deployment).
+
+[Un domaine renvoie une erreur 502](/fr/open-source/nanocl/troubleshooting/proxy)

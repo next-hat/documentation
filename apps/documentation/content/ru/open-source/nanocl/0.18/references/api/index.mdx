@@ -1,0 +1,16 @@
+---
+title: "Nanocl 0.18 · HTTP"
+description: "Обратитесь к локальному демону 0.18 через сокет и откройте нужные операции."
+timestamp: 1798742296000
+---
+
+# Nanocl 0.18 · HTTP
+
+Сокет Unix обращается к локальному демону независимо от контекста CLI. Первый запрос возвращает HTTP 202, второй показывает версию. Выполняйте запросы на хосте демона под учётной записью с доступом.
+
+```sh
+curl -sSI --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.18/_ping
+curl -fsS --unix-socket /run/nanocl/nanocl.sock http://localhost/v0.18/version
+```
+
+[OpenAPI v0.18](/ru/open-source/nanocl/0.18/references/api/v0.18) · [`get_version`](/ru/open-source/nanocl/0.18/references/api/v0.18#operation/get_version)

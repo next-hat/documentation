@@ -1,0 +1,84 @@
+---
+title: Cargo с несколькими контейнерами — Nanocl
+description: Запускайте именованные контейнеры приложения и init-контейнеры как единую реплицируемую нагрузку Cargo.
+keywords:
+- документация
+- nanocl
+- cargo
+- контейнеры
+- init-контейнеры
+- реплики
+- изолированная среда
+image: /img/logo.webp
+timestamp: 1798739492000
+---
+
+# Cargo с несколькими контейнерами
+
+Cargo описывает одну нагрузку. В Nanocl 0.19 каждый Cargo объявляет один или несколько именованных `Containers` приложения, необязательные упорядоченные `InitContainers` и сохраняемое число `Replicas`.
+
+Сохраните `storefront.yml` на тестовом хосте. Выберите свободное имя Cargo. Каждая реплика проверяет конфигурацию Nginx до запуска сервера. Второй, необязательный контейнер запрашивает страницу через локальный интерфейс каждые 30 секунд.
+
+```yaml filename="storefront.yml"
+ApiVersion: v0.19
+Namespace: global
+Cargoes:
+- Name: storefront
+  Replicas: 2
+  NetworkMode: storefront-net
+  InitContainers:
+  - Name: validate
+    Image: nginx:alpine
+    Cmd: ["nginx", "-t"]
+  Containers:
+  - Name: web
+    Image: nginx:alpine
+    Healthcheck:
+      Test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      Interval: 5000000000
+      Timeout: 3000000000
+      Retries: 3
+  - Name: probe
+    Image: alpine:3.22
+    Essential: false
+    Cmd: ["sh", "-c", "while true; do wget -q -O /dev/null http://127.0.0.1/ && echo ready; sleep 30; done"]
+```
+
+Имена контейнеров должны быть уникальными в обоих списках. `_sandbox` зарезервировано Nanocl. Cargo должен иметь хотя бы один контейнер приложения и хотя бы одно обязательное приложение. Приложения обязательны, если не задано `Essential: false`; init-контейнеры всегда обязательны.
+
+## Реплики и песочница [#replicas-and-the-sandbox]
+
+Каждая реплика имеет свои процессы приложений и отдельные запуски init-контейнеров. Для двух и более приложений в сети, отличной от сети хоста, Nanocl создаёт внутренний процесс песочницы реплики. Приложения присоединяются к её сетевому пространству имён, разделяют IP-адрес и взаимодействуют через `localhost`.
+
+Cargo с одним приложением запускает его напрямую, даже при наличии init-контейнеров. С `NetworkMode: host` приложения также запускаются напрямую. Песочница — деталь реализации: не объявляйте её в Statefile и не выбирайте как контейнер приложения.
+
+Init-контейнеры каждой реплики выполняются последовательно в порядке объявления. Nanocl запускает приложения только после завершения всех init-контейнеров с кодом `0`. Ненулевой код блокирует переход реплики к приложениям.
+
+## Общие настройки и настройки контейнеров [#shared-and-per-container-settings]
+
+`NetworkMode`, `PortBindings`, `Hostname` и `Dns` Cargo настраивают владельца сети реплики. `Secrets` Cargo наследуются всеми init-контейнерами и приложениями. `Placement` и `ResourceRequirement` также принадлежат Cargo.
+
+Каждый именованный контейнер сохраняет свою конфигурацию Docker: образ, команду, окружение, проверку здоровья, capabilities, устройства, binds, mounts и секреты контейнера. Файловые системы и пространства имён IPC, PID, UTS, пользователя и cgroup автоматически не разделяются. Для общих постоянных данных настройте одинаковый том Docker или bind mount у нужных контейнеров.
+
+Nanocl резервирует поля владения сетью и жизненного цикла. Поля контейнера `HostConfig.PortBindings`, `PublishAllPorts`, `AutoRemove`, `NetworkingConfig` и `NetworkDisabled` отклоняются. `HostConfig.NetworkMode` контейнера можно опустить или задать как `host` либо `none`; прямые ссылки `container:...` в настройках сети, IPC, PID, UTS, пользователя и cgroup отклоняются.
+
+## Идентификация процессов и отказы [#runtime-identity-and-failures]
+
+Ключ Cargo остаётся `namespace.name`, а каждый процесс имеет конкретное имя с порядковым номером реплики и логическим именем контейнера. Перед командами для процессов получите реальное имя или полный Docker ID через `nanocl ps`. См. [Операции с процессами](/ru/open-source/nanocl/configuration/process-operations).
+
+Процессы приложений по умолчанию используют политику перезапуска Docker `always`. Если обязательное приложение или необходимая песочница не готовы, Nanocl сообщает unhealthy для Cargo. Необязательное приложение по-прежнему управляется, но его здоровье не блокирует готовность Cargo.
+
+## Проверка примера [#test]
+
+```sh
+nanocl state diff -s storefront.yml --summary
+nanocl state apply -s storefront.yml
+nanocl state status -s storefront.yml
+nanocl state logs -s storefront.yml -t 20
+```
+
+Убедитесь, что готовы обе реплики и после запуска сервера в журнале проверки появляется `ready`. Первый запрос может произойти до запуска Nginx. Используйте [имена процессов](/ru/open-source/nanocl/configuration/process-operations) для проверки одной реплики. Затем удалите тест.
+
+```sh
+nanocl state remove -s storefront.yml
+```

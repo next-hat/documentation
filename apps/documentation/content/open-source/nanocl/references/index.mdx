@@ -1,0 +1,27 @@
+---
+title: "Nanocl 0.19 reference"
+description: "Choose a CLI command, a Statefile field or an HTTP operation for your daemon version."
+timestamp: 1798741864000
+---
+
+# Nanocl 0.19 reference
+
+Choose a CLI command, a Statefile field or an HTTP operation for your daemon version.
+
+| I need to… | Reference |
+| --- | --- |
+| Check a command or flag | [CLI](/open-source/nanocl/references/cli) · [Command index](/open-source/nanocl/references/cli/commands) |
+| Describe a deployment | [Statefile v0.19](/open-source/nanocl/references/statefile) · [c2ncl](/open-source/nanocl/references/c2ncl) |
+| Choose a workload | [Cargo](/open-source/nanocl/references/objects/cargo) · [Job](/open-source/nanocl/references/objects/job) · [VM](/open-source/nanocl/references/objects/virtual-machine) |
+| Configure a controller or share a value | [Resource](/open-source/nanocl/references/objects/resource) · [Secret](/open-source/nanocl/references/objects/secret) |
+| Inspect a request or response | [curl](/open-source/nanocl/references/api) · [HTTP v0.19](/open-source/nanocl/references/api/v0.19) · [nanocld](/open-source/nanocl/references/api/overview) |
+
+## Match the daemon version [#version]
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+The first command reports the local CLI. The last contacts the selected daemon. Use its API version when building HTTP requests. For an older installation, open the [0.18 reference](/open-source/nanocl/0.18/references) before changing any Statefiles.

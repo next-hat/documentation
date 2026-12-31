@@ -1,0 +1,81 @@
+---
+title: "Set up SSH access"
+description: "Set up an SSH key on Ubuntu, verify the host and test a second session before changing sign-in settings."
+timestamp: 1798738884000
+---
+
+# Set up SSH access
+
+Use a new Ubuntu server with [OpenSSH](https://ubuntu.com/server/docs/service-openssh/) and access to your provider’s console. Replace `origin.example.net` with its direct address and `deploy` with the account you control. Keep the console and an administrative session open throughout.
+
+## Create a key on your computer [#local]
+
+Choose an unused filename and set a passphrase when prompted. Copy only the single line printed by `cat`. The file without `.pub` is private and stays on your computer.
+
+```sh
+mkdir -p "$HOME/.ssh"
+ssh-keygen -t ed25519 -f "$HOME/.ssh/docs_vps"
+ssh-keygen -lf "$HOME/.ssh/docs_vps.pub"
+cat "$HOME/.ssh/docs_vps.pub"
+```
+
+## Authorize the public key in the server console [#server]
+
+Use the provider console to note the server’s ED25519 fingerprint separately. Create `deploy` only if it does not exist. Use an existing administrator for privileged operations.
+
+```sh
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+sudo adduser deploy
+```
+
+Switch to that account, then run the second block. At the prompt, paste the complete `ssh-ed25519` public line. Check that the added fingerprint matches the public key on your computer.
+
+```sh
+sudo -iu deploy
+```
+
+```bash
+(
+  set -e
+  umask 077
+  mkdir -p "$HOME/.ssh"
+  chmod 700 "$HOME/.ssh"
+  read -r -p "Public key: " pub
+  [[ "$pub" == ssh-ed25519\ * ]] || exit 1
+  printf "\n%s\n" "$pub" >> "$HOME/.ssh/authorized_keys"
+  chmod 600 "$HOME/.ssh/authorized_keys"
+  ssh-keygen -lf "$HOME/.ssh/authorized_keys"
+)
+```
+
+## Open a second session [#verify]
+
+In another terminal on your computer, compare the SSH host key with the **server** fingerprint from the provider console before accepting it. Stop if they differ. Once connected, `whoami` should print `deploy`.
+
+```sh
+ssh -i "$HOME/.ssh/docs_vps" -o IdentitiesOnly=yes \
+  -o PreferredAuthentications=publickey -o HostKeyAlgorithms=ssh-ed25519 \
+  deploy@origin.example.net
+```
+
+If access fails, use the console to check the account name, file ownership and permissions, then read `sudo journalctl -u ssh -n 40`. Keep working access unchanged until the key succeeds.
+
+## Optional on a dedicated test host [#password]
+
+To disable [SSH password authentication](https://man.openbsd.org/sshd_config#PasswordAuthentication) for the server, first test key access for every required account, including administrators. Skip this step if your provider manages SSH or you depend on interactive authentication or MFA. From the administrative session, create a **new** file with `sudoedit /etc/ssh/sshd_config.d/00-docs-keys.conf`.
+
+```text
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+```
+
+Check the syntax and the [effective configuration](https://man.openbsd.org/sshd.8). On a standard Ubuntu host without `Match` rules, the three values must match the file. Earlier directives can take precedence.
+
+```sh
+sudo sshd -t && sudo sshd -T | grep -E '^(pubkeyauthentication|passwordauthentication|kbdinteractiveauthentication) '
+```
+
+Only after these checks, run `sudo systemctl reload ssh` and repeat the new-session test. If it fails, move your new file outside `sshd_config.d` from the console, verify with `sudo sshd -t` and reload SSH again.
+
+[From localhost to VPS](/guides/localhost-to-vps) · [Monitor this server](/platform/monitoring-agent)

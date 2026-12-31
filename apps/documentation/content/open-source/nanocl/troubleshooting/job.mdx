@@ -1,0 +1,26 @@
+---
+title: "A Job stops early"
+description: "Use the execution ID to identify a failed Job step and check what already ran before attempting a retry."
+timestamp: 1798742551000
+---
+
+# A Job stops early
+
+Use `docs-check` from the [Job example](/open-source/nanocl/operations/jobs). Match the execution time to the incident. An earlier failed step prevents the next container from starting.
+
+```sh
+nanocl job runs docs-check
+nanocl job history docs-check
+nanocl job logs docs-check
+```
+
+Paste the execution ID from `runs` at the prompt. A revision ID from `history` addresses the saved configuration. Logs can disappear when Docker removes a container.
+
+```sh
+read -r run_id
+nanocl job runs docs-check --id "$run_id" --display json
+```
+
+## Before a retry [#retry]
+
+Check for committed writes or sent messages. A new execution can repeat completed work. If the task is not safe to repeat, reconcile those effects before [starting another run](/open-source/nanocl/operations/jobs#rerun).

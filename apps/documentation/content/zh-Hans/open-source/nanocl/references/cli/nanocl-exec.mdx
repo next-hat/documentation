@@ -1,0 +1,45 @@
+---
+title: "nanocl exec"
+description: "在进程中执行命令。"
+timestamp: 1798729204000
+---
+
+# nanocl exec
+
+在进程中执行命令。
+
+## 用法 [#usage]
+
+```text
+nanocl exec [OPTIONS] <PROCESS> <COMMAND>...
+```
+
+## 参数 [#arguments]
+
+| 参数 | 说明 |
+| --- | --- |
+| `<PROCESS>` | 准确进程名或完整 Docker ID |
+| `<COMMAND>...` | 命令及参数 |
+
+## 选项 [#options]
+
+| 选项 | 说明 |
+| --- | --- |
+| `-d, --detach` | 在后台运行 |
+| `--detach-keys <DETACH_KEYS>` | 脱离交互会话的按键组合 |
+| `-e, --env <ENV>` | 设置环境变量 |
+| `--env-file <ENV_FILE>` | 从文件读取环境变量 |
+| `-i, --interactive` | 保持标准输入开启 |
+| `--privileged` | 授予命令扩展权限 |
+| `-t, --tty` | 分配伪终端 |
+| `-u, --user <USER>` | 用户和可选的组 |
+| `-w, --workdir <WORKDIR>` | 容器内工作目录 |
+| `-h, --help` | 显示帮助 |
+
+## 示例 [#example]
+
+```sh
+nanocl exec PROCESS -- wget -qO- http://127.0.0.1/
+```
+
+[进程操作](/zh-Hans/open-source/nanocl/configuration/process-operations) · [`nanocl`](/zh-Hans/open-source/nanocl/references/cli/nanocl) · [命令索引](/zh-Hans/open-source/nanocl/references/cli/commands)

@@ -1,0 +1,29 @@
+---
+title: "nanocl uninstall"
+description: "Удалить компоненты Nanocl."
+timestamp: 1798729204000
+---
+
+# nanocl uninstall
+
+Удалить компоненты Nanocl.
+
+## Синтаксис [#usage]
+
+```text
+nanocl uninstall [OPTIONS]
+```
+
+## Параметры [#options]
+
+| Параметр | Описание |
+| --- | --- |
+| `--docker-host <DOCKER_HOST>` | Адрес Docker, обычно `unix:///var/run/docker.sock` |
+| `-t, --template <TEMPLATE>` | Шаблон удаления, определяется автоматически |
+| `--docker-desktop` | Выбрать Docker Desktop, определяется по контексту `desktop-linux` |
+| `--json` | Выводить по одной записи JSON в строке в stdout |
+| `-h, --help` | Показать справку |
+
+> Перед удалением сохраните настройки и данные, проверьте целевую установку.
+
+[Переход с Nanocl 0.18 на 0.19](/ru/open-source/nanocl/migrate) · [Проверка развёртывания в CI](/ru/open-source/nanocl/operations/automation) · [`nanocl`](/ru/open-source/nanocl/references/cli/nanocl) · [Указатель команд](/ru/open-source/nanocl/references/cli/commands)

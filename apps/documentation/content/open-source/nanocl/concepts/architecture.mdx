@@ -1,0 +1,41 @@
+---
+title: "Single-node architecture"
+description: "Trace a client request through the daemon, the control store, Docker and the routing controllers."
+timestamp: 1798742450000
+---
+
+import { ConceptFlow } from '@/components/concept-flow'
+
+# Single-node architecture
+
+<ConceptFlow kind="architecture" locale="en" caption="What the daemon coordinates on one node" />
+
+This guide assumes a single node. Named Docker networks belong to the host. Plan placement and capacity explicitly.
+
+The `nanocl` client sends API requests to `nanocld`. The daemon stores desired
+and observed state in `nstore`, manages Docker processes, and publishes events
+consumed by the proxy and DNS controllers.
+
+The default installation contains:
+
+- **nanocld / ndaemon** — the API and workload controller.
+- **nstore** — CockroachDB-backed persistent control-plane state.
+- **nmetrics** — the `metrsd` host metrics service.
+- **ncproxy** — the proxy controller with its Nginx data plane embedded in the
+  same service container. There is no separately operated `nproxy` service.
+- **ncdns** — the DNS controller with its dnsmasq data plane embedded in the
+  same service container. There is no separately operated `ndns` service.
+- **ncvpnkit** — the Docker Desktop networking controller, installed only for
+  that environment.
+
+## Identify the host [#scope]
+
+Inspect the selected daemon before changing a workload. A local Docker command always uses its own Docker context. Check both endpoints if the inventories differ.
+
+```sh
+nanocl context list --wide
+nanocl version
+docker context show
+```
+
+[Daemon contexts](/open-source/nanocl/configuration/contexts) · [Cargo, Job or VM?](/open-source/nanocl/concepts/workloads)

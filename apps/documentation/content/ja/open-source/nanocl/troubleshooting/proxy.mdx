@@ -1,0 +1,53 @@
+---
+title: "HTTP ルートの 502 エラー"
+description: "エラーが発生した段階を特定し、コントローラー、プロキシルール、アプリのポートを確認します。"
+timestamp: 1798747653000
+---
+
+# HTTP ルートの 502 エラー
+
+## ルールの適用に失敗する [#controller]
+
+`nanocl state apply` で `502 Bad Gateway` と `ncproxy.io/rule: Connector has been disconnected` が表示された場合は、デーモンとプロキシコントローラーの接続を確認します。ホストの再起動後、コントローラーの起動中にデーモンが CLI に応答し始めることがあります。標準構成では Docker ホストで次のコマンドを実行します。
+
+```sh
+docker inspect --type container --format '{{.State.Status}} {{.RestartCount}}' system.ncproxy.c
+docker logs --timestamps --tail 50 system.ncproxy.c
+```
+
+状態が `running` のままで再起動回数が増えていないことを確認します。回数が増える場合はログで最初のエラーを探します。前の手順ですでに Cargo が作成されている場合があります。再試行の前に `nanocl resource list` を実行し、同じファイルで `nanocl state diff` をもう一度確認してください。
+
+### Nginx の操作が中断された場合 [#nginx-recovery]
+
+```text
+nginx fence: Incomplete nginx operation requires operator intervention
+```
+
+このログは `ncproxy` が前の操作の完了を確認できず、設定を保護するために起動を止めていることを示します。デプロイの再試行を中断してください。ロックファイルと処理中を示すマーカーは削除しないでください。
+
+メンテナンス時間内に [ncproxy の復旧手順](https://github.com/next-hat/nanocl/blob/9c4ecedb05317ff3801fbcb51554658a9d120d86/bin/ncproxy/readme.md#startup-fencing-and-upgrading) に従います。停止を申告する前に、`ncproxy` と、状態ディレクトリまたは PID ファイルを共有するすべての Nginx プロセスおよび起動プログラムが停止し、自動再起動しないことを確認します。ルールの適用前にコントローラーの状態を再確認してください。
+
+## サイトへのリクエストに失敗する [#request]
+
+HTTP 502 はゲートウェイからの応答です。DNS を変える前にゲートウェイを特定します。[ローカルの例](/ja/open-source/nanocl/get-started/local-http)ではプロキシホストから試します。`--resolve` はホスト名を保持し、このリクエストだけループバックを使います。
+
+```sh
+curl --noproxy '*' -i --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+```
+
+| 状況 | 次の確認 |
+| --- | --- |
+| `200` | 通常のリクエストだけ失敗する場合は DNS 応答とクライアントのプロキシ設定を比較します。 |
+| `Connection refused` | ホスト上の `ncproxy`、待ち受けポート、`Network: Local` を確認します。 |
+| `404` | `Domain`、要求パス、アプリのルートを比較します。 |
+| `502` | 次の手順で保存先、レプリカ、ポートを確認します。 |
+
+## 転送先をたどる [#backend]
+
+```sh
+nanocl resource inspect docs-web.test
+nanocl cargo inspect global.docs-web
+nanocl ps --kind cargo --namespace global --wide
+```
+
+ルールの宛先は `global.docs-web.c` の内部ポート `80` です。アプリの待ち受けを確認して同じリクエストを繰り返します。2 コンテナなら [Nginx から Node.js を確認](/ja/open-source/nanocl/recipes/frontend-backend#debug)します。Edge の場合は [Platform の配信元](/ja/platform/troubleshooting#edge)を別途確認します。

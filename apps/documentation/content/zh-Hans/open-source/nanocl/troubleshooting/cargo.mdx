@@ -1,0 +1,50 @@
+---
+title: "Cargo 无法启动"
+description: "从镜像、初始化容器到应用健康检查，定位 Cargo 启动失败的原因。"
+timestamp: 1798744990000
+---
+
+# Cargo 无法启动
+
+使用 [Web 部署](/zh-Hans/open-source/nanocl/get-started/statefile)中的 `Statefile.yml`。检查命名空间并包含已停止的进程。若在创建 Cargo 前失败，请先查看原始错误和计划。
+
+```sh
+nanocl state diff -s Statefile.yml --summary
+nanocl state status -s Statefile.yml --wide
+nanocl cargo inspect global.docs-web
+nanocl ps --namespace global --kind cargo --all --wide
+```
+
+## 副本未分配到节点 [#placement]
+
+新主机上的守护进程可能在收到 Cargo 调度所需的信息之前就能响应 `nanocl version`。若操作失败且没有出现进程，请检查可用节点和最新的资源指标。
+
+```sh
+nanocl node list --wide
+nanocl metric list --wide --limit 20
+```
+
+查找目标节点在过去 5 分钟内上报的 `nanocl.io/metrs` 记录。如果没有，请检查 Docker 主机上的 `system.nmetrics.c` 是否在运行。如果指标正常，请检查 Cargo 的调度规则和资源需求。重试前请再次核对当前状态和变更计划。
+
+## 找到首个失败进程 [#first]
+
+停止后，`nanocl ps` 中仍可能显示 `STATUS` 为 `exited` 的进程。请同时检查名称和状态，无需等待列表变为空。
+
+| 现象 | 下一步检查 |
+| --- | --- |
+| 镜像拉取失败 | 检查仓库、标签和[拉取凭据](/zh-Hans/guides/private-deployment)。 |
+| 初始化退出 | 退出码为 0 可能正常。失败时先检查命令、卷和权限，再检查应用。 |
+| `running` · `unhealthy` | 检查探针命令、容器端口和启动等待时间。 |
+| `PROC` | 已结束的初始化进程可能降低计数。请比较期望状态与 `HEALTH`。 |
+
+## 对照日志 [#logs]
+
+在 `read` 后粘贴 `ps` 显示的完整进程名或 ID。将时间戳与最近的部署对照。恢复后仍可能显示历史故障。
+
+```sh
+read -r process
+nanocl logs -t 50 --timestamps "$process"
+nanocl state logs -s Statefile.yml -t 50 --timestamps
+```
+
+[健康检查](/zh-Hans/open-source/nanocl/configuration/health-checks) · [进程](/zh-Hans/open-source/nanocl/configuration/process-operations) · [域名返回 502](/zh-Hans/open-source/nanocl/troubleshooting/proxy)

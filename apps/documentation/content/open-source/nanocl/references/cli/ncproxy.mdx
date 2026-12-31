@@ -1,0 +1,18 @@
+---
+title: "ncproxy"
+description: "Check the proxy controller’s configuration and state directories for Nanocl 0.19."
+timestamp: 1798729297000
+---
+
+# ncproxy
+
+`ncproxy` translates [proxy resources](/open-source/nanocl/references/objects/resource#proxy-rule) into Nginx configuration. Start with the [local HTTP guide](/open-source/nanocl/get-started/local-http) to publish a service through the installed controller.
+
+```text
+ncproxy --state-dir <STATE_DIR> [--nginx-dir <NGINX_DIR>]
+```
+
+- `--state-dir` selects the required state directory.
+- `--nginx-dir` defaults to `/etc/nginx`.
+
+Reserve `--recover-nginx-fences` and `--acknowledge-nginx-stopped` for offline recovery. Both flags require all controllers, Nginx processes and launchers that share this state or `/run` to remain stopped throughout recovery.

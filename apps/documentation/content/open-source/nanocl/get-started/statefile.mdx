@@ -1,0 +1,49 @@
+---
+title: "Deploy a web server from a Statefile"
+description: "Preview, deploy, verify and remove an Nginx Cargo and a local proxy rule together."
+timestamp: 1798747218000
+---
+
+# Deploy a web server from a Statefile
+
+import StatefileBlock from '@/components/statefile_block'
+
+## Describe both objects [#objects]
+
+On a Linux test host with [Nanocl and ncproxy](/open-source/nanocl/installation/daemon), save this as `Statefile.yml` in an empty directory. This exercise also works on its own.
+
+<StatefileBlock example="get-started/deployment" locale="en" />
+
+`Kind: ncproxy.io/rule` uses the [registered proxy version](/open-source/nanocl/references/objects/resource#proxy-rule), `v0.16` with the standard 0.19 installer.
+
+## Review the plan [#preview]
+
+```sh
+nanocl context list
+nanocl state diff -s Statefile.yml --summary
+```
+
+Expect two creations. If the plan updates an existing object, stop and check its owner. A Statefile can change resources that already exist in the selected context.
+
+## Apply and verify [#deploy]
+
+```sh
+nanocl state apply -s Statefile.yml
+nanocl state status -s Statefile.yml
+curl --noproxy '*' -fsS --resolve docs-web.test:80:127.0.0.1 http://docs-web.test/
+nanocl state diff -s Statefile.yml --summary
+```
+
+Confirm the prompt. Look for a running replica and the Nginx welcome page on the proxy host. The last command should report `No changes.` A clean diff compares configuration only. Keep [checking runtime health](/open-source/nanocl/operations/statefiles) separately.
+
+If applying the rule fails with `502`, [check the proxy controller](/open-source/nanocl/troubleshooting/proxy#controller). If `curl` returns an error, [trace the HTTP request](/open-source/nanocl/troubleshooting/proxy#request).
+
+## Clean up [#cleanup]
+
+Keep the file for the [limits guide](/open-source/nanocl/operations/resize). When finished, review the targets before confirming removal.
+
+```sh
+nanocl state remove -s Statefile.yml
+```
+
+[Troubleshoot Nanocl](/open-source/nanocl/troubleshooting)

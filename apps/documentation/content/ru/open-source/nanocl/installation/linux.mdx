@@ -1,0 +1,52 @@
+---
+title: Установка в Linux — Nanocl
+description: "Проверка архива CLI Nanocl 0.19.0 или пакета Debian на Linux amd64."
+keywords:
+- nanocl
+- установка
+- linux
+- deb
+- tar
+image: /img/logo.webp
+timestamp: 1798745411000
+---
+
+import vars from '@/lib/vars';
+import QuickInstall from '@/components/nanocl_quick_install';
+import UnixTarInstall from '@/components/nanocl_unix_tar_install';
+import SourceInstall from '@/components/nanocl_source_install';
+import Verify from '@/components/nanocl_verify_install';
+import Terminal from '@/components/terminal';
+
+# Установка в Linux
+
+> **Стабильный выпуск** · [Nanocl 0.19.0](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0) · [0.18.1](/ru/open-source/nanocl/0.18/installation) · [Nightly](/ru/open-source/nanocl/nightly/installation)
+
+<QuickInstall platform="linux" locale="ru" />
+
+## Ручная установка [#manual-install]
+
+### Установить распакованные файлы · необязательно [#get-the-cli-tarball]
+
+<UnixTarInstall locale="ru" />
+
+### Debian/Ubuntu [#debianubuntu]
+
+Для Debian и Ubuntu также доступен пакет `.deb`.
+
+<Terminal language="sh" filename="sh">
+{`curl -fLO ${vars.nanoclDebUrl} &&
+echo "${vars.nanoclChecksums.deb}  ${vars.nanoclDebName}" | sha256sum -c - &&
+sudo dpkg -i ${vars.nanoclDebName}
+`}
+</Terminal>
+
+## Сборка из исходного кода [#compile-from-source]
+
+<SourceInstall locale="ru" />
+
+## Проверка установки [#verify-installation]
+
+<Verify locale="ru" />
+
+Следуйте [шагам после установки](/ru/open-source/nanocl/installation/daemon), чтобы установить компоненты Nanocl.

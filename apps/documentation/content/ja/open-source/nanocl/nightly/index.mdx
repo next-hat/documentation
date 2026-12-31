@@ -1,0 +1,25 @@
+---
+title: "Nanocl Nightly"
+description: "下記の開発ブランチのリビジョンを対象としたスナップショットです。API は v0.19 です。以降の nightly ビルドではコマンドやフィールドが予告なく変わる場合があります。"
+timestamp: 1798745411000
+---
+
+# Nanocl Nightly
+
+下記の開発ブランチのリビジョンを対象としたスナップショットです。API は v0.19 です。以降の nightly ビルドではコマンドやフィールドが予告なく変わる場合があります。
+
+[0.19.0 Nightly](https://github.com/next-hat/nanocl/releases/tag/nanocl-0.19.0-nightly) · [ca26df87](https://github.com/next-hat/nanocl/tree/ca26df87a22e6c9ffa2b060f73c7b872d83655b0) · [インストール](/ja/open-source/nanocl/nightly/installation) · [初めてのデプロイ](/ja/open-source/nanocl/nightly/get-started/statefile) · [リファレンス](/ja/open-source/nanocl/nightly/references)
+
+## CLI とデーモンの確認 [#version]
+
+`--version` はローカル CLI のバージョンを表示します。`nanocl version` でデーモンに接続する前にコンテキストを確認します。
+
+```sh
+nanocl --version
+nanocl context list --wide
+nanocl version
+```
+
+結果と一緒に CLI のリビジョン、デーモンの `Channel` と `Commit ID` を記録します。同じ 0.19.0 でもビルドによって内容が異なります。安定版クラスターとは別に新規ホストを用意します。
+
+[HTTP v0.19](/ja/open-source/nanocl/nightly/references/api) · [安定版 0.19.0](/ja/open-source/nanocl) · [Nanocl 0.18.1](/ja/open-source/nanocl/0.18)
